@@ -1,0 +1,60 @@
+name: Driver regression
+on:
+  pull_request:
+    branches: [develop]
+  push:
+    branches: [develop]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: regression-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04, ubuntu-26.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cmake -S . -B build -DROS_VERSION=0 -DBUILD_DEBUG_TARGET=OFF
+      - run: cmake --build build --parallel 3 --config Release
+      - run: cmake --install build --prefix stage --config Release
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-numpy
+          timeout -k 5 90 /usr/bin/python3 test/python/native_regression.py build
+  ros:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [humble, jazzy, lyrical]
+    container: ros:${{ matrix.distro }}-ros-base
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src/sick_scan_xd
+          persist-credentials: false
+      - run: |
+          source /opt/ros/"$ROS_DISTRO"/setup.bash
+          apt-get update
+          rosdep update --rosdistro "$ROS_DISTRO"
+          rosdep install --from-paths src --ignore-src -y
+          colcon build --parallel-workers 1 --cmake-args -DROS_VERSION=2
+          source install/setup.bash
+          ros2 pkg executables sick_scan_xd | grep sick_generic_caller
+          colcon test --return-code-on-test-failure
+          colcon test-result --verbose
+        env:
+          CMAKE_BUILD_PARALLEL_LEVEL: 3
