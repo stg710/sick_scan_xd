@@ -77,13 +77,6 @@ sick_scan_xd::SickScanServices::SickScanServices(rosNodePtr nh, sick_scan_xd::Si
     if(lidar_param)
     {
       m_cola_binary = lidar_param->getUseBinaryProtocol();
-      if(lidar_param->getScannerName().compare(SICK_SCANNER_NAV_350_NAME) == 0)
-      {
-        srvSupportECRChangeArr = false;
-        srvSupportLIDoutputstate = false;
-        srvSupportSCreboot = false;
-        srvSupportSCsoftreset = false;
-      }
       if(lidar_param->getScannerName().compare(SICK_SCANNER_MRS_1XXX_NAME) == 0
       || lidar_param->getScannerName().compare(SICK_SCANNER_LMS_1XXX_NAME) == 0
       || lidar_param->getScannerName().compare(SICK_SCANNER_LRS_4XXX_NAME) == 0
@@ -147,9 +140,7 @@ sick_scan_xd::SickScanServices::SickScanServices(rosNodePtr nh, sick_scan_xd::Si
 #define serviceCbFieldSetReadROS sick_scan_xd::SickScanServices::serviceCbFieldSetRead
 #define serviceCbFieldSetWriteROS sick_scan_xd::SickScanServices::serviceCbFieldSetWrite
 #endif
-#if __ROS_VERSION == 1
-#define printServiceCreated(a,b) ROS_INFO_STREAM("SickScanServices: service \"" << a.getService() << "\" created (\"" << b.getService() << "\")");
-#elif __ROS_VERSION == 2
+#if __ROS_VERSION == 2
 #define printServiceCreated(a,b) ROS_INFO_STREAM("SickScanServices: service \"" << a->get_service_name() << "\" created (\"" << b->get_service_name() << "\")");
 #else
 #define printServiceCreated(a,b)

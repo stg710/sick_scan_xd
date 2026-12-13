@@ -105,18 +105,6 @@ class SopasTestServer:
                 if self.verbosity > 0:
                     print("SopasTestServer: request={}, response={}".format(received_telegram, response_payload))
                 self.sendTelegram(response_payload)
-                # Some NAV-350 sopas requests have 2 responses (1. response: acknowledge, 2. response: data), send next telegram in this case
-                if received_telegram[8:28] == b"sMN mNEVAChangeState" or received_telegram[8:26] == b"sMN mNMAPDoMapping":
-                    if json_tcp_payload_idx + 2 < len(self.json_tcp_payloads):
-                        response_payload = self.json_tcp_payloads[json_tcp_payload_idx + 2]
-                        if self.verbosity > 0:
-                            print("SopasTestServer: request={}, response={}".format(received_telegram, response_payload))
-                        self.sendTelegram(response_payload)
-            elif received_telegram[8:28] == b"sMN mNLAYAddLandmark":
-                response_payload = b"\x02\x02\x02\x02\x00\x00\x00\x20\x73\x41\x4e\x20\x6d\x4e\x4c\x41\x59\x41\x64\x64\x4c\x61\x6e\x64\x6d\x61\x72\x6b\x20\x00\x00\x04\x00\x00\x00\x01\x00\x02\x00\x03\x7c" # "....... sAN mNLAYAddLandmark ............"
-                if self.verbosity > 0:
-                    print("SopasTestServer: request={}, response={}".format(received_telegram, response_payload))
-                self.sendTelegram(response_payload)
             elif received_telegram[8:33] == b"sRN SetActiveApplications":
                 response_payload = b"\x02\x02\x02\x02\x00\x00\x00\x19sAN SetActiveApplications\x1b"
                 if self.verbosity > 0:

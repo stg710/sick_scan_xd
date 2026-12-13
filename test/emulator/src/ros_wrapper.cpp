@@ -1,6 +1,6 @@
 /*
  * @brief ros_wrapper encapsulates the ROS API and switches ROS specific implementation
- * between ROS 1 and ROS 2.
+ * between native mode and ROS 2.
  *
  * Copyright (C) 2020 Ing.-Buero Dr. Michael Lehning, Hildesheim
  * Copyright (C) 2020 SICK AG, Waldkirch
@@ -61,13 +61,11 @@
 static rclcpp::Clock s_wrapper_clock;
 #endif
 
-/** Creates a new ros node, shortcut for new ros::NodeHandle() on ROS1 resp. rclcpp::Node::make_shared(node_name) on ROS2 */
+/** Creates a new ros node, shortcut for new ros::NodeHandle() on native mode resp. rclcpp::Node::make_shared(node_name) on ROS2 */
 ROS::NodePtr ROS::createNode(const std::string& node_name)
 {
   ROS::NodePtr nh = 0;
-#if defined __ROS_VERSION && __ROS_VERSION == 1
-  nh = new ros::NodeHandle();
-#elif defined __ROS_VERSION && __ROS_VERSION == 2
+#if defined __ROS_VERSION && __ROS_VERSION == 2
   rclcpp::NodeOptions node_options;
   node_options.allow_undeclared_parameters(true);
   nh = rclcpp::Node::make_shared(node_name, "", node_options);
@@ -79,15 +77,15 @@ ROS::NodePtr ROS::createNode(const std::string& node_name)
 }
 
 #if defined __ROS_VERSION && __ROS_VERSION == 2
-/** ROS1-/ROS2-compatible shortcut for rclcpp::init(argc, argv); */
+/** native mode-/ROS2-compatible shortcut for rclcpp::init(argc, argv); */
 void ROS::init(int argc, char** argv, const std::string nodename)
 {
   rclcpp::init(argc, argv);
 }
 #endif
 
-/** ROS1-/ROS2-compatible shortcut for ros::spin(); */
-#if defined __ROS_VERSION && __ROS_VERSION <= 1
+/** native mode-/ROS2-compatible shortcut for ros::spin(); */
+#if defined __ROS_VERSION && __ROS_VERSION == 0
 void ROS::spin(ROS::NodePtr nh)
 {
   ros::spin();
@@ -97,13 +95,6 @@ void ROS::spin(ROS::NodePtr nh)
 /** Deletes a ros node */
 void ROS::deleteNode(ROS::NodePtr & node)
 {
-#if defined __ROS_VERSION && __ROS_VERSION == 1
-  if(node)
-  {
-    delete(node);
-    node = 0;
-  }
-#endif
 }
 
 /** Shortcut to replace ros::Duration(seconds).sleep() by std::thread */
@@ -112,10 +103,10 @@ void ROS::sleep(double seconds)
   std::this_thread::sleep_for(std::chrono::microseconds((int64_t)(1.0e6*seconds)));
 }
 
-/** Shortcut to ros::Time::now() on ROS1 resp. rclcpp::Clock::now() on ROS2 */
+/** Shortcut to ros::Time::now() on native mode resp. rclcpp::Clock::now() on ROS2 */
 ROS::Time ROS::now(void)
 {
-#if defined __ROS_VERSION && __ROS_VERSION <= 1
+#if defined __ROS_VERSION && __ROS_VERSION == 0
   return ros::Time::now();
 #elif defined __ROS_VERSION && __ROS_VERSION == 2
   return s_wrapper_clock.now();
@@ -127,10 +118,7 @@ ROS::Time ROS::now(void)
 /** Splits a ROS::Duration into seconds and nanoseconds part */
 void ROS::splitTime(ROS::Duration time, uint32_t& seconds, uint32_t& nanoseconds)
 {
-#if defined __ROS_VERSION && __ROS_VERSION == 1
-  seconds = time.sec;
-  nanoseconds = time.nsec;
-#elif defined __ROS_VERSION && __ROS_VERSION == 2
+#if defined __ROS_VERSION && __ROS_VERSION == 2
   seconds = (uint32_t)(time.nanoseconds() / 1000000000);
   nanoseconds = (uint32_t)(time.nanoseconds() - 1000000000 * seconds);
 #endif
@@ -139,22 +127,19 @@ void ROS::splitTime(ROS::Duration time, uint32_t& seconds, uint32_t& nanoseconds
 /** Splits a ROS::Time into seconds and nanoseconds part */
 void ROS::splitTime(ROS::Time time, uint32_t& seconds, uint32_t& nanoseconds)
 {
-#if defined __ROS_VERSION && __ROS_VERSION == 1
-  seconds = time.sec;
-  nanoseconds = time.nsec;
-#elif defined __ROS_VERSION && __ROS_VERSION == 2
+#if defined __ROS_VERSION && __ROS_VERSION == 2
   seconds = (uint32_t)(time.nanoseconds() / 1000000000);
   nanoseconds = (uint32_t)(time.nanoseconds() - 1000000000 * seconds);
 #endif
 }
 
-/** Shortcut to return ros::Time(msg_header->stamp.sec,msg_header->stamp.nsec) on ROS1 resp. rclcpp::Time(msg_header->stamp.sec,msg_header->stamp.nanosec) on ROS2 */
+/** Shortcut to return ros::Time(msg_header->stamp.sec,msg_header->stamp.nsec) on native mode resp. rclcpp::Time(msg_header->stamp.sec,msg_header->stamp.nanosec) on ROS2 */
 ROS::Time ROS::timeFromHeader(const std_msgs::Header* msg_header)
 {
   return ROS::Time(std::max(0,(int32_t)msg_header->stamp.sec), msg_header->stamp.NSEC);
 }
 
-/** Returns a time (type ros::Time on ROS1 resp. rclcpp::Time on ROS2) from a given amount of seconds.
+/** Returns a time (type ros::Time on native mode resp. rclcpp::Time on ROS2) from a given amount of seconds.
  ** Note: ros::Time(1) initializes 1 second, while rclcpp::Time(1) initializes 1 nanosecond.
  ** Do not use the Time constructor with one parameter! Always use ROS::timeFromSec(seconds)
  ** or ROS::Time(int32_t seconds, uint32_t nanoseconds). */
@@ -165,7 +150,7 @@ ROS::Time ROS::timeFromSec(double seconds)
   return ROS::Time(std::max(0,i32seconds), std::max(0,i32nanoseconds));
 }
 
-/** Returns a duration (type ros::Duration on ROS1 resp. rclcpp::Duration on ROS2) from a given amount of seconds.
+/** Returns a duration (type ros::Duration on native mode resp. rclcpp::Duration on ROS2) from a given amount of seconds.
  ** Note: ros::Duration(1) initializes 1 second, while rclcpp::Duration(1) initializes 1 nanosecond.
  ** Do not use the Duration constructor with one parameter! Always use ROS::durationFromSec(seconds)
  ** or ROS::Duration(int32_t seconds, uint32_t nanoseconds). */
@@ -176,12 +161,10 @@ ROS::Duration ROS::durationFromSec(double seconds)
   return ROS::Duration(i32seconds, i32nanoseconds);
 }
 
-/** Shortcut to return ros::Duration::toSec() on ROS1 resp. rclcpp::Duration::seconds() on ROS2 */
+/** Shortcut to return ros::Duration::toSec() on native mode resp. rclcpp::Duration::seconds() on ROS2 */
 double ROS::seconds(ROS::Duration duration)
 {
-#if defined __ROS_VERSION && __ROS_VERSION == 1
-  return duration.toSec();
-#elif defined __ROS_VERSION && __ROS_VERSION == 2
+#if defined __ROS_VERSION && __ROS_VERSION == 2
   return duration.seconds();
 #else
   return 0;
@@ -195,12 +178,10 @@ double ROS::secondsSinceStart(const ROS::Time& time)
   return ROS::seconds(time - s_wrapper_start_time);
 }
 
-/** Shortcut to return the timestamp in milliseconds from ROS1 resp. ROS2 time */
+/** Shortcut to return the timestamp in milliseconds from native mode resp. ROS2 time */
 uint64_t ROS::timestampMilliseconds(const ROS::Time& time)
 {
-#if defined __ROS_VERSION && __ROS_VERSION == 1
-  return (uint64_t)(time.sec * 1000) + (uint64_t)(time.nsec / 1000000);
-#elif defined __ROS_VERSION && __ROS_VERSION == 2
+#if defined __ROS_VERSION && __ROS_VERSION == 2
   return (uint64_t)(time.nanoseconds() / 1000000);
 #else
   return 0;

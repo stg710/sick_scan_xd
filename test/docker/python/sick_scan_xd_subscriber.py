@@ -10,25 +10,15 @@ from sick_scan_xd_simu_report import SickScanXdMsgStatus
 Jitter = namedtuple("Jitter", "angle_deg, angle_rad, range, velocity, acceleration, intensity") # declaration of a jitter for comparison for pointcloud, laserscan and imu data (const values)
 jitter = Jitter(angle_deg = 0.1, angle_rad = np.deg2rad(0.1), range = 0.001, velocity = 0.1, acceleration = 0.1, intensity = 0.1) # tolerated jitter for comparison for pointcloud, laserscan and imu data
 
-ros1_found = False
 ros2_found = False
-ros1_supported_versions = []
 ros2_supported_versions = []
-
-try:
-    import rospy
-    from sensor_msgs.msg import PointCloud2, PointField, LaserScan, Imu
-    ros1_found = True
-    ros1_supported_versions = [ "noetic" ]
-except (ModuleNotFoundError, ImportError) as exc:
-    ros1_found = False
 
 try:
     import rclpy
     from rclpy.node import Node
     from sensor_msgs.msg import PointCloud2, PointField, LaserScan, Imu
     ros2_found = True
-    ros2_supported_versions = [ "foxy", "humble" ]
+    ros2_supported_versions = [ "humble", "jazzy", "lyrical" ]
 except (ModuleNotFoundError, ImportError) as exc:
     ros2_found = False
 
@@ -36,13 +26,11 @@ if not ros2_found:
     class Node:
         pass
 
-def ros_init(os_name = "linux", ros_version = "noetic", node_name = "sick_scan_xd_subscriber"):
+def ros_init(os_name = "linux", ros_version = "humble", node_name = "sick_scan_xd_subscriber"):
     """
     ros initialization, delegates to ros initialization function depending on system and ros version
     """
-    if ros1_found and ros_version in ros1_supported_versions:
-        rospy.init_node(node_name)
-    elif ros2_found and ros_version in ros2_supported_versions:
+    if ros2_found and ros_version in ros2_supported_versions:
         rclpy.init()
     elif ros_version == "none":
         pass
@@ -270,7 +258,7 @@ class RefImuMsg:
 
 class SickScanXdSubscriber(Node):
 
-    def __init__(self, os_name = "linux", ros_version = "noetic", pointcloud_subscriber_topic = "", laserscan_subscriber_topic = "", imu_subscriber_topic = ""):
+    def __init__(self, os_name = "linux", ros_version = "humble", pointcloud_subscriber_topic = "", laserscan_subscriber_topic = "", imu_subscriber_topic = ""):
         if ros2_found and ros_version in ros2_supported_versions:
             subscriber_name = "sick_scan_xd_{}_{}_{}".format(pointcloud_subscriber_topic, laserscan_subscriber_topic, imu_subscriber_topic).replace("/","_")
             super().__init__(subscriber_name)
@@ -286,9 +274,7 @@ class SickScanXdSubscriber(Node):
 
     def create_subscriber(self, os_name, ros_version, topic, msg_type, fct_callback, msg_queue_size):
         self.subscriber_topic = topic
-        if ros1_found and ros_version in ros1_supported_versions:
-            self.subscriber = rospy.Subscriber(self.subscriber_topic, msg_type, callback=fct_callback, queue_size=msg_queue_size)
-        elif ros2_found and ros_version in ros2_supported_versions:
+        if ros2_found and ros_version in ros2_supported_versions:
             self.subscriber = self.create_subscription(msg_type, self.subscriber_topic, callback=fct_callback, qos_profile=msg_queue_size)
         else:
             print(f"## ERROR SickScanXdSubscriber.create_subscriber(): ros version {ros_version} not found or not supported")
@@ -464,9 +450,5 @@ class SickScanXdMonitor():
 
 if __name__ == '__main__':
     ros_init()
-    sick_scan_xd_subscriber = SickScanXdSubscriber(os_name = "linux", ros_version = "noetic", pointcloud_subscriber_topic = "cloud_all_fields_fullframe")
-    if ros1_found:
-        while not rospy.is_shutdown():
-            rospy.sleep(0.1)
-    else:
-        print("## ERROR sick_scan_xd_subscriber: expected ros version not found or not supported")
+    sick_scan_xd_subscriber = SickScanXdSubscriber(os_name = "linux", ros_version = "humble", pointcloud_subscriber_topic = "cloud_all_fields_fullframe")
+    rclpy.spin(sick_scan_xd_subscriber)

@@ -16,7 +16,8 @@ void joinGenericLaser(void);
 
 int mainGenericLaser(int argc, char **argv, std::string scannerName, rosNodePtr nh);
 
-void rosSignalHandler(int signalRecv);
+void rosSignalHandler(int signalRecv) noexcept;
+bool scannerWorkerFinished();
 
 void setVersionInfo(std::string _versionInfo);
 

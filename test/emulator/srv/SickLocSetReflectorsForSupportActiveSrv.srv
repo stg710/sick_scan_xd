@@ -1,7 +1,5 @@
 # Definition of ROS service SickLocSetReflectorsForSupportActive for sick localization
 # Enables or disables usage of mapped reflectors for map based localization robustification
-# Example call (ROS1):
-# rosservice call SickLocSetReflectorsForSupportActive "{active: 1}"
 # Example call (ROS2):
 # ros2 service call SickLocSetReflectorsForSupportActive sick_scan/srv/SickLocSetReflectorsForSupportActiveSrv "{active: 1}"
 # 

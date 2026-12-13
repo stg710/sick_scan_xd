@@ -79,10 +79,8 @@
 #include <sick_scan/sick_cloud_transform.h>
 #include <sick_scan/sick_range_filter.h>
 #include <sick_scan/sick_scan_common_nw.h>
-#include <sick_scan/helper/angle_compensator.h>
 
 #include "sick_scan/sick_generic_parser.h"
-#include "sick_scan/sick_nav_scandata_parser.h"
 #include "sick_scan/sick_scan_common_nw.h"
 #include "sick_scan/sick_generic_field_mon.h"
 #include "sick_scan/sick_scan_marker.h"
@@ -111,7 +109,7 @@ namespace sick_scan_xd
     enum SOPAS_CMD
     {
       CMD_DEVICE_IDENT_LEGACY,
-      CMD_DEVICE_IDENT,  // for MRS6124
+      CMD_DEVICE_IDENT,
       CMD_SERIAL_NUMBER,
       CMD_REBOOT,
       CMD_WRITE_EEPROM,
@@ -133,7 +131,6 @@ namespace sick_scan_xd
       CMD_SET_ACCESS_MODE_X,
       CMD_SET_ACCESS_MODE_3_SAFETY_SCANNER,
       CMD_SET_OUTPUT_RANGES,
-      CMD_SET_OUTPUT_RANGES_NAV3,
       CMD_GET_OUTPUT_RANGES,
       CMD_RUN,
       CMD_SET_PARTIAL_SCAN_CFG,
@@ -183,10 +180,6 @@ namespace sick_scan_xd
       CMD_SET_IP_ADDR,
       CMD_SET_GATEWAY,
       CMD_SET_NTP_SERVER_IP_ADDR,
-      CMD_SET_SCANDATACONFIGNAV, // "sMN mLMPsetscancfg ..."
-      CMD_GET_SCANDATACONFIGNAV, // "sRN LMPscancfg"
-      CMD_SEN_SCANDATACONFIGNAV, // "sEN LMPscancfg 1"
-      CMD_GET_ANGLE_COMPENSATION_PARAM, // Angle Compensation Parameter for NAV lidar
       CMD_SET_TO_COLA_A_PROTOCOL,  //		sWN EIHstCola 1  // Cola B 	sWN EIHstCola 0  // Cola A
       CMD_SET_TO_COLA_B_PROTOCOL,  //
       CMD_GET_SAFTY_FIELD_CFG,// gets the safty fields cfg olny tim 7xxs supported at the moment
@@ -195,25 +188,8 @@ namespace sick_scan_xd
       CMD_SET_LFEREC_ACTIVE,       // activate LFErec messages, send "sEN LFErec 1"
       CMD_SET_LID_OUTPUTSTATE_ACTIVE,  // activate LIDoutputstate messages, send "sEN LIDoutputstate 1"
       CMD_SET_LID_INPUTSTATE_ACTIVE,  // activate LIDinputstate messages, send "sEN LIDinputstate 1"
-      CMD_SET_SCAN_CFG_LIST, // "sMN mCLsetscancfglist %d", set scan config from list for NAX310  LD-OEM15xx LD-LRS36xx
+      CMD_SET_SCAN_CFG_LIST,
 
-      // NAV-350 commands
-      CMD_SET_NAV_OPERATIONAL_MODE_0,   // "sMN mNEVAChangeState 0", 0 = power down
-      CMD_SET_NAV_OPERATIONAL_MODE_1,   // "sMN mNEVAChangeState 1", 1 = standby
-      CMD_SET_NAV_OPERATIONAL_MODE_2,   // "sMN mNEVAChangeState 2", 2 = mapping
-      CMD_SET_NAV_OPERATIONAL_MODE_3,   // "sMN mNEVAChangeState 3", 3 = landmark detection
-      CMD_SET_NAV_OPERATIONAL_MODE_4,   // "sMN mNEVAChangeState 4", 4 = navigation
-      CMD_SET_NAV_CURR_LAYER,           // "sWN NEVACurrLayer 0"
-      CMD_SET_NAV_LANDMARK_DATA_FORMAT, // "sWN NLMDLandmarkDataFormat 0 1 1"
-      CMD_SET_NAV_SCAN_DATA_FORMAT,     // "sWN NAVScanDataFormat 1 1"
-      CMD_SET_NAV_POSE_DATA_FORMAT,     // "sWN NPOSPoseDataFormat 1 1"
-      CMD_SET_NAV_MAP_CFG,              // "sWN NMAPMapCfg 50 0 0 0 0"
-      CMD_SET_NAV_REFL_SIZE,            // "sWN NLMDReflSize 80"
-      CMD_SET_NAV_DO_MAPPING,           // "sMN mNMAPDoMapping"
-      CMD_SET_NAV_ADD_LANDMARK,         // "sMN mNLAYAddLandmark landmarkData {x y type subtype size layerID {ID}}"      
-      CMD_SET_NAV_ERASE_LAYOUT,         // "sMN mNLAYEraseLayout 1"
-      CMD_SET_NAV_STORE_LAYOUT,         // "sMN mNLAYStoreLayout"
-      CMD_SET_NAV_POSE,                 // Set NAV-350 start pose in navigation mode by "sMN mNPOSSetPose X Y Phi"
 
       // Supported by sick_generic_caller version 2.7.3 and above:
       CMD_SET_LFPMEANFILTER, // MRS1xxx, LMS1xxx, LMS4xxx, LRS4xxx: "sWN LFPmeanfilter" + { 1 byte 0|1 active/inactive } + { 2 byte 0x02 ... 0x64 number of scans } + { 1 byte 0x00 }
@@ -279,12 +255,6 @@ namespace sick_scan_xd
 
     bool sendSopasRunSetAccessMode(bool useBinaryCmd);
 
-    // NAV-350 data must be polled by sending sopas command "sMN mNPOSGetData wait mask"
-    int sendNAV350mNPOSGetData(void);
-
-    // Parse NAV-350 pose and scan data and send next "sMN mNPOSGetData" request (NAV-350 polling)
-    bool handleNAV350BinaryPositionData(const uint8_t* receiveBuffer, int receiveBufferLength, short& elevAngleX200, double& elevationAngleInRad, rosTime& recvTimeStamp,
-        bool config_sw_pll_only_publish, double config_time_offset, SickGenericParser* parser_, int& numEchos, ros_sensor_msgs::LaserScan& msg, NAV350mNPOSData& navdata);
 
     int setAligmentMode(int _AligmentMode);
 
@@ -397,7 +367,6 @@ namespace sick_scan_xd
     ros_sensor_msgs::PointCloud2 cloud_;
     ros_sensor_msgs::PointCloud2 cloud_polar_;
 
-    void messageCbNavOdomVelocity(const sick_scan_msg::NAVOdomVelocity& msg);
 
     static bool dumpDatagramForDebugging(unsigned char *buffer, int bufLen, bool isBinary = true);
 
@@ -489,33 +458,9 @@ namespace sick_scan_xd
     bool publish_lidoutputstate_;
     SickScanMarker* cloud_marker_;
 
-    rosPublisher<sick_scan_msg::NAVPoseData> nav_pose_data_pub_;
-    bool publish_nav_pose_data_;
-    rosPublisher<sick_scan_msg::NAVLandmarkData> nav_landmark_data_pub_;
-    rosPublisher<ros_visualization_msgs::MarkerArray> nav_reflector_pub_;
-    bool publish_nav_landmark_data_;
-
-    std::string nav_tf_parent_frame_id_;
-    std::string nav_tf_child_frame_id_;
-#if __ROS_VERSION > 0
-    tf2_ros::TransformBroadcaster* nav_tf_broadcaster_;
-    void messageCbRosOdom(const ros_nav_msgs::Odometry& msg);
-#endif
-#if __ROS_VERSION == 1
-    ros::Subscriber nav_odom_velocity_subscriber_;
-    ros::Subscriber ros_odom_subscriber_;
-#elif  __ROS_VERSION == 2
-    rclcpp::Subscription<sick_scan_msg::NAVOdomVelocity>::SharedPtr nav_odom_velocity_subscriber_;
-    void messageCbNavOdomVelocityROS2(const std::shared_ptr<sick_scan_msg::NAVOdomVelocity> msg) { messageCbNavOdomVelocity(*msg); }
-    rclcpp::Subscription<ros_nav_msgs::Odometry>::SharedPtr ros_odom_subscriber_;
-    void messageCbRosOdomROS2(const std::shared_ptr<ros_nav_msgs::Odometry> msg) { messageCbRosOdom(*msg); }
-#endif
-
     // Diagnostics
 #if defined USE_DIAGNOSTIC_UPDATER
-#if __ROS_VERSION == 1
-    diagnostic_updater::DiagnosedPublisher<ros_sensor_msgs::LaserScan> *diagnosticPub_ = 0;
-#elif __ROS_VERSION == 2
+#if __ROS_VERSION == 2
     DiagnosedPublishAdapter<rosPublisher<ros_sensor_msgs::LaserScan>> *diagnosticPub_ = 0;
 #else
     uint8_t* diagnosticPub_ = 0; // always 0
@@ -526,9 +471,6 @@ namespace sick_scan_xd
     double expectedFrequency_;
     std::string deviceIdentStr; // devide id from sopas response to "sRN DeviceIdent"
 
-#if defined USE_DYNAMIC_RECONFIGURE && __ROS_VERSION == 1
-    dynamic_reconfigure::Server<sick_scan_xd::SickScanConfig> dynamic_reconfigure_server_;
-#endif
     // Parser
     SickGenericParser *parser_ = 0;
     std::vector<std::string> sopasCmdVec;
@@ -560,7 +502,6 @@ namespace sick_scan_xd
   private:
     bool sensorIsRadar;
 
-    AngleCompensator *angleCompensator = NULL;
 
     double m_min_intensity; // Set range of LaserScan messages to infinity, if intensity < min_intensity (default: 0)
 

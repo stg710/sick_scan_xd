@@ -12,7 +12,7 @@ import threading
 import time
 from sick_scan_api import *
 
-# set __ROS_VERSION to 0 (no ROS), 1 (publish ROS-1 pointclouds), or 2 (ROS-2)
+# set __ROS_VERSION to 0 (no ROS), or 2 (ROS-2)
 __ROS_VERSION = os.getenv("ROS_VERSION")
 if __ROS_VERSION is None:
     __ROS_VERSION = 0
@@ -27,9 +27,6 @@ if __ROS_VERSION == 0:
         plt_enabled = True
     except ModuleNotFoundError:
         print("import matplotlib failed, visualization disabled")
-elif __ROS_VERSION == 1:
-    import rospy
-    from sick_scan_api_converter import *
 elif __ROS_VERSION == 2:
     import rclpy
     from rclpy.node import Node
@@ -57,9 +54,7 @@ class ApiTestSettings:
         self.polling_functions["SickScanApiWaitNextLFErecMsg"] = False
         self.polling_functions["SickScanApiWaitNextLIDoutputstateMsg"] = False
         self.polling_functions["SickScanApiWaitNextRadarScanMsg"] = False
-        self.polling_functions["SickScanApiWaitNextLdmrsObjectArrayMsg"] = False
         self.polling_functions["SickScanApiWaitNextVisualizationMarkerMsg"] = False
-        self.polling_functions["SickScanApiWaitNextNavPoseLandmarkMsg"] = False
         self.verbose_level = 2 # Set verbose level 0=DEBUG, 1=INFO, 2=WARN, 3=ERROR, 4=FATAL or 5=QUIET (equivalent to ros::console::levels)
         
 # Convert a SickScanCartesianPointCloudMsg to 3D arrays
@@ -127,24 +122,6 @@ def pySickScanPolarPointCloudMsgCallback(api_handle, pointcloud_msg):
     print("pySickScanPolarPointCloudMsgCallback (ROS-{}): api_handle={}, {}x{} pointcloud, {} echo(s), segment {}, {} fields, frame_id \"{}\", topic {}, timestamp {}.{:06d}".format(
         __ROS_VERSION, api_handle, pointcloud_msg.width, pointcloud_msg.height, pointcloud_msg.num_echos , pointcloud_msg.segment_idx, pointcloud_msg.fields.size, 
         pointcloud_msg.header.frame_id, pointcloud_msg.topic, pointcloud_msg.header.timestamp_sec, pointcloud_msg.header.timestamp_nsec))
-    if __ROS_VERSION == 1:
-        # Convert polar pointcloud_msg to cartesian ros pointcloud and publish.
-        # Note: Pointcloud conversion from polar to cartesian is too cpu-intensive to process all segments from a Multiscan136.
-        # In case of multi-segment scanners, we just publish segment with index -1 (i.e. the 360-degree pointcloud) with low frequency.
-        global api_test_settings
-        if pointcloud_msg.segment_idx < 0:
-            api_test_settings.ros_polar_pointcloud_is_multi_segment_scanner = True
-        if api_test_settings.ros_polar_pointcloud_publisher is not None and pointcloud_msg.width > 0 and pointcloud_msg.height > 0:
-            cur_timestamp = datetime.datetime.now()
-            publish_polar_pointcloud = False
-            if api_test_settings.ros_polar_pointcloud_is_multi_segment_scanner == False and cur_timestamp >= api_test_settings.polar_pointcloud_timestamp_published + datetime.timedelta(seconds=1.0):
-                publish_polar_pointcloud = True
-            elif pointcloud_msg.segment_idx < 0 and cur_timestamp >= api_test_settings.polar_pointcloud_timestamp_published + datetime.timedelta(seconds=1.0):
-                publish_polar_pointcloud = True
-            if publish_polar_pointcloud:
-                ros_pointcloud = SickScanApiConvertPolarPointCloudToROS(pointcloud_msg)
-                api_test_settings.ros_polar_pointcloud_publisher.publish(ros_pointcloud)
-                api_test_settings.polar_pointcloud_timestamp_published = cur_timestamp
 
 # Callback for Imu messages
 def pySickScanImuMsgCallback(api_handle, imu_msg):
@@ -181,20 +158,6 @@ def pySickScanLIDoutputstateMsgCallback(api_handle, lidoutputstate_msg):
 def pySickScanRadarScanCallback(api_handle, radarscan_msg):
     radarscan_msg = radarscan_msg.contents # dereference msg pointer
     print("pySickScanRadarScanCallback: api_handle={}, radarscan message: {} targets, {} objects".format(api_handle, radarscan_msg.targets.width, radarscan_msg.objects.size))
-    if __ROS_VERSION == 1:
-        # Copy radar target pointcloud_msg to ros pointcloud and publish
-        global api_test_settings
-        if api_test_settings.ros_pointcloud_publisher is not None and radarscan_msg.targets.width > 0 and radarscan_msg.targets.height > 0:
-            ros_pointcloud = SickScanApiConvertPointCloudToROS(radarscan_msg.targets)
-            api_test_settings.ros_pointcloud_publisher.publish(ros_pointcloud)
-        if api_test_settings.ros_polar_pointcloud_publisher is not None and radarscan_msg.objects.size > 0:
-            ros_pointcloud = SickScanApiConvertRadarObjectsToROS(radarscan_msg.header, radarscan_msg.objects)
-            api_test_settings.ros_polar_pointcloud_publisher.publish(ros_pointcloud)
-
-# Callback for LdmrsObjectArray messages
-def pySickScanLdmrsObjectArrayCallback(api_handle, ldmrsobjectarray_msg):
-    ldmrsobjectarray_msg = ldmrsobjectarray_msg.contents # dereference msg pointer
-    print("pySickScanLdmrsObjectArrayCallback: api_handle={}, ldmrsobjectarray message: {} objects".format(api_handle, ldmrsobjectarray_msg.objects.size))
 
 # Callback for VisualizationMarker messages
 def pySickScanVisualizationMarkerCallback(api_handle, visualizationmarker_msg):
@@ -210,11 +173,6 @@ def pySickScanVisualizationMarkerCallback(api_handle, visualizationmarker_msg):
         if api_test_settings.ros_visualizationmarker_publisher is not None and visualizationmarker_msg.markers.size > 0:
             ros_markers = SickScanApiConvertMarkerArrayToROS(visualizationmarker_msg.markers)
             api_test_settings.ros_visualizationmarker_publisher.publish(ros_markers)
-
-# Callback for SickScanNavPoseLandmarkMsg messages
-def pySickScanNavPoseLandmarkCallback(api_handle, navposelandmark_msg):
-    navposelandmark_msg = navposelandmark_msg.contents # dereference msg pointer
-    print("pySickScanNavPoseLandmarkCallback: api_handle={}, NavPoseLandmark message: x={:.3}, y={:.3}, yaw={:.4}, {} reflectors".format(api_handle, navposelandmark_msg.pose_x, navposelandmark_msg.pose_y, navposelandmark_msg.pose_yaw, navposelandmark_msg.reflectors.size))
 
 # Callback for SickScanDiagnosticMsg messages
 def pySickScanDiagnosticMsgCallback(api_handle, diagnostic_msg):
@@ -239,21 +197,7 @@ def pyrunSickScanApiTestWaitNext(sick_scan_library, api_handle):
     lferec_msg = SickScanLFErecMsg()
     lidoutputstate_msg = SickScanLIDoutputstateMsg()
     radarscan_msg = SickScanRadarScan()
-    ldmrsobjectarray_msg = SickScanLdmrsObjectArray()
     visualizationmarker_msg = SickScanVisualizationMarkerMsg()
-    navposelandmark_msg = SickScanNavPoseLandmarkMsg()
-    odom_msg = SickScanOdomVelocityMsg()
-    odom_msg.vel_x = +1.0
-    odom_msg.vel_y = -1.0
-    odom_msg.omega = 0.5
-    odom_msg.timestamp_sec = 12345
-    odom_msg.timestamp_nsec = 6789
-    navodom_msg = SickScanNavOdomVelocityMsg()
-    navodom_msg.vel_x = +1.0
-    navodom_msg.vel_y = -1.0
-    navodom_msg.omega = 0.5
-    navodom_msg.timestamp = 123456789
-    navodom_msg.coordbase = 0
     global api_test_settings
     while api_test_settings.polling:
         if api_test_settings.polling_functions["SickScanApiWaitNextCartesianPointCloudMsg"]: # Get/poll the next cartesian PointCloud message
@@ -302,13 +246,6 @@ def pyrunSickScanApiTestWaitNext(sick_scan_library, api_handle):
             elif ret != int(SickScanApiErrorCodes.SICK_SCAN_API_SUCCESS) and ret != int(SickScanApiErrorCodes.SICK_SCAN_API_TIMEOUT):
                 print("## ERROR pyrunSickScanApiTestWaitNext: SickScanApiWaitNextRadarScanMsg failed, error code {} ({})".format(ret, int(ret)))
             SickScanApiFreeRadarScanMsg(sick_scan_library, api_handle, ctypes.pointer(radarscan_msg))
-        if api_test_settings.polling_functions["SickScanApiWaitNextLdmrsObjectArrayMsg"]: # Get/poll the next LdmrsObjectArray message
-            ret = SickScanApiWaitNextLdmrsObjectArrayMsg(sick_scan_library, api_handle, ctypes.pointer(ldmrsobjectarray_msg), wait_next_message_timeout)
-            if ret == int(SickScanApiErrorCodes.SICK_SCAN_API_SUCCESS):
-                pySickScanLdmrsObjectArrayCallback(api_handle, ctypes.pointer(ldmrsobjectarray_msg))
-            elif ret != int(SickScanApiErrorCodes.SICK_SCAN_API_SUCCESS) and ret != int(SickScanApiErrorCodes.SICK_SCAN_API_TIMEOUT):
-                print("## ERROR pyrunSickScanApiTestWaitNext: SickScanApiWaitNextLdmrsObjectArrayMsg failed, error code {} ({})".format(ret, int(ret)))
-            SickScanApiFreeLdmrsObjectArrayMsg(sick_scan_library, api_handle, ctypes.pointer(ldmrsobjectarray_msg))
         if api_test_settings.polling_functions["SickScanApiWaitNextVisualizationMarkerMsg"]: # Get/poll the next VisualizationMarker message
             ret = SickScanApiWaitNextVisualizationMarkerMsg(sick_scan_library, api_handle, ctypes.pointer(visualizationmarker_msg), wait_next_message_timeout)
             if ret == int(SickScanApiErrorCodes.SICK_SCAN_API_SUCCESS):
@@ -316,16 +253,6 @@ def pyrunSickScanApiTestWaitNext(sick_scan_library, api_handle):
             elif ret != int(SickScanApiErrorCodes.SICK_SCAN_API_SUCCESS) and ret != int(SickScanApiErrorCodes.SICK_SCAN_API_TIMEOUT):
                 print("## ERROR pyrunSickScanApiTestWaitNext: SickScanApiWaitNextVisualizationMarkerMsg failed, error code {} ({})".format(ret, int(ret)))
             SickScanApiFreeVisualizationMarkerMsg(sick_scan_library, api_handle, ctypes.pointer(visualizationmarker_msg))
-        if api_test_settings.polling_functions["SickScanApiWaitNextNavPoseLandmarkMsg"]: # Get/poll the next SickScanNavPoseLandmarkMsg message
-            ret = SickScanApiWaitNextNavPoseLandmarkMsg(sick_scan_library, api_handle, ctypes.pointer(navposelandmark_msg), wait_next_message_timeout)
-            if ret == int(SickScanApiErrorCodes.SICK_SCAN_API_SUCCESS):
-                pySickScanNavPoseLandmarkCallback(api_handle, ctypes.pointer(navposelandmark_msg))
-            elif ret != int(SickScanApiErrorCodes.SICK_SCAN_API_SUCCESS) and ret != int(SickScanApiErrorCodes.SICK_SCAN_API_TIMEOUT):
-                print("## ERROR pyrunSickScanApiTestWaitNext: SickScanApiWaitNextNavPoseLandmarkMsg failed, error code {} ({})".format(ret, int(ret)))
-            SickScanApiFreeNavPoseLandmarkMsg(sick_scan_library, api_handle, ctypes.pointer(navposelandmark_msg))
-            # Send NAV350 odom message example
-            # ret = SickScanApiNavOdomVelocityMsg(sick_scan_library, api_handle, ctypes.pointer(navodom_msg))
-            # ret = SickScanApiOdomVelocityMsg(sick_scan_library, api_handle, ctypes.pointer(odom_msg))
 
 #
 # Python usage example for sick_scan_api
@@ -349,11 +276,6 @@ if __name__ == "__main__":
     if __ROS_VERSION == 0 and plt_enabled:
         api_test_settings.plot_figure = plt.figure()
         api_test_settings.plot_axes = plt.axes(projection="3d")
-    elif __ROS_VERSION == 1:
-        rospy.init_node("sick_scan_api_test_py")
-        api_test_settings.ros_pointcloud_publisher = rospy.Publisher("/sick_scan_xd_api_test/api_cloud", PointCloud2, queue_size=10)
-        api_test_settings.ros_polar_pointcloud_publisher = rospy.Publisher("/sick_scan_xd_api_test/api_cloud_polar", PointCloud2, queue_size=10)
-        api_test_settings.ros_visualizationmarker_publisher = rospy.Publisher("/sick_scan_xd_api_test/marker", MarkerArray, queue_size=10)
     elif __ROS_VERSION == 2:
         rclpy.init()
         ros_node = Node("sick_scan_api_test_py")
@@ -401,17 +323,9 @@ if __name__ == "__main__":
         radarscan_callback = SickScanRadarScanCallback(pySickScanRadarScanCallback)
         SickScanApiRegisterRadarScanMsg(sick_scan_library, api_handle, radarscan_callback)
 
-        # Register a callback for LdmrsObjectArray messages
-        ldmrsobjectarray_callback = SickScanLdmrsObjectArrayCallback(pySickScanLdmrsObjectArrayCallback)
-        SickScanApiRegisterLdmrsObjectArrayMsg(sick_scan_library, api_handle, ldmrsobjectarray_callback)
-
         # Register a callback for VisualizationMarker messages
         visualizationmarker_callback = SickScanVisualizationMarkerCallback(pySickScanVisualizationMarkerCallback)
         SickScanApiRegisterVisualizationMarkerMsg(sick_scan_library, api_handle, visualizationmarker_callback)
-
-        # Register a callback for SickScanNavPoseLandmarkMsg messages
-        navposelandmark_callback = SickScanNavPoseLandmarkCallback(pySickScanNavPoseLandmarkCallback)
-        SickScanApiRegisterNavPoseLandmarkMsg(sick_scan_library, api_handle, navposelandmark_callback)
 
         # Register a callback for SickScanDiagnosticMsg messages
         diagnostic_msg_callback = SickScanDiagnosticMsgCallback(pySickScanDiagnosticMsgCallback)
@@ -455,10 +369,6 @@ if __name__ == "__main__":
                 print(f"sick_scan_xd_api_test.py: sopas_request=\"sRN SCdevicestate\", sopas_response=\"{sopas_response}\"")
             except:
                 break
-    elif __ROS_VERSION == 1:
-        # rospy.spin()
-        while not rospy.is_shutdown():
-            rospy.sleep(0.1)
     else:
         user_key = 0
         while user_key != "\n":
@@ -479,9 +389,7 @@ if __name__ == "__main__":
         SickScanApiDeregisterLFErecMsg(sick_scan_library, api_handle, lferec_callback)
         SickScanApiDeregisterLIDoutputstateMsg(sick_scan_library, api_handle, lidoutputstate_callback)
         SickScanApiDeregisterRadarScanMsg(sick_scan_library, api_handle, radarscan_callback)
-        SickScanApiDeregisterLdmrsObjectArrayMsg(sick_scan_library, api_handle, ldmrsobjectarray_callback)
         SickScanApiDeregisterVisualizationMarkerMsg(sick_scan_library, api_handle, visualizationmarker_callback)
-        SickScanApiDeregisterNavPoseLandmarkMsg(sick_scan_library, api_handle, navposelandmark_callback)
     SickScanApiClose(sick_scan_library, api_handle)
     if not api_test_settings.polling:
         SickScanApiDeregisterDiagnosticMsg(sick_scan_library, api_handle, diagnostic_msg_callback)

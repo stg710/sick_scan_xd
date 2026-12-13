@@ -1,7 +1,5 @@
 # Definition of ROS service SickLocSetOdometryActive for sick localization
 # Enables or disables usage of odometry data in Scan Matching
-# Example call (ROS1):
-# rosservice call SickLocSetOdometryActive "{active: 1}"
 # Example call (ROS2):
 # ros2 service call SickLocSetOdometryActive sick_scan/srv/SickLocSetOdometryActiveSrv "{active: 1}"
 # 

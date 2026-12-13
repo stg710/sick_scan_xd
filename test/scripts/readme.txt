@@ -1,22 +1,23 @@
-A simple lidar emulator for development and test purposes can be found in folder test/emulator. It implements a simple tcp server, which responds to binary cola messages and sends predefined LMDscandata to a tcp-client. The sick_scan_xd driver can connect to the local test server instead of the lidar device for offline-tests.
+Offline tests
 
-To build the test server, activate cmake option `ENABLE_EMULATOR` in CMakeLists.txt and rebuild sick_scan_xd. By default, option `ENABLE_EMULATOR` is switched off.
+From the repository root, build the native driver and run the replay suite.
 
-To run the test server, start sick_scan_xd with one of the emulator launchfiles in test/emulator/launch, f.e.
-```
-roslaunch sick_scan_xd emulator_01_default.launch # emulate TiM 7xx
-roslaunch sick_scan_xd emulator_lms1xx.launch # emulate LMS 1xx
-roslaunch sick_scan_xd emulator_lms5xx.launch # emulate LMS 5xx
-```
+    cmake -S . -B build -DROS_VERSION=0
+    cmake --build build --parallel 4
+    python3 test/python/native_regression.py build
 
-Then start the driver with option hostname:=127.0.0.1, f.e.
-```
-roslaunch sick_scan_xd sick_tim_7xx.launch hostname:=127.0.0.1
-```
+The Python SOPAS server uses recorded data from test/docker/data.zip.
+It exercises the host software. It cannot verify physical sensor behavior.
 
-To visualize the emulation in rviz, run
-```
-rosrun rviz rviz -d ./src/sick_scan_xd/test/emulator/config/rviz_emulator_cfg.rviz
-```
+For ROS 2, install libjsoncpp-dev on Ubuntu and build in a sourced workspace.
 
-Please note, that the test server does not emulate a lidar device in details. It simply replies predefined cola responses to the driver and sends LMDscandata from the json-files in test/emulator/scandata for diagnosis and offline-tests. Examples to build and run offline-tests can be found in folder test/scripts.
+    colcon build --packages-select sick_scan_xd --cmake-args -DROS_VERSION=2 -DCMAKE_ENABLE_EMULATOR=1
+    source install/setup.bash
+
+Run the emulator and the caller in separate sourced terminals from the workspace root.
+
+    ros2 run sick_scan_xd sick_scan_emulator ./src/sick_scan_xd/test/emulator/launch/emulator_01_default.launch scanner_type:=sick_tim_7xx
+    ros2 run sick_scan_xd sick_generic_caller ./src/sick_scan_xd/launch/sick_tim_7xx.launch hostname:=127.0.0.1 port:=2111
+
+The C++ emulator requires matching capture files in test/emulator/scandata.
+See the simulation section in README.md for data preparation.

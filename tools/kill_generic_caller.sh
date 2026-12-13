@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Stops the communication app started by roslaunch.
+# Stops the communication app started by the driver.
 # After stopping you can start your debug ide to start sick_generic_caller in the ros environment. 
 #
 # For debugging after killing the "original" sick_generic_caller-instance do the following:

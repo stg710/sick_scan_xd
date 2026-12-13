@@ -31,10 +31,10 @@ Use generate_prerelease_script.py from ros_buildfarm to create a local test scri
 ```
 generate_prerelease_script.py \
   https://raw.githubusercontent.com/ros2/ros_buildfarm_config/ros2/index.yaml \
-  kilted default ubuntu noble amd64 \
+  jazzy default ubuntu noble amd64 \
   --pkg sick_scan_xd \
   --custom-repo sick_scan_xd:git:https://github.com/SICKAG/sick_scan_xd.git:feature/bloom_prerelease_test \
-  --output-dir ./prerelease_kilted_feature_test \
+  --output-dir ./prerelease_jazzy_feature_test \
   --no-docker
 ```
 The `--no-docker` flag tells the tool to produce a local build script instead of one that uses Docker.
@@ -43,7 +43,7 @@ The `--no-docker` flag tells the tool to produce a local build script instead of
 The command above creates a directory like:
 
 ```
-./prerelease_kilted_feature_test/
+./prerelease_jazzy_feature_test/
 ```
 
 Inside it, you’ll find:
@@ -53,7 +53,7 @@ Inside it, you’ll find:
 Run it directly on your host system:
 
 ```
-cd prerelease_kilted_feature_test
+cd prerelease_jazzy_feature_test
 ./prerelease.sh
 ```
 
@@ -94,5 +94,5 @@ colcon test-result --verbose
 When done, you can deactivate the environment and remove the temporary test directory:
 ```
 deactivate
-rm -rf /tmp/ros_prerelease_env ./prerelease_kilted_feature_test
+rm -rf /tmp/ros_prerelease_env ./prerelease_jazzy_feature_test
 ```

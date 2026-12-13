@@ -1,13 +1,12 @@
 <?xml version="1.0"?>
 <!-- LAUNCH FILE                                     -->
 <!-- SCANNER: MRS1104 and similiar                   -->
-<!-- Call:  roslaunch sick_scan_xd sick_mrs_1xxx.launch -->
+<!-- Call:  ros2 launch sick_scan_xd sick_mrs_1xxx.launch.py -->
 <!-- start and stop angle is given in [rad] in the ROS coordinate sstem-->
 <!--
 default min_angle for this scanner type is  -137.5 degree.
 default max_angle for this scanner type is +137.5 degree.
 -->
-<!-- Using node option required="true" will close roslaunch after node exits -->
 <launch>
     <arg name="hostname" default="192.168.0.1"/>
     <arg name="cloud_topic" default="cloud"/>
@@ -72,7 +71,7 @@ default max_angle for this scanner type is +137.5 degree.
         <!-- It transforms a 3D point in cloud coordinates to 3D point in user defined world coordinates: --> 
         <!-- add_transform_xyz_rpy := T[world,cloud] with parent "world" and child "cloud", i.e. P_world = T[world,cloud] * P_cloud -->
         <!-- The additional transform applies to cartesian lidar pointclouds and visualization marker (fields) -->
-        <!-- It is NOT applied to polar pointclouds, radarscans, ldmrs objects or other messages -->
+        <!-- It is NOT applied to polar pointclouds, radarscans or other messages -->
         <param name="add_transform_xyz_rpy" type="string" value="$(arg add_transform_xyz_rpy)" /> 
         <param name="add_transform_check_dynamic_updates" type="bool" value="$(arg add_transform_check_dynamic_updates)" />
 
@@ -86,15 +85,13 @@ default max_angle for this scanner type is +137.5 degree.
         <param name="user_level_password" type="string" value="F4724744" />       <!-- Default user level password (for "client" (level 3): F4724744, for "service" (level 4): 81BE23AA) -->
 
         <!-- Configuration of ROS quality of service: -->
-        <!-- On ROS-1, parameter "ros_qos" sets the queue_size of ros publisher -->
         <!-- On ROS-2, parameter "ros_qos" sets the QoS of ros publisher to one of the following predefined values: -->
         <!-- 0: rclcpp::SystemDefaultsQoS(), 1: rclcpp::ParameterEventsQoS(), 2: rclcpp::ServicesQoS(), 3: rclcpp::ParametersQoS(), 4: rclcpp::SensorDataQoS() -->
-        <!-- See e.g. https://docs.ros2.org/dashing/api/rclcpp/classrclcpp_1_1QoS.html#ad7e932d8e2f636c80eff674546ec3963 for further details about ROS2 QoS -->
-        <!-- Default value is -1, i.e. queue_size=10 on ROS-1 resp. qos=rclcpp::SystemDefaultsQoS() on ROS-2 is used.-->
-        <param name="ros_qos" type="int" value="-1"/>  <!-- Default QoS=-1, i.e. do not overwrite, use queue_size=10 on ROS-1 resp. qos=rclcpp::SystemDefaultsQoS() on ROS-2 -->
+        <!-- Default value is -1, i.e. qos=rclcpp::SystemDefaultsQoS() on ROS-2 is used.-->
+        <param name="ros_qos" type="int" value="-1"/>  <!-- Default QoS=-1, i.e. do not overwrite, use qos=rclcpp::SystemDefaultsQoS() on ROS-2 -->
 
         <!-- 
-        On ROS-1 and ROS-2, sick_scan_xd publishes TF messsages to map a given base frame (i.e. base coordinates system) to the lidar frame (i.e. lidar coordinates system) and vice versa.
+        On ROS 2, sick_scan_xd publishes TF messsages to map a given base frame (i.e. base coordinates system) to the lidar frame (i.e. lidar coordinates system) and vice versa.
         The default base frame id is "map" (which is the default frame in rviz). 
         The default 6D pose is (x,y,z,roll,pitch,yaw) = (0,0,0,0,0,0) defined by position (x,y,z) in meter and (roll,pitch,yaw) in radians.
         This 6D pose (x,y,z,roll,pitch,yaw) is the transform T[base,lidar] with parent "base" and child "lidar".

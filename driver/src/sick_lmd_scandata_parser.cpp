@@ -157,31 +157,13 @@ namespace sick_scan_xd
       msg.angle_increment = (float)(sizeOfSingleAngularStep / 180.0 * M_PI);
       msg.angle_max = msg.angle_min + (numberOfItems - 1) * msg.angle_increment;
 
-      // Handle special time increment case (e.g., NAV-350)
+
       if (msg.time_increment == 0)
       {
         msg.time_increment = (float)(fabs(params->getNumberOfLayers() * msg.scan_time * msg.angle_increment / (2.0 * M_PI)));
       }
 
-      const std::string& scannerName = params->getScannerName();
-
-      // Adjust angles for specific scanner models
-      if (scannerName == SICK_SCANNER_NAV_31X_NAME ||
-        scannerName == SICK_SCANNER_LRS_36x0_NAME ||
-        scannerName == SICK_SCANNER_OEM_15XX_NAME)
-      {
-        msg.angle_min = static_cast<float>(-M_PI);
-        msg.angle_max = static_cast<float>(+M_PI);
-        msg.angle_increment *= -1.0;
-
-        if (msg.angle_increment < 0.0)
-        {
-          // Ensure logical angle order when increment is negative
-          msg.angle_min = static_cast<float>(+M_PI);
-          msg.angle_max = static_cast<float>(-M_PI);
-        }
-      }
-      else if (params->getScanMirroredAndShifted())
+      if (params->getScanMirroredAndShifted())
       {
         // Mirror the scan angles if required
         msg.angle_min *= -1.0;
@@ -233,7 +215,7 @@ namespace sick_scan_xd
                   swap_endian((unsigned char *) &elevAngleX200, 2);
 
                   // elevationAngleInRad = -elevAngleX200 / 200.0 * deg2rad_const;
-                  elevationAngleInRad = -elevAngleX200 * elevAngleTelegramValToDeg * deg2rad_const; // MRS-6000: elevAngleTelegramValToDeg=1./200, MRS-1000: elevAngleTelegramValToDeg=1./100
+                  elevationAngleInRad = -elevAngleX200 * elevAngleTelegramValToDeg * deg2rad_const;
                   // ROS_INFO_STREAM("LMDscandata: elevAngleX200=" << elevAngleX200 << " / " << (1/elevAngleTelegramValToDeg) << "  = " << (elevationAngleInRad / deg2rad_const) << " [deg]");
                   ROS_HEADER_SEQ(msg.header, elevAngleX200); // should be multiple of 0.625° starting with -2638 (corresponding to 13.19°)
 
@@ -264,7 +246,7 @@ namespace sick_scan_xd
                   double timestampfloat = sec(recvTimeStamp) + nsec(recvTimeStamp) * 1e-9;
                   bool bRet;
                   if (SystemCountScan !=
-                      lastSystemCountScan)// MRS 6000 sends 6 packets with same  SystemCountScan we should only update the pll once with this time stamp since the SystemCountTransmit are different and this will only increase jitter of the pll
+                      lastSystemCountScan)
                   {
                     bRet = SoftwarePLL::instance().updatePLL(sec(recvTimeStamp), nsec(recvTimeStamp), SystemCountTransmit, lidar_ticks);
                     lastSystemCountScan = SystemCountScan;
@@ -496,7 +478,7 @@ namespace sick_scan_xd
                         memcpy(&numberOfItems, receiveBuffer + parseOff + 19, 2);
                         swap_endian((unsigned char *) &numberOfItems, 2);
                       }
-                      if (strstr(szChannel, "VANG") == szChannel) // MRS6000 transmits elevation angles on channel "VANG"
+                      if (strstr(szChannel, "VANG") == szChannel)
                       {
                         vangleCnt++;
                         task = process_vang;
@@ -662,7 +644,7 @@ namespace sick_scan_xd
                             }
                               break;
 
-                            case process_vang: // elevation angles MRS6000
+                            case process_vang:
                               if (numberOfItems > 0)
                               {
                                 float *vangPtr = &vang_vec[0]; // much faster, with vang_vec[i] each time the size will be checked

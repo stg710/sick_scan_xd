@@ -162,7 +162,6 @@ struct Definition< ::sick_scan_xd::LFErecMsg_<ContainerAllocator> >
   static const char* value()
   {
     return "# This message contains a single field of a \"sSN LFErec\" message of a Sick laser scanner as an ros message.\n"
-"# See https://github.com/SICKAG/libsick_ldmrs/blob/master/src/sopas/LdmrsSopasLayer.cpp lines 1414 ff.\n"
 "# Field result field_result_mrs is 0 (invalid/incorrect), 1 (free/clear) or 2 (infringed)\n"
 "# Note: field indices are sorted in reverse order, i.e. with 2 configured fields, we typically have\n"
 "# output_msg.fields[0].field_index = 1, output_msg.fields[0].field_result_mrs = 0 (invalid)\n"
@@ -193,7 +192,6 @@ struct Definition< ::sick_scan_xd::LFErecMsg_<ContainerAllocator> >
 "================================================================================\n"
 "MSG: sick_scan/LFErecFieldMsg\n"
 "# This message contains a single field of a \"sSN LFErec\" message of a Sick laser scanner as an ros message.\n"
-"# See https://github.com/SICKAG/libsick_ldmrs/blob/master/src/sopas/LdmrsSopasLayer.cpp lines 1414 ff.\n"
 "# Field result field_result_mrs is 0 (invalid/incorrect), 1 (free/clear) or 2 (infringed)\n"
 "# Note: field indices are sorted in reverse order, i.e. with 2 configured fields, we typically have\n"
 "# output_msg.fields[0].field_index = 1, output_msg.fields[0].field_result_mrs = 0 (invalid)\n"

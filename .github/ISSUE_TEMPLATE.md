@@ -20,7 +20,7 @@ Briefly describe the issue, feature, or improvement — and what you expected to
 ### Reproduction (for problems)
 If applicable, describe how to reproduce the issue:
 - Launch file or command used:  
-  (e.g. `roslaunch sick_scan_xd test_lms1xx.launch`)  
+  (e.g. `ros2 launch sick_scan_xd sick_lms_1xx.launch.py`)
 - Steps to reproduce:  
   1. …
   2. …
@@ -37,7 +37,7 @@ If you are requesting a new feature or enhancement, describe the motivation or p
 ### Hardware / Environment
 | Parameter | Value |
 |------------|-------|
-| **Device type** | (e.g. LMS100, MRS6000, picoScan150) |
+| **Device type** | (e.g. LMS100, MRS1000, picoScan150) |
 | **Firmware version** | |
 | **Client Hardware / OS version** | (e.g. AMD386-PC with Ubuntu 24.04, Windows 11) |
 | **sick_scan_xd version** | |

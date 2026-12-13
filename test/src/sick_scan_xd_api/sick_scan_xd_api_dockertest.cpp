@@ -16,7 +16,6 @@
 
 #include "sick_scan_api.h"
 #include "sick_scan_api_dump.h"
-#include "sick_scan_api_converter.h"
 
 #include <stdio.h>
 #include <algorithm>
@@ -150,7 +149,7 @@ static void appendJsonMsgToLogfile(const std::string& type, const std::string& t
   }
 }
 
-// Example callback for cartesian pointcloud messages, converts and publishes a SickScanPointCloudMsg to sensor_msgs::PointCloud2 on ROS-1
+// Example callback for cartesian pointcloud messages
 static void apiTestCartesianPointCloudMsgCallback(SickScanApiHandle apiHandle, const SickScanPointCloudMsg* msg)
 {
 	printf("[Info]: apiTestCartesianPointCloudMsgCallback(apiHandle:%p): %dx%d pointcloud callback...\n", apiHandle, msg->width, msg->height);
@@ -160,7 +159,7 @@ static void apiTestCartesianPointCloudMsgCallback(SickScanApiHandle apiHandle, c
   appendJsonMsgToLogfile("RefPointcloudMsg", msg->topic, json_msg);
 }
 
-// Example callback for polar pointcloud messages, converts and publishes a SickScanPointCloudMsg to sensor_msgs::PointCloud2 on ROS-1
+// Example callback for polar pointcloud messages
 static void apiTestPolarPointCloudMsgCallback(SickScanApiHandle apiHandle, const SickScanPointCloudMsg* msg)
 {
 	printf("[Info]: apiTestPolarPointCloudMsgCallback(apiHandle:%p): %dx%d pointcloud callback...\n", apiHandle, msg->width, msg->height);

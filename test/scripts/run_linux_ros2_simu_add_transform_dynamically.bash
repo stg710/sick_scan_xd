@@ -27,7 +27,7 @@ function run_simu_transforms()
     nodename=$1
     paramname=$2
     delta=$3 # dx, dy in meter, e.g. 0.1
-    echo -e "\nrun_linux_ros1_simu_add_transform.bash: setting transforms (translation in x,y)\n"
+    echo -e "\nrun_linux_ros2_simu_add_transform_dynamically.bash: setting transforms (translation in x,y)\n"
     for ((cnt=1;cnt<=1;cnt++)) ; do  # apply translation in x and y
         sleep 2 ; ros2 param set $nodename $paramname "$delta,0.0,0,0,0,0"       # x=+0.3, y=+0.0, z=0, roll=0, pitch=0, yaw=0 deg
         sleep 2 ; ros2 param set $nodename $paramname "$delta,$delta,0,0,0,0"    # x=+0.3, y=+0.3, z=0, roll=0, pitch=0, yaw=0 deg
@@ -40,7 +40,7 @@ function run_simu_transforms()
         sleep 2 ; ros2 param set $nodename $paramname "$delta,0.0,0,0,0,0"       # x=+0.3, y=+0.0, z=0, roll=0, pitch=0, yaw=0 deg
         sleep 2 ; ros2 param set $nodename $paramname "0.0,0.0,0,0,0,0"          # x=+0.0, y=+0.0, z=0, roll=0, pitch=0, yaw=0 deg
     done
-    echo -e "\nrun_linux_ros1_simu_add_transform.bash: setting transforms (rotation about yaw)\n"
+    echo -e "\nrun_linux_ros2_simu_add_transform_dynamically.bash: setting transforms (rotation about yaw)\n"
     for ((cnt=1;cnt<=1;cnt++)) ; do  # apply rotation about yaw angle
 
         sleep 2 ; ros2 param set $nodename $paramname "0,0,0,0.0000000,0.0000000,0.7853982"    # x=0, y=0, z=0, roll=0, pitch=0, yaw=45 deg
@@ -71,11 +71,8 @@ simu_killall
 printf "\033c"
 pushd ../../../..
 if   [ -f /opt/ros/lyrical/setup.bash  ] ; then source /opt/ros/lyrical/setup.bash ; export QT_QPA_PLATFORM=xcb
-elif [ -f /opt/ros/kilted/setup.bash   ] ; then source /opt/ros/kilted/setup.bash ; export QT_QPA_PLATFORM=xcb
 elif [ -f /opt/ros/jazzy/setup.bash    ] ; then source /opt/ros/jazzy/setup.bash ; export QT_QPA_PLATFORM=xcb
 elif [ -f /opt/ros/humble/setup.bash   ] ; then source /opt/ros/humble/setup.bash
-elif [ -f /opt/ros/foxy/setup.bash     ] ; then source /opt/ros/foxy/setup.bash
-elif [ -f /opt/ros/eloquent/setup.bash ] ; then source /opt/ros/eloquent/setup.bash
 fi
 source ./install/setup.bash
 

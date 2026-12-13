@@ -5,7 +5,6 @@ package "sick_scan_xd" {
   [sick_generic_laser]
   [sick_scan_common]
   [sick_scansegment_xd]
-  [sick_ldmrs]
   [sick_scan_services]
   [sick_generic_monitoring]
 }
@@ -24,9 +23,6 @@ node "sick_scansegment_xd" {
   [Pointcloud] - ROS
 }
 
-node "sick_ldmrs" {
-  [LDMRS processing] -- lib_sick_ldmrs
-}
 
 node "sick_scan_services" {
   [SOPAS] -- TCP
@@ -40,7 +36,6 @@ node "sick_generic_monitoring" {
 [sick_generic_caller] --> [sick_generic_laser]
 [sick_generic_laser] --> sick_scan_common
 [sick_generic_laser] --> sick_scansegment_xd
-[sick_generic_laser] --> sick_ldmrs
 [sick_generic_laser] --> sick_scan_services
 [sick_generic_laser] --> sick_generic_monitoring
 
@@ -61,14 +56,9 @@ note right of sick_generic_laser
   * Start monitoring
 end note
 
-note bottom of sick_ldmrs
-  sick_ldmrs:
-  * Convert and delegate to lib_sick_ldmrs
-end note
-
 note bottom of sick_scan_common
   sick_scan_common:
-  * SOPAS startup sequence LMS/LRS/MRS/NAV/TiM/RMS
+  * SOPAS startup sequence LMS/LRS/MRS/TiM/RMS
   * TCP receiver thread
   * Process telegrams
   * Publish pointcloud

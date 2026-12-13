@@ -8,7 +8,7 @@ python --version
 set dockertest_exit_status=0
 
 for %%a in ( cpp python ) do ( 
-    for %%c in ( multiscan_compact_test01_cfg.json picoscan_compact_test01_cfg.json lms1xx_test01_cfg.json lms1xxx_test01_cfg.json lms5xx_test01_cfg.json mrs1xxx_test01_cfg.json mrs6xxx_test01_cfg.json nav350_test01_cfg.json tim7xx_test01_cfg.json tim7xxs_test01_cfg.json lms4xxx_test01_cfg.json lrs36x0_test01_cfg.json lrs36x1_test01_cfg.json lrs4xxx_test01_cfg.json oem15xx_test01_cfg.json tim4xx_test01_cfg.json tim5xx_test01_cfg.json ) do ( 
+    for %%c in ( multiscan_compact_test01_cfg.json picoscan_compact_test01_cfg.json lms1xx_test01_cfg.json lms1xxx_test01_cfg.json lms5xx_test01_cfg.json mrs1xxx_test01_cfg.json tim7xx_test01_cfg.json tim7xxs_test01_cfg.json lms4xxx_test01_cfg.json lrs4xxx_test01_cfg.json tim4xx_test01_cfg.json tim5xx_test01_cfg.json ) do (
         
         @echo.
         @echo python ./src/sick_scan_xd/test/docker/python/sick_scan_xd_simu.py --ros=none --api=%%a --cfg=./src/sick_scan_xd/test/docker/data/%%c

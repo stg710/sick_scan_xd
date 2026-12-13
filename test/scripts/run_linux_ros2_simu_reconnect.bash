@@ -27,7 +27,6 @@ function killSimulation () {
 
 # "rostopic echo -n 10" makes sure tha sick_scan_xd driver publishes the pointcloud (otherwise rostopic echo will stuck in an endless loop)
 function rostopicEcho10Times () {
-  # rostopic echo -n 10 /cloud > /dev/null # ROS1
   python3 ./src/sick_scan_xd/test/python/ros2_wait_for_cloud_message.py # ROS2 equivalent
 }
 
@@ -90,11 +89,8 @@ killSimulation
 printf "\033c"
 pushd ../../../..
 if   [ -f /opt/ros/lyrical/setup.bash  ] ; then source /opt/ros/lyrical/setup.bash ; export QT_QPA_PLATFORM=xcb
-elif [ -f /opt/ros/kilted/setup.bash   ] ; then source /opt/ros/kilted/setup.bash ; export QT_QPA_PLATFORM=xcb
 elif [ -f /opt/ros/jazzy/setup.bash    ] ; then source /opt/ros/jazzy/setup.bash ; export QT_QPA_PLATFORM=xcb
 elif [ -f /opt/ros/humble/setup.bash   ] ; then source /opt/ros/humble/setup.bash
-elif [ -f /opt/ros/foxy/setup.bash     ] ; then source /opt/ros/foxy/setup.bash
-elif [ -f /opt/ros/eloquent/setup.bash ] ; then source /opt/ros/eloquent/setup.bash
 fi
 source ./install/setup.bash
 

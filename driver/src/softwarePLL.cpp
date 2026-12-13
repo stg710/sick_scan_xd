@@ -308,11 +308,7 @@ bool SoftwarePLL::getCorrectedTimeStamp(uint32_t& u32Sec,
     {
       rosTime     timestamp_ros = rosTime(u32Sec, u32NanoSec);
       rosDuration time_delta = timestamp_ros - timestamp_now;
-#if __ROS_VERSION == 1
-      double sec_delta = time_delta.toSec();
-#else
       double sec_delta = time_delta.seconds();
-#endif
       if (std::abs(sec_delta) > 2.0)
       {
         timestamp_ok = false;

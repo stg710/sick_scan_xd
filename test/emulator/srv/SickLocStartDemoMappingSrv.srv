@@ -1,7 +1,5 @@
 # Definition of ROS service SickLocStartDemoMapping for sick localization
 # If all conditions are met, starts the demo mapping system.
-# Example call (ROS1):
-# rosservice call SickLocStartDemoMapping "{}"
 # Example call (ROS2):
 # ros2 service call SickLocStartDemoMapping sick_scan/srv/SickLocStartDemoMappingSrv "{}"
 # 

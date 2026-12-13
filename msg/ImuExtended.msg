@@ -5,12 +5,8 @@
 # 
 #
 
-# ROS-1: 
-#Header header
-# ROS-2: 
 std_msgs/Header header
 
-#sensor_msgs/Imu Imu # ROS1
 sensor_msgs/Imu imu  # ROS2
 #IMU Message
 

@@ -1,7 +1,5 @@
 # Definition of ROS service SickLocInitialPose for sick localization
 # Returns the initial pose
-# Example call (ROS1):
-# rosservice call SickLocInitialPose "{}"
 # Example call (ROS2):
 # ros2 service call SickLocInitialPose sick_scan/srv/SickLocInitialPoseSrv "{}"
 # 

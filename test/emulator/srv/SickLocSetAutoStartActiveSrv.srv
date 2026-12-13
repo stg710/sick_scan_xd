@@ -1,7 +1,5 @@
 # Definition of ROS service SickLocSetAutoStartActive for sick localization
 # Sets whether autostart should be used or not.
-# Example call (ROS1):
-# rosservice call SickLocSetAutoStartActive "{active: True}"
 # Example call (ROS2):
 # ros2 service call SickLocSetAutoStartActive sick_scan/srv/SickLocSetAutoStartActiveSrv "{active: True}"
 # 

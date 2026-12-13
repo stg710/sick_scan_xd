@@ -1,7 +1,5 @@
 # Definition of ROS service SickLocResultPoseInterval for sick localization
 # Reads the interval of the pose result output.
-# Example call (ROS1):
-# rosservice call SickLocResultPoseInterval "{}"
 # Example call (ROS2):
 # ros2 service call SickLocResultPoseInterval sick_scan/srv/SickLocResultPoseIntervalSrv "{}"
 # 

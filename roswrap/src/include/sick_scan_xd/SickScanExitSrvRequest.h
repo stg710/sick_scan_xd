@@ -133,8 +133,6 @@ struct Definition< ::sick_scan_xd::SickScanExitSrvRequest_<ContainerAllocator> >
   {
     return "# Definition of ROS service SickScanExit for sick_scan.\n"
 "# SickScanExit stops the scanner and exits sick_generic_caller.\n"
-"# Example call (ROS1):\n"
-"# rosservice call /sick_nav_3xx/SickScanExit \"{}\"\n"
 "# \n"
 "\n"
 "# \n"

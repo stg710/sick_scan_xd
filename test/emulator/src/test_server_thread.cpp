@@ -93,7 +93,7 @@ sick_scan_xd::TestServerThread::TestServerThread(ROS::NodePtr nh, int ip_port_re
   {
     ROS::param<std::string>(nh, "/sick_scan_emulator/scandatafiles", m_scandatafiles, m_scandatafiles); // comma separated list of jsonfiles to emulate scandata messages, f.e. "tim781s_scandata.pcapng.json,tim781s_sopas.pcapng.json"
     ROS::param<std::string>(nh, "/sick_scan_emulator/scandatatypes", m_scandatatypes, m_scandatatypes); // comma separated list of scandata message types, f.e. "sSN LMDscandata,sSN LMDscandatamon"
-    ROS::param<std::string>(nh, "/sick_scan_emulator/scanner_type", m_scanner_type, m_scanner_type);    // currently supported: "sick_lms_5xx", "sick_tim_7xx", "sick_mrs_6xxx"
+    ROS::param<std::string>(nh, "/sick_scan_emulator/scanner_type", m_scanner_type, m_scanner_type);    // currently supported: "sick_lms_5xx", "sick_tim_7xx"
     ROS_INFO_STREAM("TestServerThread: scanner_type=\"" << m_scanner_type << "\"");
     ROS::param<bool>(nh, "sick_scan_emulator/start_scandata_immediately", m_start_scandata_immediately, m_start_scandata_immediately);
     ROS_INFO_STREAM("TestServerThread: start_scandata_immediately=\"" << (int)m_start_scandata_immediately << "\"");

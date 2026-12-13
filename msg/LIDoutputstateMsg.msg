@@ -1,9 +1,6 @@
 # This message contains the "sSN LIDoutputstate" message of a Sick laser scanner as an ros message.
 #
 
-# ROS-1: 
-#Header header
-# ROS-2: 
 std_msgs/Header header
 
 # Status code

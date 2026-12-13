@@ -1,7 +1,5 @@
 # Definition of ROS service SickLocSetMap for sick localization
 # Loads the given map
-# Example call (ROS1):
-# rosservice call SickLocSetMap "{mapfilename: test.map}"
 # Example call (ROS2):
 # ros2 service call SickLocSetMap sick_scan/srv/SickLocSetMapSrv "{mapfilename: test.map}"
 # 

@@ -89,7 +89,7 @@ namespace sick_scan_xd
        * If data available, this function returns after a complete message has been received, or an error occured.
        * @param[in] tcp_client_socket socket to read from
        * @param[out] message cola telegram received from client (without the leading <STX> or trailing <ETX> bytes)
-       * @param[out] is_binary always true for LDMRS
+       * @param[out] is_binary true for binary telegrams
        * @return true, if a cola telegram has been received, false otherwise
        */
       virtual bool receiveMessage(sick_scan_xd::ServerSocket & tcp_client_socket, std::vector<uint8_t> & message, bool & is_binary);

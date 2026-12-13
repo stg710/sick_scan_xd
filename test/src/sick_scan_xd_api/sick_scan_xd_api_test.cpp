@@ -8,9 +8,6 @@
  *     - Callback mode: registers callbacks for various message types
  *     - Polling mode:  actively waits for the next message type (WaitNext*)
  *
- *   It prints diagnostics to stdout and (optionally) publishes ROS messages when
- *   compiled with ROS 1 support. Without ROS 1, a simple JPEG rendering of the
- *   cartesian point cloud can be generated for quick visual inspection.
  *
  *   Keyboard controls (non-ROS loop):
  *     - 'q' or 'Q' : Exit immediately (useful to observe whether UDP continues
@@ -42,16 +39,7 @@
 
 #include "sick_scan_api.h"
 #include "sick_scan_api_dump.h"
-#include "sick_scan_api_converter.h"
 
-#if __ROS_VERSION == 1
-std::string ros_api_cloud_topic = "api_cloud";
-std::string ros_api_cloud_polar_topic = "api_cloud_polar";
-std::string ros_api_visualizationmarker_topic = "marker";
-ros::Publisher ros_api_cloud_publisher;
-ros::Publisher ros_api_cloud_polar_publisher;
-ros::Publisher ros_api_visualizationmarker_publisher;
-#else
 #include <stdio.h>
 #include <algorithm>
 #include <cassert>
@@ -64,9 +52,7 @@ const int IMAGE_HEIGHT = 1000;
 
 #include "toojpeg.h"
 static FILE* foutJpg = 0;
-#endif
 
-#if __ROS_VERSION != 1
 // jpeg callback, just writes one byte
 void jpegOutputCallback(unsigned char oneByte)
 {
@@ -206,7 +192,6 @@ static void plotPointcloudToJpeg(const std::string& jpegfilepath, const SickScan
   }
   free(img_pixel);
 }
-#endif
 
 // Exit with error message
 static void exitOnError(const char* msg, int32_t error_code)
@@ -215,29 +200,17 @@ static void exitOnError(const char* msg, int32_t error_code)
   exit(EXIT_FAILURE);
 }
 
-// Example callback for cartesian pointcloud messages, converts and publishes a SickScanPointCloudMsg to sensor_msgs::PointCloud2 on ROS-1
+// Example callback for cartesian pointcloud messages
 static void apiTestCartesianPointCloudMsgCallback(SickScanApiHandle apiHandle, const SickScanPointCloudMsg* msg)
 {
   printf("[Info]: apiTestCartesianPointCloudMsgCallback(apiHandle:%p): %dx%d pointcloud callback...\n", apiHandle, msg->width, msg->height);
-#if __ROS_VERSION == 1
-  sensor_msgs::PointCloud2 pointcloud = SickScanApiConverter::convertPointCloudMsg(*msg);
-  ros_api_cloud_publisher.publish(pointcloud);
-  ROS_INFO_STREAM("apiTestCartesianPointCloudMsgCallback(apiHandle:" << apiHandle << "): published " << pointcloud.width << "x" << pointcloud.height << " pointcloud on topic \"" << ros_api_cloud_topic << "\"");
-  DUMP_API_POINTCLOUD_MESSAGE("test", pointcloud);
-#else
   plotPointcloudToJpeg("/tmp/sick_scan_api_demo.jpg", *msg);
-#endif
 }
 
-// Example callback for polar pointcloud messages, converts and publishes a SickScanPointCloudMsg to sensor_msgs::PointCloud2 on ROS-1
+// Example callback for polar pointcloud messages
 static void apiTestPolarPointCloudMsgCallback(SickScanApiHandle apiHandle, const SickScanPointCloudMsg* msg)
 {
   printf("[Info]: apiTestPolarPointCloudMsgCallback(apiHandle:%p): %dx%d pointcloud callback...\n", apiHandle, msg->width, msg->height);
-#if __ROS_VERSION == 1
-  sensor_msgs::PointCloud2 pointcloud = SickScanApiConverter::convertPolarPointCloudMsg(*msg);
-  ros_api_cloud_polar_publisher.publish(pointcloud);
-  ROS_INFO_STREAM("apiTestPolarPointCloudMsgCallback(apiHandle:" << apiHandle << "): published " << pointcloud.width << "x" << pointcloud.height << " pointcloud on topic \"" << ros_api_cloud_polar_topic << "\"");
-#endif
 }
 
 // Example callback for imu messages
@@ -247,20 +220,12 @@ static void apiTestImuMsgCallback(SickScanApiHandle apiHandle, const SickScanImu
     apiHandle, msg->orientation.x, msg->orientation.y, msg->orientation.z, msg->orientation.w,
     msg->angular_velocity.x, msg->angular_velocity.y, msg->angular_velocity.z,
     msg->linear_acceleration.x, msg->linear_acceleration.y, msg->linear_acceleration.z);
-#if __ROS_VERSION == 1
-  sensor_msgs::Imu ros_msg = SickScanApiConverter::convertImuMsg(*msg);
-  DUMP_API_IMU_MESSAGE("test", ros_msg);
-#endif
 }
 
 // Example callback for lferec messages
 static void apiTestLFErecMsgCallback(SickScanApiHandle apiHandle, const SickScanLFErecMsg* msg)
 {
   printf("[Info]: apiTestLFErecMsgCallback(apiHandle:%p): LFErec message, %d fields\n", apiHandle, (int)msg->fields_number);
-#if __ROS_VERSION == 1
-  sick_scan_xd::LFErecMsg ros_msg = SickScanApiConverter::convertLFErecMsg(*msg);
-  DUMP_API_LFEREC_MESSAGE("test", ros_msg);
-#endif
 }
 
 // Example callback for LIDoutputstate messages
@@ -269,53 +234,18 @@ static void apiTestLIDoutputstateMsgCallback(SickScanApiHandle apiHandle, const 
   printf("[Info]: apiTestLIDoutputstateMsgCallback(apiHandle:%p): LIDoutputstate message, state=(%d,%d,%d,%d,%d,%d,%d,%d), count=(%d,%d,%d,%d,%d,%d,%d,%d)\n", apiHandle,
     (int)msg->output_state[0], (int)msg->output_state[1], (int)msg->output_state[2], (int)msg->output_state[3], (int)msg->output_state[4], (int)msg->output_state[5], (int)msg->output_state[6], (int)msg->output_state[7],
     (int)msg->output_count[0], (int)msg->output_count[1], (int)msg->output_count[2], (int)msg->output_count[3], (int)msg->output_count[4], (int)msg->output_count[5], (int)msg->output_count[6], (int)msg->output_count[7]);
-#if __ROS_VERSION == 1
-  sick_scan_xd::LIDoutputstateMsg ros_msg = SickScanApiConverter::convertLIDoutputstateMsg(*msg);
-  DUMP_API_LIDOUTPUTSTATE_MESSAGE("test", ros_msg);
-#endif
 }
 
 // Example callback for RadarScan messages
 static void apiTestRadarScanMsgCallback(SickScanApiHandle apiHandle, const SickScanRadarScan* msg)
 {
   printf("[Info]: apiTestRadarScanMsgCallback(apiHandle:%p): RadarScan message, %d targets, %d objects\n", apiHandle, (int)(msg->targets.width * msg->targets.height), (int)msg->objects.size);
-#if __ROS_VERSION == 1
-  sick_scan_xd::RadarScan ros_msg = SickScanApiConverter::convertRadarScanMsg(*msg);
-  if (ros_msg.targets.width * ros_msg.targets.height > 0)
-    ros_api_cloud_publisher.publish(ros_msg.targets);
-  sensor_msgs::PointCloud2 ros_pointcloud = SickScanApiConverter::convertRadarObjectsToPointCloud(msg->header, &ros_msg.objects[0], ros_msg.objects.size());
-  if (ros_pointcloud.width * ros_pointcloud.height > 0)
-    ros_api_cloud_polar_publisher.publish(ros_pointcloud);
-  DUMP_API_RADARSCAN_MESSAGE("test", ros_msg);
-#endif
-}
-
-// Example callback for LdmrsObjectArray messages
-static void apiTestLdmrsObjectArrayCallback(SickScanApiHandle apiHandle, const SickScanLdmrsObjectArray* msg)
-{
-  printf("[Info]: apiTestLdmrsObjectArrayCallback(apiHandle:%p): LdmrsObjectArray message, %d objects\n", apiHandle, (int)msg->objects.size);
-#if __ROS_VERSION == 1
-  sick_scan_xd::SickLdmrsObjectArray ros_msg = SickScanApiConverter::convertLdmrsObjectArray(*msg);
-  DUMP_API_LDMRSOBJECTARRAY_MESSAGE("test", ros_msg);
-#endif
 }
 
 // Example callback for VisualizationMarker messages
 static void apiTestVisualizationMarkerMsgCallback(SickScanApiHandle apiHandle, const SickScanVisualizationMarkerMsg* msg)
 {
   printf("[Info]: apiTestVisualizationMarkerMsgCallback(apiHandle:%p): VisualizationMarker message, %d objects\n", apiHandle, (int)msg->markers.size);
-#if __ROS_VERSION == 1
-  visualization_msgs::MarkerArray ros_msg = SickScanApiConverter::convertVisualizationMarkerMsg(*msg);
-  DUMP_API_VISUALIZATIONMARKER_MESSAGE("test", ros_msg);
-  if (ros_msg.markers.size() > 0)
-    ros_api_visualizationmarker_publisher.publish(ros_msg);
-#endif
-}
-
-// Example callback for NAV350 Pose- and Landmark messages
-static void apiTestNavPoseLandmarkMsgCallback(SickScanApiHandle apiHandle, const SickScanNavPoseLandmarkMsg* msg)
-{
-  printf("[Info]: apiTestNavPoseLandmarkMsgCallback(apiHandle:%p): pose_x=%f, pose_y=%f, yaw=%f, %d reflectors\n", apiHandle, msg->pose_x, msg->pose_y, msg->pose_yaw, (int)msg->reflectors.size);
 }
 
 // Example callback for diagnostic messages
@@ -359,21 +289,7 @@ static void runSickScanApiTestWaitNext(SickScanApiHandle* apiHandle, bool* run_f
   SickScanLFErecMsg lferec_msg;
   SickScanLIDoutputstateMsg lidoutputstate_msg;
   SickScanRadarScan radarscan_msg;
-  SickScanLdmrsObjectArray ldmrsobjectarray_msg;
   SickScanVisualizationMarkerMsg visualizationmarker_msg;
-  SickScanNavPoseLandmarkMsg navposelandmark_msg;
-  SickScanOdomVelocityMsg odom_msg;
-  odom_msg.vel_x = +1.0f;
-  odom_msg.vel_y = -1.0f;
-  odom_msg.omega = 0.5f;
-  odom_msg.timestamp_sec = 12345;
-  odom_msg.timestamp_nsec = 6789;
-  SickScanNavOdomVelocityMsg navodom_msg;
-  navodom_msg.vel_x = +1.0f;
-  navodom_msg.vel_y = -1.0f;
-  navodom_msg.omega = 0.5f;
-  navodom_msg.timestamp = 123456789;
-  navodom_msg.coordbase = 0;
   while (run_flag && *run_flag)
   {
     // Get/poll the next cartesian PointCloud message
@@ -424,14 +340,6 @@ static void runSickScanApiTestWaitNext(SickScanApiHandle* apiHandle, bool* run_f
       printf("## ERROR sick_scan_xd_api_test: SickScanApiWaitNextRadarScanMsg failed\n");
     SickScanApiFreeRadarScanMsg(*apiHandle, &radarscan_msg);
 
-    // Get/poll the next LdmrsObjectArray message
-    ret = SickScanApiWaitNextLdmrsObjectArrayMsg(*apiHandle, &ldmrsobjectarray_msg, wait_next_message_timeout);
-    if (ret == SICK_SCAN_API_SUCCESS)
-      apiTestLdmrsObjectArrayCallback(*apiHandle, &ldmrsobjectarray_msg);
-    else if (ret != SICK_SCAN_API_SUCCESS && ret != SICK_SCAN_API_TIMEOUT)
-      printf("## ERROR sick_scan_xd_api_test: SickScanApiWaitNextLdmrsObjectArrayMsg failed\n");
-    SickScanApiFreeLdmrsObjectArrayMsg(*apiHandle, &ldmrsobjectarray_msg);
-
     // Get/poll the next VisualizationMarker message
     ret = SickScanApiWaitNextVisualizationMarkerMsg(*apiHandle, &visualizationmarker_msg, wait_next_message_timeout);
     if (ret == SICK_SCAN_API_SUCCESS)
@@ -440,17 +348,6 @@ static void runSickScanApiTestWaitNext(SickScanApiHandle* apiHandle, bool* run_f
       printf("## ERROR sick_scan_xd_api_test: SickScanApiWaitNextVisualizationMarkerMsg failed\n");
     SickScanApiFreeVisualizationMarkerMsg(*apiHandle, &visualizationmarker_msg);
 
-    // Get/poll the next NAV350 Pose- and Landmark message
-    ret = SickScanApiWaitNextNavPoseLandmarkMsg(*apiHandle, &navposelandmark_msg, wait_next_message_timeout);
-    if (ret == SICK_SCAN_API_SUCCESS)
-      apiTestNavPoseLandmarkMsgCallback(*apiHandle, &navposelandmark_msg);
-    else if (ret != SICK_SCAN_API_SUCCESS && ret != SICK_SCAN_API_TIMEOUT)
-      printf("## ERROR sick_scan_xd_api_test: SickScanApiWaitNextNavPoseLandmarkMsg failed\n");
-    SickScanApiFreeNavPoseLandmarkMsg(*apiHandle, &navposelandmark_msg);
-
-    // Send NAV350 odom message example
-    // ret = SickScanApiNavOdomVelocityMsg(*apiHandle, &navodom_msg);
-    // ret = SickScanApiOdomVelocityMsg(*apiHandle, &odom_msg);
   }
 }
 
@@ -464,13 +361,8 @@ int sick_scan_api_test_main(int argc, char** argv, const std::string& sick_scan_
     exitOnError("SickScanApiCreate failed", -1);
 
   // Initialize a lidar and starts message receiving and processing
-#if __ROS_VERSION == 1
-  if ((ret = SickScanApiInitByLaunchfile(apiHandle, sick_scan_args.c_str())) != SICK_SCAN_API_SUCCESS)
-    exitOnError("SickScanApiInitByLaunchfile failed", ret);
-#else
   if ((ret = SickScanApiInitByCli(apiHandle, argc, argv)) != SICK_SCAN_API_SUCCESS)
     exitOnError("SickScanApiInitByCli failed", ret);
-#endif
 
   bool run_polling = polling;
   std::thread* run_polling_thread = 0;
@@ -502,17 +394,10 @@ int sick_scan_api_test_main(int argc, char** argv, const std::string& sick_scan_
     if ((ret = SickScanApiRegisterRadarScanMsg(apiHandle, apiTestRadarScanMsgCallback)) != SICK_SCAN_API_SUCCESS)
       exitOnError("SickScanApiRegisterRadarScanMsg failed", ret);
 
-    // Register a callback for LdmrsObjectArray messages
-    if ((ret = SickScanApiRegisterLdmrsObjectArrayMsg(apiHandle, apiTestLdmrsObjectArrayCallback)) != SICK_SCAN_API_SUCCESS)
-      exitOnError("SickScanApiRegisterLdmrsObjectArrayMsg failed", ret);
-
     // Register a callback for VisualizationMarker messages
     if ((ret = SickScanApiRegisterVisualizationMarkerMsg(apiHandle, apiTestVisualizationMarkerMsgCallback)) != SICK_SCAN_API_SUCCESS)
       exitOnError("SickScanApiRegisterVisualizationMarkerMsg failed", ret);
 
-    // Register a callback for NAV350 Pose- and Landmark messages messages
-    if ((ret = SickScanApiRegisterNavPoseLandmarkMsg(apiHandle, apiTestNavPoseLandmarkMsgCallback)) != SICK_SCAN_API_SUCCESS)
-      exitOnError("SickScanApiRegisterVisualizationSickScanApiRegisterNavPoseLandmarkMsgMarkerMsg failed", ret);
 
     // Register a callback for diagnostic messages (notification in case of changed status, e.g. after errors)
     if ((ret = SickScanApiRegisterDiagnosticMsg(apiHandle, apiTestDiagnosticMsgCallback)) != SICK_SCAN_API_SUCCESS)
@@ -529,9 +414,7 @@ int sick_scan_api_test_main(int argc, char** argv, const std::string& sick_scan_
   char sopas_response_buffer[1024] = { 0 };
   while (true)
   {
-#if __ROS_VERSION == 1
-    ros::spin();
-#elif __ROS_VERSION == 0 && defined _MSC_VER
+#if __ROS_VERSION == 0 && defined _MSC_VER
     while (_kbhit() == 0)
     {
       std::this_thread::sleep_for(std::chrono::seconds(1));
@@ -597,9 +480,7 @@ int sick_scan_api_test_main(int argc, char** argv, const std::string& sick_scan_
     SickScanApiDeregisterLFErecMsg(apiHandle, apiTestLFErecMsgCallback);
     SickScanApiDeregisterLIDoutputstateMsg(apiHandle, apiTestLIDoutputstateMsgCallback);
     SickScanApiDeregisterRadarScanMsg(apiHandle, apiTestRadarScanMsgCallback);
-    SickScanApiDeregisterLdmrsObjectArrayMsg(apiHandle, apiTestLdmrsObjectArrayCallback);
     SickScanApiDeregisterVisualizationMarkerMsg(apiHandle, apiTestVisualizationMarkerMsgCallback);
-    SickScanApiDeregisterNavPoseLandmarkMsg(apiHandle, apiTestNavPoseLandmarkMsgCallback);
     if ((ret = SickScanApiClose(apiHandle)) != SICK_SCAN_API_SUCCESS)
       exitOnError("SickScanApiClose failed", ret);
   }
@@ -621,22 +502,6 @@ int main(int argc, char** argv)
   std::string sick_scan_args;
   bool polling = false;
 
-#if __ROS_VERSION == 1
-  sick_scan_args = "./src/sick_scan_xd/launch/sick_tim_7xx.launch"; // example launch file
-  for (int n = 0; n < argc; n++)
-  {
-    printf("%s%s", (n > 0 ? " " : ""), argv[n]);
-    if (strncmp(argv[n], "_sick_scan_args:=", 17) == 0)
-      sick_scan_args = argv[n] + 17;
-    if (strncmp(argv[n], "_polling:=", 10) == 0 && atoi(argv[n] + 10) > 0)
-      polling = true;
-  }
-  ros::init(argc, argv, "sick_scan_xd_api_test");
-  ros::NodeHandle nh("~");
-  ros_api_cloud_publisher = nh.advertise<sensor_msgs::PointCloud2>(ros_api_cloud_topic, 10);
-  ros_api_cloud_polar_publisher = nh.advertise<sensor_msgs::PointCloud2>(ros_api_cloud_polar_topic, 10);
-  ros_api_visualizationmarker_publisher = nh.advertise<visualization_msgs::MarkerArray>(ros_api_visualizationmarker_topic, 10);
-#endif
   printf("\nsick_scan_xd_api_test started\n");
 
 #ifdef _MSC_VER

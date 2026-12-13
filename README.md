@@ -40,7 +40,7 @@ Main features and characteristics:
   * [Test connection (Linux)](#test-connection-linux)
 * [Building the driver](#building-the-driver)
   * [ROS 2 on Linux](#ros-2-on-linux)
-  * [ROS 2 on Windows (Jazzy, Kilted \& Lyrical)](#ros-2-on-windows-jazzy-kilted--lyrical)
+  * [ROS 2 on Windows (Jazzy \& Lyrical)](#ros-2-on-windows-jazzy--lyrical)
   * [Without ROS on Linux](#without-ros-on-linux)
   * [Without ROS on Windows](#without-ros-on-windows)
 * [Running the driver](#running-the-driver)
@@ -88,18 +88,10 @@ Main features and characteristics:
 
 ## Repository organization
 
-The repository supports two main branches. The **"master"** branch is the branch that contains official releases that are tagged and versioned and also included in the ROS distribution. If you want to work with this official branch, you must explicitly specify this branch in the 'git clone' command by adding "-b master". The "develop" branch is the default branch and contains the latest development status.
-
-Checking out the latest revision (usually older than the develop version, but officially released):
+This fork targets native builds and ROS 2. See the [migration guide](doc/migration.md) before upgrading an existing deployment.
 
 ```sh
-git clone -b master https://github.com/SICKAG/sick_scan_xd.git
-```
-
-Checking out the latest development status:
-
-```sh
-git clone https://github.com/SICKAG/sick_scan_xd.git
+git clone -b remove-retired-lidar-drivers https://github.com/stg710/sick_scan_xd.git
 ```
 
 ## Supported SICK devices
@@ -120,8 +112,7 @@ git clone https://github.com/SICKAG/sick_scan_xd.git
 >
 > * <sup>1)</sup> Supports native ROS 2 as well, see [SICK Knowledge Base](https://support.sick.com/sick-knowledgebase/article/?code=KA-09438).
 > * <sup>2)</sup> A modern C++17 SDK for developing applications with various SICK LiDAR sensors and access to sensor configuration, scan data, and integration examples. See [sick_perception_sdk](https://github.com/SICKAG/sick_perception_sdk).
-> * ROS 1 is not maintained after V3.7
-> * TiM2xx, TiM5xx, TiM7xx, TiM7xxS, LMS1xx, LD-LRS, LD-OEM, LD-MRS, NAV2xx, NAV3xx, MRS6124 are not maintained after V3.9. For these products, maintenance and support from SICK have been stopped.
+> * TiM2xx, TiM5xx, TiM7xx, TiM7xxS, LMS1xx are not maintained after V3.9. For these products, maintenance and support from SICK have been stopped.
 > * The driver is not tested on macOS.
 > * It is recommended to use a ROS2 environment when using multiple devices simultaneously.
 > * Publishing point cloud data requires ROS 2. On native Linux and native Windows, point cloud data are exported via API.
@@ -135,7 +126,7 @@ Run the following steps for a quick start:
    * For **Linux without ROS**: Follow the [build instructions for Linux generic without ROS](#without-ros-on-linux)
    * For **Linux with ROS 2**: Follow the [build instructions for Linux ROS 2](#ros-2-on-linux)
    * For **Windows without ROS**: Follow the [build instructions for Windows without ROS](#without-ros-on-windows)
-   * For **Windows with ROS 2**: Follow the [build instructions for Windows with ROS 2](#ros-2-on-windows-jazzy--kilted)
+   * For **Windows with ROS 2**: Follow the [build instructions for Windows with ROS 2](#ros-2-on-windows-jazzy--lyrical)
 
 2. Connect your lidar. Check the network connection by `ping <lidar-ip-address>`.
 
@@ -184,7 +175,7 @@ For other devices, please use SICK SOPAS ET for Windows. When the tool is starte
 The IP address of the device can be changed with a customized launch file. The following launch sequence is an example:
 
 ```sh
-ros2 launch sick_scan_xd sick_new_ip.launch.py hostname:=192.168.0.1 new_IP:=192.168.0.100
+ros2 run sick_scan_xd sick_generic_caller ./src/sick_scan_xd/launch/sick_new_ip.launch hostname:=192.168.0.1 new_IP:=192.168.0.100
 ```
 
 The launch file restarts the lidar after the address change and stops the sick_scan_xd node. After a few seconds of boot time the device is reachable at the new IP address. The Python script is experimental. It is known that some Ethernet adapters are not fully supported. As a fallback you can always use the SOPAS ET software under Windows.
@@ -207,18 +198,17 @@ nc: connect to 192.168.0.110 port 2112 (tcp) failed: Connection refused
 
 ## Building the driver
 
-sick_scan_xd can be built on 64-bit Linux and Windows, with and without ROS. The following table shows the supported build configurations. sick_scan_xd supports 64-bit Linux and Windows; 32-bit systems are not supported.
+Target platforms are 64-bit Ubuntu 22.04 (Humble), 24.04 (Jazzy), 26.04 (Lyrical) and Windows 11. Native builds require no ROS installation. Use one ROS 2 environment per terminal.
 
 | **Target**      | **CMake settings**           | **Build script**                                                         |
 | --------------- | ---------------------------- | ------------------------------------------------------------------------ |
-| Linux, native   | BUILD_WITH_LDMRS_SUPPORT OFF | `cd test/scripts && chmod a+x ./*.bash && ./makeall_linux_no_ldmrs.bash` |
-| Linux, ROS 2    | BUILD_WITH_LDMRS_SUPPORT OFF | `cd test/scripts && chmod a+x ./*.bash && ./makeall_ros2_no_ldmrs.bash`  |
-| Windows, native | BUILD_WITH_LDMRS_SUPPORT OFF | `cd test\\scripts && make_win64.cmd`                                     |
-| Windows, ROS 2  | BUILD_WITH_LDMRS_SUPPORT OFF | `cd test\\scripts && make_ros2.cmd`                                      |
+| Linux, native   | ROS_VERSION=0 | `cd test/scripts && chmod a+x ./*.bash && ./makeall_linux.bash` |
+| Linux, ROS 2    | ROS_VERSION=2 | `cd test/scripts && chmod a+x ./*.bash && ./makeall_ros2.bash`  |
+| Windows, native | ROS_VERSION=0 | `cd test\\scripts && make_win64_vs2019.cmd`                                     |
+| Windows, ROS 2  | ROS_VERSION=2 | `cd test\\scripts && make_ros2.cmd`                                      |
 
 If you are using ROS, set your ROS-environment before running one of these scripts, e.g.
 
-* `source /opt/ros/foxy/setup.bash` for ROS 2 foxy, or
 * `source /opt/ros/humble/setup.bash` for ROS 2 humble.
 
 ### ROS 2 on Linux
@@ -226,6 +216,8 @@ If you are using ROS, set your ROS-environment before running one of these scrip
 To build or install sick_scan_xd on Linux with ROS 2, you can build sick_scan_xd from sources or install prebuilt binaries.
 
 #### ROS 2: Install prebuilt binaries
+
+> Distribution packages contain upstream releases. Build this branch from source to use the changes described in the migration guide.
 
 Run the following steps to install sick_scan_xd on Linux with ROS 2 humble:
 
@@ -250,14 +242,13 @@ Run the following steps to build sick_scan_xd on Linux with ROS 2:
    cd ./sick_scan_ws
    ```
 
-2. Clone repository <https://github.com/SICKAG/sick_scan_xd>:
+2. Clone this branch:
 
    ```sh
    mkdir ./src
    pushd ./src
-   git clone -b master https://github.com/SICKAG/sick_scan_xd.git
+   git clone -b remove-retired-lidar-drivers https://github.com/stg710/sick_scan_xd.git
    popd
-   rm -rf ./build ./build_isolated/ ./devel ./devel_isolated/ ./install ./install_isolated/ ./log/ # remove any files from a previous build
    ```
 
 3. Build sick_generic_caller:
@@ -296,7 +287,7 @@ cd ./doxygen
 doxygen ./docs/Doxyfile
 ```
 
-### ROS 2 on Windows (Jazzy, Kilted & Lyrical)
+### ROS 2 on Windows (Jazzy & Lyrical)
 
 #### Table of Contents for ROS 2 on Windows
 
@@ -309,15 +300,15 @@ doxygen ./docs/Doxyfile
    3.4 Install ROS 2 Jazzy
    3.5 Activate and Test Environment
    3.6 Notes (Jazzy)
-4. ROS 2 Kilted on Windows (ZIP + Pixi)
+4. ROS 2 Lyrical on Windows (ZIP + Pixi)
    4.1 Prepare Workspace
    4.2 Pixi Configuration
-   4.3 Download ROS 2 Kilted Windows Binary
+   4.3 Download ROS 2 Lyrical Windows Binary
    4.4 Unzip ROS 2 Binary
    4.5 Environment Entry Point
-   4.6 Test ROS 2 Kilted
-   4.7 Notes (Kilted)
-5. Build sick_scan_xd on Windows (Jazzy / Kilted / Lyrical)
+   4.6 Test ROS 2 Lyrical
+   4.7 Notes (Lyrical)
+5. Build sick_scan_xd on Windows (Jazzy / Lyrical)
    5.1 Workspace Setup
    5.2 Clone Repositories
    5.3 Verify Environment
@@ -335,10 +326,10 @@ doxygen ./docs/Doxyfile
 
 #### 1. Scope and Design Principles
 
-* Windows 10/11 only
+* Windows 11 only
 * Pixi is used for Python/tooling management
 * ROS 2 Jazzy: fully Pixi-managed (RoboStack)
-* ROS 2 Kilted: official Windows ZIP + Pixi tooling
+* ROS 2 Lyrical: official Windows ZIP + Pixi tooling
 * ROS 2 Lyrical: official Windows binary + Pixi tooling
 * Single, explicit environment entry point
 * No hidden state, no implicit sourcing
@@ -413,7 +404,7 @@ ros2 run demo_nodes_cpp talker
 * Always start with `pixi shell`
 * Pixi manages Python and middleware DLLs
 
-#### 4. ROS 2 Kilted on Windows (ZIP + Pixi)
+#### 4. ROS 2 Lyrical on Windows (ZIP + Pixi)
 
 ##### 4.1 Prepare workspace
 
@@ -425,15 +416,15 @@ cd C:\pixi_ws
 ##### 4.2 Pixi configuration
 
 ```powershell
-irm https://raw.githubusercontent.com/ros2/ros2/refs/heads/kilted/pixi.toml -OutFile pixi.toml
+irm https://raw.githubusercontent.com/ros2/ros2/refs/heads/lyrical/pixi.toml -OutFile pixi.toml
 pixi install
 ```
 
-##### 4.3 Download ROS 2 Kilted Windows Binary
+##### 4.3 Download ROS 2 Lyrical Windows Binary
 
 From GitHub ROS2 releases:
 
-ros2-kilted-YYYYMMDD-windows-release-amd64.zip
+ros2-lyrical-YYYYMMDD-windows-release-amd64.zip
 
 ##### 4.4 Unzip ROS 2 binary
 
@@ -466,34 +457,26 @@ set ROS_DISABLE_ROS2CLI_DAEMON=1
 set RCUTILS_LOGGING_USE_STDOUT=1
 set RCUTILS_LOGGING_BUFFERED_STREAM=0
 
-echo === ROS 2 Kilted environment ready ===
+echo === ROS 2 Lyrical environment ready ===
 goto :eof
 
 :error
 exit /b 1
 ```
 
-##### 4.6 Test ROS 2 Kilted
+##### 4.6 Test ROS 2 Lyrical
 
 ```bat
 ros2 run demo_nodes_cpp talker
 ```
 
-##### 4.7 Notes (Kilted)
+##### 4.7 Notes (Lyrical)
 
 * Do not call setup.bat manually
-* Do not mix Jazzy Pixi and Kilted ZIP environments
+* Use one ROS 2 environment per terminal
 * CycloneDDS recommended
 
-#### 4.8 ROS 2 Lyrical on Windows (ZIP + Pixi)
-
-ROS 2 Lyrical Luth is an LTS release supported until May 2031. Windows 11 (amd64, Visual Studio 2022) is a Tier 1 platform. Use the same ZIP + Pixi workflow described above for Kilted, but use the official Lyrical Windows binary and Lyrical ROS 2 sources instead of Kilted.
-
-In particular, replace Kilted-specific references by Lyrical, e.g. use the Lyrical ROS 2 branch/configuration and extract the downloaded Lyrical Windows archive to `C:\pixi_ws\ros2-windows`. Then activate the environment through `ros2_prepare.cmd` and build `sick_scan_xd` as described below.
-
-Official ROS 2 Lyrical documentation: <https://docs.ros.org/en/lyrical/>
-
-#### 5. Build sick_scan_xd on Windows (Jazzy / Kilted / Lyrical)
+#### 5. Build sick_scan_xd on Windows (Jazzy / Lyrical)
 
 ##### 5.1 Workspace setup
 
@@ -508,7 +491,7 @@ cd src
 ##### 5.2 Clone repositories
 
 ```bat
-git clone https://github.com/SICKAG/sick_scan_xd.git
+git clone -b remove-retired-lidar-drivers https://github.com/stg710/sick_scan_xd.git
 ```
 
 ##### 5.3 Verify environment
@@ -645,7 +628,7 @@ Support checklist:
 #### 9. Useful Resources and Hints
 
 * For ROS 2 Jazzy on Windows, the RoboStack/Pixi setup described above is recommended.
-* For ROS 2 Kilted on Windows, use the official ROS 2 Windows binary ZIP together with Pixi for tooling.
+* For ROS 2 Lyrical on Windows, use the official ROS 2 Windows binary ZIP together with Pixi for tooling.
 * For ROS 2 Lyrical on Windows, use the official ROS 2 Windows binary ZIP together with Pixi for tooling.
 * See also the FAQ section for the keyword "Windows ROS 2".
 
@@ -660,10 +643,10 @@ Run the following steps to build sick_scan_xd on Linux (no ROS required):
    cd ./sick_scan_ws
    ```
 
-2. Clone repository <https://github.com/SICKAG/sick_scan_xd>:
+2. Clone this branch:
 
    ```sh
-   git clone -b master https://github.com/SICKAG/sick_scan_xd.git
+   git clone -b remove-retired-lidar-drivers https://github.com/stg710/sick_scan_xd.git
    ```
 
 3. Build sick_generic_caller and libsick_scan_xd_shared_lib.so:
@@ -707,10 +690,10 @@ To install sick_scan_xd on Windows, follow the steps below:
    cd sick_scan_ws
    ```
 
-3. Clone repository <https://github.com/SICKAG/sick_scan_xd>:
+3. Clone this branch:
 
    ```sh
-   git clone -b master https://github.com/SICKAG/sick_scan_xd.git
+   git clone -b remove-retired-lidar-drivers https://github.com/stg710/sick_scan_xd.git
    ```
 
 4. Build sick_generic_caller and sick_scan_xd_shared_lib.dll with cmake and Visual Studio 2019 or Visual Studio 2022:
@@ -1193,8 +1176,8 @@ ros2 lifecycle set /sick_scan cleanup
 
 Lifecycle mode works with **all** sick_scan_xd compatible devices:
 
-* **2D LiDAR**: TiM series, LMS series, NAV series
-* **3D LiDAR**: multiScan100, picoScan100, MRS series, LRS4000
+* **2D LiDAR**: TiM series, LMS series
+* **3D LiDAR**: multiScan100, picoScan100, MRS1000, LRS4000
 * **RADAR**: RMS series
 ---
 
@@ -1312,11 +1295,11 @@ ros2 service call /GetContaminationData sick_scan_xd/srv/GetContaminationDataSrv
 
 This example "ros2_example_application" contains a tiny ROS 2 example. It shows how to use sick_scan_xd messages and services in a ROS 2 application on Linux. Run the following steps to build sick_scan_xd:
 
-1. Clone repository <https://github.com/SICKAG/sick_scan_xd> parallel to your application folder. For this example we assume that a folder `workspace/src` exists, including a ROS 2 application that will use sick_scan_xd services and messages.
+1. Clone this branch parallel to your application folder. For this example we assume that a folder `workspace/src` exists, including a ROS 2 application that will use sick_scan_xd services and messages.
 
    ```sh
    pushd ./workspace/src
-   git clone -b master https://github.com/SICKAG/sick_scan_xd.git
+   git clone -b remove-retired-lidar-drivers https://github.com/stg710/sick_scan_xd.git
    popd
    ```
 
@@ -1467,7 +1450,7 @@ The following figures show these 6 functional blocks:
 
 The function blocks depend on and use the underlying system (ROS, TCP, etc.):
 
-![driver_components_01](doc/driverComponentsDiagram1.png)
+[Driver components (PlantUML source)](doc/driverComponentsDiagram1.txt)
 
 #### Message handling
 
@@ -1623,7 +1606,7 @@ Run the following commands to build the shared library `libsick_scan_xd_shared_l
 
 ```sh
 # Clone repository sick_scan_xd
-git clone -b master https://github.com/SICKAG/sick_scan_xd.git
+git clone -b remove-retired-lidar-drivers https://github.com/stg710/sick_scan_xd.git
 # Build libsick_scan_xd_shared_lib.so
 mkdir -p ./build
 mkdir -p ./sick_scan_xd/build
@@ -1648,7 +1631,7 @@ Run the following commands to build the shared library `sick_scan_xd_shared_lib.
 
 ```sh
 # Clone repository sick_scan_xd
-git clone -b master https://github.com/SICKAG/sick_scan_xd.git
+git clone -b remove-retired-lidar-drivers https://github.com/stg710/sick_scan_xd.git
 # Build libraries sick_scan_xd_shared_lib.dll
 call "%ProgramFiles(x86)%\Microsoft Visual Studio\2019\Community\Common7\Tools\VsDevCmd.bat" -arch=amd64 -host_arch=amd64
 set _os=x64
@@ -1935,7 +1918,6 @@ python ./examples/python/minimum_sick_scan_api_client.py <launchfile> hostname:=
 
 A complete C/C++ usage example is implemented in [sick_scan_xd_api_test.cpp](test/src/sick_scan_xd_api/sick_scan_xd_api_test.cpp). Note that the shared library ("sick_scan_xd_shared_lib.dll" on Windows resp. "libsick_scan_xd_shared_lib.so" on Linux) has no dependencies to ROS. The usage example on the other hand supports ROS 2 and native Linux or Windows. When build on ROS, it converts the SickScanApi-messages into ROS-messages. On ROS, they can be visualized by rviz. The following screenshot shows a point cloud published by `ros2 run sick_scan_xd sick_scan_xd_api_test _sick_scan_args:="./src/sick_scan_xd/launch/sick_lms_5xx.launch"`:
 
-![api_test_linux_ros2_lms5xx](doc/sick_scan_api/api_test_linux_ros1_tim7xx.png)
 
 Without ROS, sick_scan_xd_api_test plots a jpeg-file to enable a simple visualization of a point cloud. E.g.:
 
@@ -2341,10 +2323,10 @@ The most important values of the field monitoring messages are
 
 #### Visualization with rviz
 
-The point cloud, the monitored fields and their status can be visualized using rviz. Use the [rviz configuration file](test/emulator/config/rviz_emulator_cfg.rviz) and run
+The point cloud, the monitored fields and their status can be visualized using rviz. Use the [rviz configuration file](test/emulator/config/rviz_emulator_cfg_ros2.rviz) and run
 
 ```sh
-rviz2 -d ./src/sick_scan_xd/test/emulator/config/rviz_emulator_cfg.rviz
+rviz2 -d ./src/sick_scan_xd/test/emulator/config/rviz_emulator_cfg_ros2.rviz
 ```
 
 Otherwise you can just add visualizations of type `/cloud/PointCloud2` and `/sick_lms_5xx/marker`:
@@ -2355,7 +2337,7 @@ Otherwise you can just add visualizations of type `/cloud/PointCloud2` and `/sic
 > Some combinations of rviz, OpenGL 3, VMware and graphic card drivers may cause visualization issues. In case of missing markers, try rviz with Open GL 2 using the command
 
 ```sh
-rviz2 -d ./src/sick_scan_xd/test/emulator/config/rviz_emulator_cfg.rviz --opengl 210
+rviz2 -d ./src/sick_scan_xd/test/emulator/config/rviz_emulator_cfg_ros2.rviz --opengl 210
 ```
 
 #### Cola commands
@@ -2408,7 +2390,7 @@ source ./install/setup.bash
 ros2 launch sick_scan_xd emulator_lms5xx.launch.py &
 sleep 1
 # Start rviz2
-ros2 run rviz2 rviz2 -d ./src/sick_scan_xd/test/emulator/config/rviz_emulator_cfg.rviz &
+ros2 run rviz2 rviz2 -d ./src/sick_scan_xd/test/emulator/config/rviz_emulator_cfg_ros2.rviz &
 sleep 1
 # Start sick_scan_xd driver for LMS5xx
 ros2 launch sick_scan_xd sick_lms_5xx.launch.py hostname:=127.0.0.1
@@ -2560,7 +2542,7 @@ Run the following steps to build rtabmap and sick_scan_xd on ROS 2:
     ```sh
         pushd src
         git clone --branch ros2 https://github.com/introlab/rtabmap_ros.git rtabmap_ros
-        git clone https://github.com/SICKAG/sick_scan_xd.git
+        git clone -b remove-retired-lidar-drivers https://github.com/stg710/sick_scan_xd.git
         popd
         rosdep update && rosdep install --from-paths src --ignore-src -r -y
         rm -rf ./build ./devel ./install ./build_isolated ./devel_isolated ./install_isolated ./log
@@ -2598,9 +2580,7 @@ Overview of the tools:
   Call it with python3, i.e. `python3 sick_generic_device_finder.py`
 * Setting new IP address: With the help of the parameter "new_IP" a new IP address can be assigned when calling the node sick_scan_xd.
   The launch file sick_new_ip.launch in the launch directory shows an example of how to use this parameter.
-* Converting of point clouds to images: With the tool pcl_converter.cpp one can convert pointcloud2-data to image.
 * IMU Delay Testing: This test program `tools/imu_delay_tester` plots the lidar measurement data of a spring-mass system over time. The two time series include the Z components of the IMU unit and the corresponding lidar measurements against an object whose width changes over height. run `pip install .` to install the software. The call is made according to the following logic: `python3 sickag/imu_delay_tester.py <CSV-Datafile>`
-* Ramdisk recording example: This `tools/record_testbed` is an example for data recording in a ramdisk by recording the data from a radar and a laser scanner. It is intended to serve as a visual object. The scripts must be adapted accordingly for your own use.
 * Setting up a brand new device: To set up a brand new device,
   it is recommended to use the two tools "sick_generic_device_finder.py" to find the device in the network
   and the launch file sick_new_ip.launch to set a new IP address. If further settings are to be saved that cannot be made via ROS   parameters, we recommend using the Windows tool "Sopas ET" from SICK.
@@ -3184,30 +3164,9 @@ radarMsg_.objects[i].object_box_size= radarMsg_.objects[i].bounding_box_size;
 
 There are default values for object height and object width of 1.7 (typical private vehicle)
 
-#### Visualization
-
-For the visualization a ROS node was developed, which receives
-the radar messages and exports them as boxes for the objects and as arrows for the raw data. The ROS node **radar_object_marker** receives the radar data and exports marker arrays that can be visualized in rviz. The visualization could be controlled by the following parameters:
-
-| Parameters                 | Description                                        |
-| -------------------------- | -------------------------------------------------- |
-| rawtarget_sphere_radius    | radius of the sphere for the raw data display      |
-| rawtarget_arrow_scale      | Scaling factor for the arrow at the raw targets    |
-| rawtarget_palette_name     | name of the color palette                          |
-| rawtarget_palette_min_ampl | Minimum amplitude value mapped to color idx 0.     |
-| rawtarget_palette_max_ampl | Maximum amplitude value mapped to color index 255. |
-| object_arrow_scale         | Scaling factor for the arrow at the raw targets    |
-
-The scaling values can be interpreted as the time an object or a raw target moves during this period. Using the distance/time equation, the distance corresponding to the arrow length is calculated from the product of this time period and the object speed or Doppler speed. [A video example can be found here](https://support.sick.com/sick-knowledgebase/article/?code=KA-09883) (Doppler speed: 20m/s, rawtarget_arrow_scale: 0.4, arrow length 0.4 * 20m = 8m). The following figure shows a rviz-screenshot of the pointcloud:
-
-![radar_rviz](doc/radar_rviz.png)
-
-#### Launch files
-
-The following launch files serve as examples for use:
+#### Radar launch file
 
 * sick_rms_xxxx.launch: Communication with the device and sending of radar ROS messages after successful parsing of SOPAS telegrams coming directly from the radar.
-* radar_object_marker.launch : Conversion of radar messages to visualization messages
 
 #### Parameter for Radar usage
 
@@ -3817,7 +3776,7 @@ Ensure the output includes `C:\pixi_ws\ros2-windows`.
 
 #### Windows ROS2: Mixed ROS 2 installations
 
-**Message:** Build fails or wrong include paths when mixing Humble and Kilted.  
+**Message:** Build fails or wrong include paths when mixing Humble and Jazzy.
 
 **Cause:** Mixing multiple ROS 2 versions in one session.  
 
@@ -3829,7 +3788,7 @@ set AMENT_PREFIX_PATH=
 set CMAKE_PREFIX_PATH=
 ```
 
-Then source only Kilted:
+Then source only Lyrical:
 
 ```bat
 call C:\pixi_ws\ros2-windows\setup.bat
@@ -3858,7 +3817,7 @@ Then rebuild your workspace.
 **Fix:**
 
 ```bat
-pixi shell pixi_ros2_kilted
+pixi shell pixi_ros2_lyrical
 ```
 
 #### Windows ROS2: Clean build issues
@@ -3927,7 +3886,7 @@ Check the following steps for general troubleshooting:
 2. Check Ethernet connection to device with netcat e.g. `nc -z -v -w5 $SCANNERIPADDRESS 2112`. For further details about setting up the correct IP settings see [Test connection (Linux)](#test-connection-linux).
 3. View node startup output whether the IP connection could be established.
 4. Check the device status using the LEDs on the device. The LED codes are described in the above mentioned operation manuals.
-5. Further testing and troubleshooting information can found in [CONTRIBUTING](/CONTRIBUTING.md) section testing.
+5. Further testing and troubleshooting information can found in [CONTRIBUTING](CONTRIBUTING.md) section testing.
 6. If you stop the device in your debugging IDE or by other hard interruption (like Ctrl-C), you must wait until 60 sec. before the device is up and running again. During this time the device may reconnect before becoming available again. If you do not wait this waiting time you could see one of the following messages: TCP connection error or Error-Message 0x0d
 7. Amplitude values in rviz: If you see only one color in rviz try the following: Set the min/max-Range of intensity display in the range `0...200` and switch on the intensity flag in the launch file.
 8. In case of network problems check your own IP address and the IP address of your device (by using SOPAS ET).
@@ -3945,8 +3904,8 @@ In case of application support please use [https://support.sick.com](https://sup
 
 ## Creators and contribution
 
-[Michael Lehning](http://www.lehning.de) on behalf of [SICK AG](https://www.sick.com/). This [documentation](/CONTRIBUTING.md) is intended to provide background information on the maintenance and extension of the repository.
+[Michael Lehning](http://www.lehning.de) on behalf of [SICK AG](https://www.sick.com/). This [documentation](CONTRIBUTING.md) is intended to provide background information on the maintenance and extension of the repository.
 
 ## License
 
-This project is licensed under the [Apache License 2.0](/LICENSE).
+This project is licensed under the [Apache License 2.0](LICENSE).

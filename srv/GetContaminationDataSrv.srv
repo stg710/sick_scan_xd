@@ -1,7 +1,5 @@
 # Definition of ROS service GetContaminationData for LRS-4xxx devices
 # Read contamination indication data (LRS-4xxx only)
-# Example call (ROS1):
-# rosservice call /sick_lrs_4xxx/GetContaminationData "{}"
 # 
 
 # 

@@ -1,6 +1,4 @@
 # Definition of ROS service SickDevGetLidarConfig for sick localization
-# Example call (ROS1):
-# rosservice call SickDevGetLidarConfig "{scannerindex: 0}"
 # Example call (ROS2):
 # ros2 service call SickDevGetLidarConfig sick_scan/srv/SickDevGetLidarConfigSrv "{scannerindex: 0}"
 # 

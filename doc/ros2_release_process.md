@@ -6,7 +6,7 @@ This document summarizes the ROS 2 release process — in particular the use of 
 ## Key Terms  
 - **Bloom**: the ROS package release tool that automates the generation of Debian packages, tagging, and repository updates.  
 - **Staging / Release Repository**: The GitHub repositories or `ros2-gbp` repositories where releases are pushed and indexed.  
-- **Track / Distro**: ROS 2 distributions (e.g., Humble, Iron, Jazzy, Kilted) used as target platforms for release.  
+- **Track / Distro**: ROS 2 distributions (e.g., Humble, Jazzy, Lyrical) used as target platforms for release.
 - **APT propagation**: The time taken for built Debian binaries to become available via `apt install`.
 
 ## Workflow Overview  
@@ -20,7 +20,7 @@ This document summarizes the ROS 2 release process — in particular the use of 
 
 2. **Local pre-test / prerelease build**
 
-   *   Build the workspace (e.g., with `colcon`, `cmake` or `catkin` depending on the ROS version)
+   *   Build the workspace (e.g., with `colcon` for ROS 2 or `cmake` for native builds)
    *   Run tests in Docker or a native environment to ensure build and runtime correctness (see CONTRIBUTING.md for more details)
 
 3. **Update version and changelog**
@@ -68,16 +68,16 @@ This document summarizes the ROS 2 release process — in particular the use of 
     ```bash
 	  generate_prerelease_script.py \
 	  https://raw.githubusercontent.com/ros2/ros_buildfarm_config/ros2/index.yaml \
-	  kilted default ubuntu noble amd64 \
+	  jazzy default ubuntu noble amd64 \
 	  --pkg sick_scan_xd \
 	  --custom-repo 		sick_scan_xd:git:https://github.com/SICKAG/sick_scan_xd.git:feature/bloom_prerelease_test \
-    --output-dir ./prerelease_kilted_feature_test
+    --output-dir ./prerelease_jazzy_feature_test
     ```
 
     **Explanation:**
 
     *   `index.yaml`: build farm configuration file for ROS 2
-    *   `kilted`: target ROS 2 distribution (e.g., Jazzy, Iron, or a newer codename)
+    *   `jazzy`: target ROS 2 distribution (e.g., Humble, Jazzy or Lyrical)
     *   `default ubuntu noble amd64`: defines the build target platform (Ubuntu 24.04 × 64-bit)
     *   `--pkg`: selects your package to test (`sick_scan_xd`)
     *   `--custom-repo`: overrides the default repository branch with your GitHub branch (excellent for pretesting a feature branch)
@@ -86,12 +86,12 @@ This document summarizes the ROS 2 release process — in particular the use of 
 
     **d. Run the generated prerelease test**
 
-    The previous command creates a directory named `prerelease_kilted_feature_test/` containing a shell script — typically `prerelease.sh`.
+    The previous command creates a directory named `prerelease_jazzy_feature_test/` containing a shell script — typically `prerelease.sh`.
 
     Change into that directory and execute the script:
 
     ```bash
-    cd prerelease_kilted_feature_test
+    cd prerelease_jazzy_feature_test
     ./prerelease.sh
     ```
 
@@ -121,10 +121,10 @@ This document summarizes the ROS 2 release process — in particular the use of 
     ```
 
    * For a **new track**, use `--new-track`
-   * Example for Kilted:
+   * Example for Jazzy:
 
     ```bash
-        bloom-release --new-track --rosdistro kilted --track kilted sick_scan_xd
+        bloom-release --new-track --rosdistro jazzy --track jazzy sick_scan_xd
     ```
 6.  **Monitor Push to release repository**
     *   Ensure the tag and version appear in the repository (e.g., [https://github.com/ros2-gbp/sick\_scan\_xd-release](https://github.com/ros2-gbp/sick_scan_xd-release))
@@ -147,8 +147,6 @@ This document summarizes the ROS 2 release process — in particular the use of 
 Staging and Release Repositories
 --------------------------------
 
-*   Release repositories differ between ROS 1 and ROS 2:
-    *   ROS 1: `https://github.com/SICKAG/sick_scan_xd-release.git`
     *   ROS 2: `https://github.com/ros2-gbp/sick_scan_xd-release.git`
 *   After running `bloom-release`, verify:
     *   The version tag is present
@@ -162,9 +160,9 @@ Best Practices and Tips
 
 *   Always update `CHANGELOG.rst` when releasing
 *   Use semantic versioning (major.minor.patch)
-*   For new ROS 2 distros (like Kilted), explicitly run `--new-track`
+*   For new ROS 2 distros (like Jazzy), explicitly run `--new-track`
 *   Document any special hardware or dependency requirements in the release notes
-*   Avoid releasing to EOL distributions (e.g., ROS 2 Foxy, now unsupported)
+*   Avoid releasing to EOL distributions outside the support matrix
 *   Integration into Ubuntu packages
     An entry point for verifying the integration of packages into Ubuntu’s package management system can be found [here](https://repo.ros2.org/ubuntu/)
     The Ubuntu integration follows a staged release process consisting of three main phases: `building → testing → main`. 
@@ -197,17 +195,12 @@ Best Practices and Tips
 	  https://repo.ros2.org/ubuntu/main/pool/main/r/ros-humble-sick-scan-xd/  
 
 	  Within this directory, look for a file ending with `_amd64.deb`.  
-	  You can then install it using commands similar to the following:
+	  Check the installed version after installing the matching package.
 
 	  ```bash
-	  # Download the package
-	  wget https://repo.ros2.org/ubuntu/testing/pool/main/r/ros-kilted-sick-scan-xd/ros-kilted-sick-scan-xd_3.8.0-1noble.20251103.175741_amd64.deb
-	  
-	  # Install the package (automatically resolving dependencies)
-	  sudo apt install ./ros-kilted-sick-scan-xd_3.8.0-1noble.20251103.175741_amd64.deb
 	  
 	  # Verify the installation and version
-	  apt show ros-kilted-sick-scan-xd | grep Version
+	  apt show ros-humble-sick-scan-xd | grep Version
 	  ```
 	  
 	  This example is adapted from the discussion [here](https://github.com/SICKAG/sick_scan_xd/issues/528)
@@ -225,5 +218,5 @@ Best Practices and Tips
 *   [ROS Build Farm Prerelease Interface](https://prerelease.ros.org/)
 ## Summary
 
-This document captures the core steps and background of the ROS2 release process using bloom. With proper local pre-testing, staging, and repository tracking, releases become more robust and less error-prone. For the `sick_scan_xd` project targeting ROS 2 distros including Humble, Iron, Jazzy and Kilted, following this guide ensures a consistent and repeatable process.
+This document captures the core steps and background of the ROS2 release process using bloom. With proper local pre-testing, staging, and repository tracking, releases become more robust and less error-prone. For the `sick_scan_xd` project targeting ROS 2 distros including Humble, Jazzy and Lyrical, following this guide ensures a consistent and repeatable process.
 

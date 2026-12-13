@@ -1,7 +1,5 @@
 # Definition of ROS service SickDevIMUActive for sick localization
 # Read IMU Active status
-# Example call (ROS1):
-# rosservice call SickDevIMUActive "{<parameter>}"
 # Example call (ROS2):
 # ros2 service call SickDevIMUActive sick_scan/srv/SickDevIMUActiveSrv "{<parameter>}"
 # 

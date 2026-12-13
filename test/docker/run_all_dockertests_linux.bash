@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # 
-# Run all sick_scan_xd dockertests on Linux (cpp API, python API, ROS1 and ROS2)
+# Run all sick_scan_xd dockertests on Linux (cpp API, python API, ROS 2)
 # 
 
 # Just prompt for key input
@@ -32,7 +32,7 @@ function check_docker_exit_status()
   fi
 }
 
-# Build docker image and install sick_scan_xd for Linux x64, ROS1 and ROS2
+# Build docker image and install sick_scan_xd for Linux x64, ROS 2
 function build_docker_image()
 {
   dockerimage=$1
@@ -131,35 +131,30 @@ if [ -d ./log  ] ; then rm -rf ./log ; fi
 xhost +local:docker # allow X11-gui-applications in docker like rviz to display on host, see https://medium.com/intro-to-artificial-intelligence/rviz-on-docker-bdf4d0fca5b
 
 # 
-# Build sick_scan_xd for Linux x64, ROS1 and ROS2 in Docker
+# Build sick_scan_xd for Linux x64, ROS 2 in Docker
 # 
 
 if [ ! -f ./docker_images/linux_x64_develop.tar         ] ; then docker build --progress=plain -t linux_x64_develop         -f ./src/sick_scan_xd/test/docker/dockerfiles/dockerfile_linux_x64_develop .         ; docker image save -o ./docker_images/linux_x64_develop.tar linux_x64_develop                 ; fi
-if [ ! -f ./docker_images/linux_ros1_noetic_develop.tar ] ; then docker build --progress=plain -t linux_ros1_noetic_develop -f ./src/sick_scan_xd/test/docker/dockerfiles/dockerfile_linux_ros1_noetic_develop . ; docker image save -o ./docker_images/linux_ros1_noetic_develop.tar linux_ros1_noetic_develop ; fi
 if [ ! -f ./docker_images/linux_ros2_humble_develop.tar ] ; then docker build --progress=plain -t linux_ros2_humble_develop -f ./src/sick_scan_xd/test/docker/dockerfiles/dockerfile_linux_ros2_humble_develop . ; docker image save -o ./docker_images/linux_ros2_humble_develop.tar linux_ros2_humble_develop ; fi
 load_docker_image linux_x64_develop         linux_x64_develop.tar
-load_docker_image linux_ros1_noetic_develop linux_ros1_noetic_develop.tar
 load_docker_image linux_ros2_humble_develop linux_ros2_humble_develop.tar
 build_docker_image sick_scan_xd/linux_x64   ./src/sick_scan_xd/test/docker/dockerfiles/dockerfile_linux_x64_sick_scan_xd
-build_docker_image sick_scan_xd/ros1_noetic ./src/sick_scan_xd/test/docker/dockerfiles/dockerfile_linux_ros1_noetic_sick_scan_xd
 build_docker_image sick_scan_xd/ros2_humble ./src/sick_scan_xd/test/docker/dockerfiles/dockerfile_linux_ros2_humble_sick_scan_xd
 docker images -a # list all docker images
 docker ps -a # list all container
 
 #
-# Run all sick_scan_xd docker tests (cpp API, python API, ROS1, ROS2)
+# Run all sick_scan_xd docker tests (cpp API, python API, ROS 2)
 #
 
-run_docker_test sick_scan_xd/linux_x64 sick_scan_xd_simu_cpp_api  "--ros=none --api=cpp"    "multiscan_compact_test01_cfg picoscan_compact_test01_cfg lms1xx_test01_cfg lms1xxx_test01_cfg lms5xx_test01_cfg mrs1xxx_test01_cfg mrs6xxx_test01_cfg nav350_test01_cfg tim240_test01_cfg tim7xx_test01_cfg tim7xxs_test01_cfg lms4xxx_test01_cfg lrs36x0_test01_cfg lrs36x1_test01_cfg lrs4xxx_test01_cfg oem15xx_test01_cfg tim4xx_test01_cfg tim5xx_test01_cfg"
+run_docker_test sick_scan_xd/linux_x64 sick_scan_xd_simu_cpp_api  "--ros=none --api=cpp"    "multiscan_compact_test01_cfg picoscan_compact_test01_cfg lms1xx_test01_cfg lms1xxx_test01_cfg lms5xx_test01_cfg mrs1xxx_test01_cfg tim240_test01_cfg tim7xx_test01_cfg tim7xxs_test01_cfg lms4xxx_test01_cfg lrs4xxx_test01_cfg tim4xx_test01_cfg tim5xx_test01_cfg"
 dockertest_cpp_api_exit_status=$?
 
-run_docker_test sick_scan_xd/linux_x64 sick_scan_xd_simu_py_api   "--ros=none --api=python" "multiscan_compact_test01_cfg picoscan_compact_test01_cfg lms1xx_test01_cfg lms1xxx_test01_cfg lms5xx_test01_cfg mrs1xxx_test01_cfg mrs6xxx_test01_cfg nav350_test01_cfg tim240_test01_cfg tim7xx_test01_cfg tim7xxs_test01_cfg lms4xxx_test01_cfg lrs36x0_test01_cfg lrs36x1_test01_cfg lrs4xxx_test01_cfg oem15xx_test01_cfg tim4xx_test01_cfg tim5xx_test01_cfg"
+run_docker_test sick_scan_xd/linux_x64 sick_scan_xd_simu_py_api   "--ros=none --api=python" "multiscan_compact_test01_cfg picoscan_compact_test01_cfg lms1xx_test01_cfg lms1xxx_test01_cfg lms5xx_test01_cfg mrs1xxx_test01_cfg tim240_test01_cfg tim7xx_test01_cfg tim7xxs_test01_cfg lms4xxx_test01_cfg lrs4xxx_test01_cfg tim4xx_test01_cfg tim5xx_test01_cfg"
 dockertest_py_api_exit_status=$?
 
-run_docker_test sick_scan_xd/ros1_noetic sick_scan_xd_simu_noetic "--ros=noetic --api=none" "multiscan_compact_test01_cfg picoscan_compact_test01_cfg lms1xx_test01_cfg lms1xxx_test01_cfg lms5xx_test01_cfg mrs1xxx_test01_cfg mrs6xxx_test01_cfg nav350_test01_cfg rmsxxxx_test01_cfg tim240_test01_cfg tim7xx_test01_cfg tim7xxs_test01_cfg lms4xxx_test01_cfg lrs36x0_test01_cfg lrs36x1_test01_cfg lrs4xxx_test01_cfg oem15xx_test01_cfg tim4xx_test01_cfg tim5xx_test01_cfg"
-dockertest_noetic_exit_status=$?
 
-run_docker_test sick_scan_xd/ros2_humble sick_scan_xd_simu_humble "--ros=humble --api=none" "multiscan_compact_test01_cfg picoscan_compact_test01_cfg lms1xx_test01_cfg lms1xxx_test01_cfg lms5xx_test01_cfg mrs6xxx_test01_cfg nav350_test01_cfg rmsxxxx_test01_cfg tim240_test01_cfg tim7xx_test01_cfg tim7xxs_test01_cfg lms4xxx_test01_cfg lrs36x0_test01_cfg lrs36x1_test01_cfg lrs4xxx_test01_cfg oem15xx_test01_cfg tim4xx_test01_cfg tim5xx_test01_cfg"
+run_docker_test sick_scan_xd/ros2_humble sick_scan_xd_simu_humble "--ros=humble --api=none" "multiscan_compact_test01_cfg picoscan_compact_test01_cfg lms1xx_test01_cfg lms1xxx_test01_cfg lms5xx_test01_cfg rmsxxxx_test01_cfg tim240_test01_cfg tim7xx_test01_cfg tim7xxs_test01_cfg lms4xxx_test01_cfg lrs4xxx_test01_cfg tim4xx_test01_cfg tim5xx_test01_cfg"
 dockertest_humble_exit_status=$?
 
 #
@@ -168,16 +163,15 @@ dockertest_humble_exit_status=$?
 
 create_report sick_scan_xd_simu_cpp_api $dockertest_cpp_api_exit_status
 create_report sick_scan_xd_simu_py_api  $dockertest_py_api_exit_status
-create_report sick_scan_xd_simu_noetic  $dockertest_noetic_exit_status
 create_report sick_scan_xd_simu_humble  $dockertest_humble_exit_status
 
 echo -e "\n# Summary for all dockertests\n" > ./log/sick_scan_xd_testreport_summary.md
-for export_folder in sick_scan_xd_simu_cpp_api sick_scan_xd_simu_py_api sick_scan_xd_simu_noetic sick_scan_xd_simu_humble ; do 
+for export_folder in sick_scan_xd_simu_cpp_api sick_scan_xd_simu_py_api sick_scan_xd_simu_humble ; do
   cat ./log/${export_folder}/sick_scan_xd_testreport.md >> ./log/sick_scan_xd_testreport_summary.md
 done
 cat ./log/sick_scan_xd_testreport_summary.md
-# firefox ./log/sick_scan_xd_simu_cpp_api/sick_scan_xd_testreport.md.html ./log/sick_scan_xd_simu_py_api/sick_scan_xd_testreport.md.html ./log/sick_scan_xd_simu_noetic/sick_scan_xd_testreport.md.html ./log/sick_scan_xd_simu_humble/sick_scan_xd_testreport.md.html &
-gedit ./log/sick_scan_xd_testreport_summary.md ./log/sick_scan_xd_simu_cpp_api/sick_scan_xd_testreport.md ./log/sick_scan_xd_simu_py_api/sick_scan_xd_testreport.md ./log/sick_scan_xd_simu_noetic/sick_scan_xd_testreport.md ./log/sick_scan_xd_simu_humble/sick_scan_xd_testreport.md &
+# firefox ./log/sick_scan_xd_simu_cpp_api/sick_scan_xd_testreport.md.html ./log/sick_scan_xd_simu_py_api/sick_scan_xd_testreport.md.html ./log/sick_scan_xd_simu_humble/sick_scan_xd_testreport.md.html &
+gedit ./log/sick_scan_xd_testreport_summary.md ./log/sick_scan_xd_simu_cpp_api/sick_scan_xd_testreport.md ./log/sick_scan_xd_simu_py_api/sick_scan_xd_testreport.md ./log/sick_scan_xd_simu_humble/sick_scan_xd_testreport.md &
 
 #
 # Return overall dockertest status (0=success, otherwise error)
@@ -185,7 +179,7 @@ gedit ./log/sick_scan_xd_testreport_summary.md ./log/sick_scan_xd_simu_cpp_api/s
 
 popd
 docker_status_final=0 # success
-if [ $dockertest_cpp_api_exit_status -eq 0 ] && [ $dockertest_py_api_exit_status -eq 0 ] && [ $dockertest_noetic_exit_status -eq 0 ] && [ $dockertest_humble_exit_status -eq 0 ] ; then 
+if [ $dockertest_cpp_api_exit_status -eq 0 ] && [ $dockertest_py_api_exit_status -eq 0 ] && [ $dockertest_humble_exit_status -eq 0 ] ; then
   docker_status_final=0 # success
 else
   docker_status_final=1 # error

@@ -297,7 +297,7 @@ bool sick_scansegment_xd::MsgPackThreads::runThreadCb(void)
             ROS_ERROR_STREAM("## ERROR sick_scansegment_xd: MsgPackConverter::Start(), UdpReceiver::Start() or MsgPackExporter::Start() failed, not receiving udp packages from " << m_config.udp_sender << ":" << m_config.udp_port);
         }
 
-        // Start SOPAS services (ROS-1 or ROS-2 only)
+        // Start SOPAS services (ROS 2 only)
         sick_scan_xd::SickScanCommonTcp* sopas_tcp = 0;
         sick_scan_xd::SickScanServices* sopas_service = 0;
         std::string scannerName = SICK_SCANNER_SCANSEGMENT_XD_NAME;

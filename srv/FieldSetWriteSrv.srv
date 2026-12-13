@@ -1,8 +1,6 @@
 # Definition of ROS service FieldSetWrite for TiM7xx and TiM7xxS devices:
 # Write FieldSetSelectionMethod and ActiveFieldSet
 #
-# Example call (ROS1):
-# rosservice call /sick_tim_7xx/FieldSetWrite "{field_set_selection_method_in: -1, active_field_set_in: 1}"
 #
 # Example call (ROS2):
 # ros2 service call /FieldSetWrite sick_scan_xd/srv/FieldSetWriteSrv "{field_set_selection_method_in: -1, active_field_set_in: 1}"

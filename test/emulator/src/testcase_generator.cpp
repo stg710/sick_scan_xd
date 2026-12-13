@@ -530,16 +530,6 @@ sick_scan_xd::SickLocColaTelegramMsg sick_scan_xd::TestcaseGenerator::createCola
       s_mapped_responses[sick_scan_xd::ColaParser::sRN]["LMPscancfg"] = sick_scan_xd::ColaParser::createColaTelegram(sick_scan_xd::ColaParser::convertSopasCommand("sRA"), "LMPscancfg", {"00001388000100001388fff9223000225510"});
       s_mapped_responses[sick_scan_xd::ColaParser::sRN]["LMPoutputRange"] = sick_scan_xd::ColaParser::createColaTelegram(sick_scan_xd::ColaParser::convertSopasCommand("sRA"), "LMPoutputRange", {"000100001388fff922330022550d"});
     }
-    if(scanner_type == "sick_mrs_6xxx") // overwrite for MRS6124
-    {
-      s_mapped_responses[sick_scan_xd::ColaParser::sRN]["DeviceIdent"] = sick_scan_xd::ColaParser::createColaTelegram(sick_scan_xd::ColaParser::convertSopasCommand("sRA"), "DeviceIdent", {"00084d52533631323452000a312e312e302e36333452"});
-      s_mapped_responses[sick_scan_xd::ColaParser::sRN]["FirmwareVersion"] = sick_scan_xd::ColaParser::createColaTelegram(sick_scan_xd::ColaParser::convertSopasCommand("sRA"), "FirmwareVersion", {"000a312e312e302e36333452"});
-      s_mapped_responses[sick_scan_xd::ColaParser::sRN]["ODoprh"] = sick_scan_xd::ColaParser::createColaTelegram(sick_scan_xd::ColaParser::convertSopasCommand("sRA"), "ODoprh", {"00000874"});
-      s_mapped_responses[sick_scan_xd::ColaParser::sRN]["ODpwrc"] = sick_scan_xd::ColaParser::createColaTelegram(sick_scan_xd::ColaParser::convertSopasCommand("sRA"), "ODpwrc", {"0000001d"});
-      s_mapped_responses[sick_scan_xd::ColaParser::sRN]["LocationName"] = sick_scan_xd::ColaParser::createColaTelegram(sick_scan_xd::ColaParser::convertSopasCommand("sRA"), "LocationName", {"000b6e6f7420646566696e6564"});
-      s_mapped_responses[sick_scan_xd::ColaParser::sRN]["LMPoutputRange"] = sick_scan_xd::ColaParser::createColaTelegram(sick_scan_xd::ColaParser::convertSopasCommand("sRA"), "LMPoutputRange", {"000100000515000494510016e2ef"});
-      s_mapped_responses[sick_scan_xd::ColaParser::sRN]["LMDscandatacfg"] = sick_scan_xd::ColaParser::createColaTelegram(sick_scan_xd::ColaParser::convertSopasCommand("sRA"), "LMDscandatacfg", {"1f000001000000000000010001"});
-    }
     s_mapped_responses_initialized = true;
   }
 
