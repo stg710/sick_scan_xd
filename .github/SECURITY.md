@@ -46,3 +46,28 @@ to what the application requires and follow applicable privacy rules.
   send sensor commands. Secure the sensor connection separately from DDS.
 - For native builds, restrict access to the application that loads the
   driver and processes sensor data.
+
+## Dependency Review
+
+Run the source inventory from the repository root with Python 3.10+ and Grype.
+
+```sh
+python3 tools/source_sbom.py > sick_scan_xd.cdx.json
+grype sbom:sick_scan_xd.cdx.json -o json > grype.json
+python3 tools/check_sbom.py grype.json
+```
+
+The [workflow](workflows/dependency-review.yml) runs on pushes and pull requests.
+Weekly runs require the workflow on the default branch and Actions enabled in
+the fork. Download the `dependency-review` artifact for the raw results.
+
+The inventory covers bundled sources, ROS manifests, CMake packages, Python
+imports and selected Docker test dependencies. Review the bundled list and
+import mappings when adding libraries. Unversioned entries need a separate
+check against installed versions. Scan the deployed system or image for
+transitive packages and runtime libraries.
+
+Grype matches require review. The check recognizes two Debian TinyXML
+backports by CVE, component, version and parser checksum. Recheck the
+[Debian fixes](https://security-tracker.debian.org/tracker/source-package/tinyxml)
+before updating the checksum. The raw report retains both matches.
