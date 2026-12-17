@@ -56,6 +56,8 @@
 #include "sick_scansegment_xd/compact_parser.h"
 #include "sick_scansegment_xd/config.h"
 #include "sick_scansegment_xd/udp_receiver.h"
+#include <cmath>
+#include <mutex>
 
 union COMPACT_4BYTE_UNION
 {
@@ -292,7 +294,11 @@ sick_scansegment_xd::CompactDataHeader sick_scansegment_xd::CompactDataParser::P
       header.imudata.orientation_y = readFloat32(scandata + byte_cnt, &byte_cnt); // 4 bytes float, orientation quaternion y
       header.imudata.orientation_z = readFloat32(scandata + byte_cnt, &byte_cnt); // 4 bytes float, orientation quaternion z
       header.timeStampTransmit = readUnsigned<uint64_t>(scandata + byte_cnt, &byte_cnt); // Sensor timestamp in microseconds since 1.1.1970 00:00 UTC
-      header.imudata.valid = true;
+      header.imudata.valid = std::isfinite(header.imudata.acceleration_x) && std::isfinite(header.imudata.acceleration_y) && std::isfinite(header.imudata.acceleration_z)
+        && std::isfinite(header.imudata.angular_velocity_x) && std::isfinite(header.imudata.angular_velocity_y) && std::isfinite(header.imudata.angular_velocity_z)
+        && std::isfinite(header.imudata.orientation_w) && std::isfinite(header.imudata.orientation_x) && std::isfinite(header.imudata.orientation_y) && std::isfinite(header.imudata.orientation_z);
+      if (!header.imudata.valid)
+        ROS_WARN_STREAM("CompactDataParser::ParseHeader: invalid (non-finite) imu data ignored");
     }
     else
     {
@@ -430,6 +436,22 @@ sick_scansegment_xd::CompactModuleMetaData sick_scansegment_xd::CompactDataParse
     // reserved
     CHECK_MODULE_SIZE(metadata, byte_required, byte_cnt, sizeof(uint8_t), module_size, "reserved", __LINE__);
     metadata.reserved = readUnsigned<uint8_t>(scandata + byte_cnt, &byte_cnt);                  // Reserved for 32 bit alignment
+    // Validate angles and scaling: values must be finite and within a plausible range
+    const float max_abs_angle_rad = (float)(4 * M_PI);
+    for (uint32_t i = 0; i < metadata.NumberOfLinesInModule; ++i)
+    {
+        if (!std::isfinite(metadata.Phi[i]) || !std::isfinite(metadata.ThetaStart[i]) || !std::isfinite(metadata.ThetaStop[i])
+            || std::fabs(metadata.Phi[i]) > max_abs_angle_rad || std::fabs(metadata.ThetaStart[i]) > max_abs_angle_rad || std::fabs(metadata.ThetaStop[i]) > max_abs_angle_rad)
+        {
+            print_warning("## WARNING CompactDataParser::ParseModuleMetaData(): invalid Phi, ThetaStart or ThetaStop", __LINE__);
+            return metadata;
+        }
+    }
+    if (!std::isfinite(metadata.DistanceScalingFactor) || metadata.DistanceScalingFactor < 0)
+    {
+        print_warning("## WARNING CompactDataParser::ParseModuleMetaData(): invalid DistanceScalingFactor", __LINE__);
+        return metadata;
+    }
     // valid flag set true after successful parsing
     metadata.valid = true;
     module_metadata_size = byte_cnt;
@@ -456,16 +478,18 @@ void sick_scansegment_xd::CompactDataParser::SetLayerElevationTable(const std::v
 */
 int sick_scansegment_xd::CompactDataParser::GetLayerIDfromElevation(float layer_elevation_rad) // layer_elevation in radians
 {
+  if (!std::isfinite(layer_elevation_rad) || std::fabs(layer_elevation_rad) > 4 * M_PI)
+    layer_elevation_rad = 0; // angles are validated in ParseModuleMetaData, this is a fallback only
   int layer_elevation_mdeg = (int)std::lround(layer_elevation_rad * 180000 / M_PI);
   if (!s_layer_elevation_table_mdeg.empty())
   {
     int layer_idx = 0;
-    int elevation_dist = std::abs(layer_elevation_mdeg - s_layer_elevation_table_mdeg[layer_idx]);
+    int64_t elevation_dist = std::abs((int64_t)layer_elevation_mdeg - (int64_t)s_layer_elevation_table_mdeg[layer_idx]);
     // Search for nearest elevation table entry
     for (size_t n = 1; n < s_layer_elevation_table_mdeg.size(); ++n)
     {
-      int dist =
-        std::abs(layer_elevation_mdeg - s_layer_elevation_table_mdeg[n]);
+      int64_t dist =
+        std::abs((int64_t)layer_elevation_mdeg - (int64_t)s_layer_elevation_table_mdeg[n]);
 
       if (dist < elevation_dist)
       {
@@ -503,6 +527,26 @@ int sick_scansegment_xd::CompactDataParser::GetLayerIDfromElevation(float layer_
   else  // dynamic create of elevation layerid
   {
     static std::map<int, int, std::greater<int>> elevationLayerIdMap;
+    static std::mutex elevationLayerIdMapMutex;
+    std::lock_guard<std::mutex> elevationLayerIdMapLock(elevationLayerIdMapMutex);
+    const size_t max_num_layers = 16;
+
+    // The number of layers is limited: if all layers are known, return the layer id of the nearest elevation
+    if (elevationLayerIdMap.size() >= max_num_layers && elevationLayerIdMap.find(layer_elevation_mdeg) == elevationLayerIdMap.end())
+    {
+      int nearest_layer_id = 0;
+      int64_t nearest_dist = INT64_MAX;
+      for (const auto& entry : elevationLayerIdMap)
+      {
+        int64_t dist = std::abs((int64_t)entry.first - (int64_t)layer_elevation_mdeg);
+        if (dist < nearest_dist)
+        {
+          nearest_dist = dist;
+          nearest_layer_id = entry.second;
+        }
+      }
+      return nearest_layer_id;
+    }
 
     // Insert only if elevation not yet present
     if (elevationLayerIdMap.emplace(layer_elevation_mdeg, 0).second)
@@ -598,6 +642,16 @@ bool sick_scansegment_xd::CompactDataParser::ParseModuleMeasurementData(const ui
   bool rssi_available = ((meta_data.DataContentEchos & 0x02) == 0x02);
   bool beam_prop_available = ((meta_data.DataContentBeams & 0x01) == 0x01);
   bool beam_azim_available = ((meta_data.DataContentBeams & 0x02) == 0x02);
+  // The module payload must contain exactly the announced measurement data. Check before memory is allocated.
+  const uint64_t bytes_per_beam = uint64_t(meta_data.NumberOfEchosPerBeam) * ((dist_available ? 2 : 0) + (rssi_available ? 2 : 0))
+    + (beam_prop_available ? 1 : 0) + (beam_azim_available ? 2 : 0);
+  const uint64_t bytes_expected = uint64_t(meta_data.NumberOfLinesInModule) * uint64_t(meta_data.NumberOfBeamsPerScan) * bytes_per_beam;
+  if (bytes_expected != num_bytes || (compact_header.telegramVersion != 3 && compact_header.telegramVersion != 4))
+  {
+    ROS_ERROR_STREAM("## ERROR CompactDataParser::ParseModuleMeasurementData(): " << num_bytes << " bytes measurement data, " << bytes_expected
+      << " bytes expected, telegramVersion " << compact_header.telegramVersion);
+    return false;
+  }
   float dist_scale_factor = meta_data.DistanceScalingFactor;
 
   uint32_t num_layers = meta_data.NumberOfLinesInModule;
@@ -1036,6 +1090,11 @@ bool sick_scansegment_xd::CompactDataParser::Parse(const ScanSegmentParserConfig
                     ScanSegmentParserOutput::LidarPoint& point = points[point_idx];
                     int groupIdx = point.groupIdx;
                     int echoIdx = point.echoIdx;
+                    if (groupIdx < 0 || groupIdx >= 64 || echoIdx < 0 || echoIdx > UINT16_MAX)
+                    {
+                        ROS_ERROR_STREAM("## ERROR CompactDataParser::Parse(): invalid layer " << groupIdx << " or echo " << echoIdx << ", point ignored");
+                        continue;
+                    }
                     while(result.scandata.size() <= groupIdx)
                     {
                       result.scandata.push_back(ScanSegmentParserOutput::Scangroup());

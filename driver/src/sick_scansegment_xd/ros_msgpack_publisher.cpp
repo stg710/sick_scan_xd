@@ -1066,10 +1066,16 @@ void sick_scansegment_xd::RosMsgpackPublisher::HandleMsgPackData(const sick_scan
 
 		// The collector must include the current segment before completeness is checked.
 		// Otherwise, the 360 [deg] cloud may be published one segment too late.
+		// The collector is limited in size: if a full frame has not been completed within max_collected_segments
+		// segments or max_collected_points points, the collected points are discarded and collection restarts.
+		const size_t max_collected_segments = 128;
+		const size_t max_collected_points = 8 * 1024 * 1024;
 		bool collector_reset_required =
 			(m_points_collector.total_point_count <= 0 ||
 				m_points_collector.telegram_cnt <= 0 ||
-				m_points_collector.lastSegmentIdx() > segment_idx);
+				m_points_collector.lastSegmentIdx() > segment_idx ||
+				m_points_collector.segment_list.size() >= max_collected_segments ||
+				m_points_collector.total_point_count + total_point_count > max_collected_points);
 
 		bool telegram_is_new = (telegram_cnt > m_points_collector.telegram_cnt);
 

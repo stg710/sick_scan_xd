@@ -12,10 +12,11 @@
 #include <stdexcept>
 #include <type_traits>
 #include <cstdint>
+#include <istream>
 
 namespace msgpack11 {
 
-static const int max_depth = 200;
+static const int max_depth = 64; // sick_scan_xd: reduced from 200, scan segment messages are shallow
 
 using std::string;
 using std::vector;
@@ -796,6 +797,39 @@ namespace {
  */
 namespace MsgPackParser {
     MsgPack parse_msgpack(std::istream& is, int depth);
+
+    // sick_scan_xd: Declared lengths of strings, binaries, arrays and maps are checked against the number
+    // of bytes remaining in the input stream before memory is allocated or elements are parsed.
+    static thread_local std::streamoff s_stream_end = -1; // end position of the stream currently parsed, or -1 if unknown
+    static const uint64_t max_unknown_stream_bytes = 16 * 1024 * 1024; // limit if the stream size is unknown
+
+    uint64_t remaining_bytes(std::istream& is) {
+        if (s_stream_end < 0)
+            return max_unknown_stream_bytes;
+        std::streamoff pos = is.tellg();
+        if (pos < 0 || pos > s_stream_end)
+            return 0;
+        return static_cast<uint64_t>(s_stream_end - pos);
+    }
+
+    class StreamEndGuard {
+    public:
+        explicit StreamEndGuard(std::istream& is) : m_prev_end(s_stream_end) {
+            s_stream_end = -1;
+            std::streamoff pos = is.tellg();
+            if (pos >= 0) {
+                is.seekg(0, std::ios::end);
+                std::streamoff end = is.tellg();
+                is.clear();
+                is.seekg(pos);
+                if (end >= pos && is.good())
+                    s_stream_end = end;
+            }
+        }
+        ~StreamEndGuard() { s_stream_end = m_prev_end; }
+    private:
+        std::streamoff m_prev_end;
+    };
     
     template< typename T >
     void read_bytes(std::istream& is, T& bytes)
@@ -852,6 +886,10 @@ namespace MsgPackParser {
 
     inline  std::string parse_string_impl(std::istream& is, uint32_t bytes) {
         std::string ret;
+        if (bytes > remaining_bytes(is)) {
+            is.setstate(std::ios::failbit);
+            return ret;
+        }
         ret.resize(bytes);
         is.read(&ret[0], bytes);
         return ret;
@@ -866,9 +904,13 @@ namespace MsgPackParser {
 
     MsgPack::array parse_array_impl(std::istream& is, uint32_t bytes, int depth) {
         MsgPack::array res;
+        if (bytes > remaining_bytes(is)) { // each element requires at least 1 byte
+            is.setstate(std::ios::failbit);
+            return res;
+        }
         res.reserve(bytes);
 
-        for(uint32_t i = 0; i < bytes; ++i) {
+        for(uint32_t i = 0; i < bytes && !is.fail(); ++i) {
             res.push_back(parse_msgpack(is, depth));
         }
         return res;
@@ -883,8 +925,12 @@ namespace MsgPackParser {
 
     MsgPack::object parse_object_impl(std::istream& is, uint32_t bytes, int depth) {
         MsgPack::object res;
+        if (bytes > remaining_bytes(is) / 2) { // each key and value requires at least 1 byte
+            is.setstate(std::ios::failbit);
+            return res;
+        }
 
-        for(uint32_t i = 0; i < bytes; ++i) {
+        for(uint32_t i = 0; i < bytes && !is.fail(); ++i) {
             MsgPack key = parse_msgpack(is, depth);
             MsgPack value = parse_msgpack(is, depth);
             res.insert(std::make_pair(std::move(key), std::move(value)));
@@ -901,6 +947,10 @@ namespace MsgPackParser {
 
     MsgPack::binary parse_binary_impl(std::istream& is, uint32_t bytes) {
         MsgPack::binary ret;
+        if (bytes > remaining_bytes(is)) {
+            is.setstate(std::ios::failbit);
+            return ret;
+        }
         ret.resize(bytes);
         is.read(reinterpret_cast<char*>(ret.data()), bytes);
         return ret;
@@ -1035,11 +1085,13 @@ namespace MsgPackParser {
 }//namespace {
 
 std::istream& operator>>(std::istream& is, MsgPack& msgpack) {
+    MsgPackParser::StreamEndGuard stream_end_guard(is);
     msgpack = MsgPackParser::parse_msgpack(is, 0);
     return is;
 }
 
 MsgPack MsgPack::parse(std::istream& is) {
+    MsgPackParser::StreamEndGuard stream_end_guard(is);
     return MsgPackParser::parse_msgpack(is, 0);
 }
 
