@@ -33,6 +33,9 @@ def inventory():
     header = (ROOT / "test/docker/jsoncpp/include/json/version.h").read_text()
     jsoncpp = re.search(r'JSONCPP_VERSION_STRING\s+"([^"]+)"', header)[1]
     add("bundled-test", "jsoncpp", "test/docker/jsoncpp", jsoncpp, "jsoncpp_project")
+    if not (ROOT / "test/data/sick_scansegmentapi/LICENSE").is_file():
+        raise ValueError("Review bundled test data test/data/sick_scansegmentapi")
+    add("bundled-test", "scansegmentapi-sample-files", "test/data/sick_scansegmentapi")
     for name, path in {
         "msgpack11": "driver/src/sick_scansegment_xd/msgpack11",
         "toojpeg": "roswrap/src/toojpeg",

@@ -534,6 +534,15 @@ elseif(${ENABLE_EMULATOR} OR ENABLE_EMULATOR EQUAL ON) # i.e. development
 else()
     set(BUILD_SICK_SCAN_XD_API_TEST 0)
 endif()
+if(ROS_VERSION EQUAL 0) # parser test with the SICK ScanSegmentAPI sample files, see test/data/sick_scansegmentapi
+    add_executable(scansegment_sample_test test/src/sick_scansegment_xd/scansegment_sample_test.cpp)
+    if(NOT WIN32)
+        target_link_libraries(scansegment_sample_test PUBLIC ${PROJECT_NAME}_lib "pthread")
+        target_link_options(scansegment_sample_test PUBLIC "LINKER:--no-as-needed")
+    else()
+        target_link_libraries(scansegment_sample_test PUBLIC ${PROJECT_NAME}_lib)
+    endif()
+endif()
 if(BUILD_SICK_SCAN_XD_API_TEST EQUAL 1)
     add_executable(sick_scan_xd_api_test
         test/src/sick_scan_xd_api/sick_scan_xd_api_test.cpp
