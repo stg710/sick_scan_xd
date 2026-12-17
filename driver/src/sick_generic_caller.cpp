@@ -215,6 +215,9 @@ int main(int argc, char** argv)
     {
       signal(SIGINT, rosSignalHandler);
       signal(SIGTERM, rosSignalHandler);
+#ifdef SIGBREAK
+      signal(SIGBREAK, rosSignalHandler); // Windows: Ctrl+Break, e.g. GenerateConsoleCtrlEvent(CTRL_BREAK_EVENT)
+#endif
 #if __ROS_VERSION == 2
       rclcpp::executors::SingleThreadedExecutor executor;
       executor.add_node(node);

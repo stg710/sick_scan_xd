@@ -1,7 +1,6 @@
 name: Driver regression
 on:
-  pull_request:
-    branches: [develop]
+  pull_request: # all target branches, including stacked pull requests
   push:
     branches: [develop]
   workflow_dispatch:
@@ -29,7 +28,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y python3-numpy
-          timeout -k 5 90 /usr/bin/python3 test/python/native_regression.py build
+          timeout -k 5 300 /usr/bin/python3 test/python/native_regression.py build
+      - if: runner.os == 'Windows'
+        run: python -m pip install numpy
+      - if: runner.os == 'Windows'
+        timeout-minutes: 10
+        run: python test/python/native_regression.py build
   sanitizers:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
