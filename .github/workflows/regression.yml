@@ -82,5 +82,56 @@ jobs:
           ros2 pkg executables sick_scan_xd | grep sick_generic_caller
           colcon test --return-code-on-test-failure
           colcon test-result --verbose
+          apt-get install -y python3-numpy
+          timeout -k 5 600 python3 src/sick_scan_xd/test/python/ros2_regression.py
         env:
           CMAKE_BUILD_PARALLEL_LEVEL: 3
+  ros-windows:
+    # ROS 2 binaries for Windows from RoboStack (conda-forge), built with the runner's Visual Studio.
+    runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [humble, jazzy, lyrical]
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: cmd /C call {0}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: src/sick_scan_xd
+          persist-credentials: false
+      - uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39 # v3.2.1
+        with:
+          environment-name: ros
+          init-shell: cmd.exe
+          condarc: |
+            channels:
+              - robostack-${{ matrix.distro }}
+              - conda-forge
+            channel_priority: strict
+          create-args: >-
+            ros-${{ matrix.distro }}-ros-base
+            ros-${{ matrix.distro }}-diagnostic-updater
+            colcon-common-extensions
+            cmake
+            ninja
+            numpy
+      - name: Build
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          if errorlevel 1 exit /b 1
+          colcon build --merge-install --event-handlers console_cohesion+ --cmake-args -G Ninja -DROS_VERSION=2 -DCMAKE_BUILD_TYPE=Release
+          if errorlevel 1 exit /b 1
+      - name: Test
+        timeout-minutes: 15
+        run: |
+          call install\setup.bat
+          ros2 pkg executables sick_scan_xd | findstr sick_generic_caller
+          if errorlevel 1 exit /b 1
+          python src\sick_scan_xd\test\python\ros2_regression.py
+          if errorlevel 1 exit /b 1
+          colcon test --merge-install --return-code-on-test-failure
+          if errorlevel 1 exit /b 1
+          colcon test-result --verbose
