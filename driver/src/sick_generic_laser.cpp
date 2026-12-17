@@ -1013,6 +1013,10 @@ void mainGenericLaserInternal(int argc, char **argv, std::string nodeName, rosNo
         if (exit_code == sick_scan_xd::ExitError || exit_code == sick_scan_xd::ExitFatal)
         {
 		      ROS_ERROR("## ERROR in mainGenericLaser: init failed, retrying..."); // ROS_ERROR("init failed, shutting down");
+          // Wait before the next attempt. Without a delay, a refused connection is retried immediately and
+          // all publishers are destroyed and re-created many times per second.
+          for (int n = 0; n < 10 && rosOk(); n++)
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
           continue;
         }
 

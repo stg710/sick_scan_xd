@@ -14,6 +14,9 @@ bool startGenericLaser(int argc, char **argv, std::string nodeName, rosNodePtr n
 
 int joinGenericLaser(void);
 
+// Releases the ROS 2 diagnostic updater shared by all scanner instances. Call before rclcpp::shutdown() at program end.
+void releaseDiagnosticUpdater(void);
+
 int mainGenericLaser(int argc, char **argv, std::string scannerName, rosNodePtr nh);
 
 void rosSignalHandler(int signalRecv) noexcept;

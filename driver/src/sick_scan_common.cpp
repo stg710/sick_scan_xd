@@ -118,6 +118,15 @@ static const int MAX_STR_LEN = 1024;
 static std::shared_ptr<diagnostic_updater::Updater> s_diagnostics_ = 0; // initialized once at start (avoid re-initialization due to ParameterAlreadyDeclaredException)
 #endif
 
+// The updater holds the ROS 2 node. It must be released before rclcpp::shutdown(), not by static destructors
+// at process exit, when the middleware has already been torn down.
+void releaseDiagnosticUpdater(void)
+{
+#if defined USE_DIAGNOSTIC_UPDATER && __ROS_VERSION == 2
+  s_diagnostics_.reset();
+#endif
+}
+
 /*!
 \brief Universal swapping function
 \param ptr: Pointer to datablock
@@ -884,8 +893,17 @@ namespace sick_scan_xd
   SickScanCommon::~SickScanCommon()
   {
     delete cloud_marker_;
-    // delete diagnosticPub_; // do not delete to avoid ParameterAlreadyDeclaredException on reinitialisation
-    // diagnosticPub_ = 0;
+#if defined USE_DIAGNOSTIC_UPDATER && __ROS_VERSION == 2
+    // The diagnostic updater is shared by all instances and outlives this one. Its topic diagnostic refers to
+    // expectedFrequency_ of this instance, so remove it from the updater before this instance is destroyed.
+    if (diagnosticPub_)
+    {
+      if (diagnostics_)
+        diagnostics_->removeByName(diagnosticPub_->getName());
+      delete diagnosticPub_;
+      diagnosticPub_ = 0;
+    }
+#endif
     printf("SickScanCommon closed.\n");
   }
 

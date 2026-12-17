@@ -170,6 +170,8 @@ int main(int argc, char** argv)
 
         // Spin the lifecycle node interface
         rclcpp::spin(lc_node->get_node_base_interface());
+        lc_node.reset();
+        releaseDiagnosticUpdater();
         rclcpp::shutdown();
         return 0;
 #else
@@ -226,6 +228,7 @@ int main(int argc, char** argv)
       executor.remove_node(node);
 #endif
       result = joinGenericLaser();
+      releaseDiagnosticUpdater();
       rosShutdown();
     }
 
@@ -240,6 +243,7 @@ int main(int argc, char** argv)
     result = 1;
     ROS_ERROR_STREAM("## ERROR in sick_generic_caller::main(): unknown exception ");
   }
+  releaseDiagnosticUpdater();
 
   return result;
 }

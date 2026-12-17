@@ -177,7 +177,10 @@ namespace sick_scan_xd
         void removeListener(HandleType handle, callbackFunctionPtr listener)
         {
             std::unique_lock<std::mutex> lock(m_listeners_mutex);
-            std::list<callbackFunctionPtr> & listeners = m_listeners[handle];
+            typename std::map<HandleType, std::list<callbackFunctionPtr>>::iterator iter_listeners = m_listeners.find(handle);
+            if (iter_listeners == m_listeners.end())
+                return;
+            std::list<callbackFunctionPtr> & listeners = iter_listeners->second;
             for(typename std::list<callbackFunctionPtr>::iterator iter_listener = listeners.begin(); iter_listener != listeners.end(); )
             {
                 if (*iter_listener == listener)
@@ -189,6 +192,8 @@ namespace sick_scan_xd
                     iter_listener++;
                 }
             }
+            if (listeners.empty())
+                m_listeners.erase(iter_listeners); // do not keep the handle (e.g. a ROS 2 node) alive without listeners
         }
 
         bool isListenerRegistered(HandleType handle, callbackFunctionPtr listener)
@@ -196,8 +201,11 @@ namespace sick_scan_xd
             if (listener)
             {
                 std::unique_lock<std::mutex> lock(m_listeners_mutex);
-                std::list<callbackFunctionPtr> & listeners = m_listeners[handle];
-                for(typename std::list<callbackFunctionPtr>::iterator iter_listener = listeners.begin(); iter_listener != listeners.end(); iter_listener++)
+                typename std::map<HandleType, std::list<callbackFunctionPtr>>::const_iterator iter_listeners = m_listeners.find(handle);
+                if (iter_listeners == m_listeners.end())
+                    return false;
+                const std::list<callbackFunctionPtr> & listeners = iter_listeners->second;
+                for(typename std::list<callbackFunctionPtr>::const_iterator iter_listener = listeners.begin(); iter_listener != listeners.end(); iter_listener++)
                 {
                     if (*iter_listener == listener)
                         return true;
@@ -227,7 +235,9 @@ namespace sick_scan_xd
         std::list<callbackFunctionPtr> getListener(HandleType handle)
         {
             std::unique_lock<std::mutex> lock(m_listeners_mutex);
-            return m_listeners[handle];
+            // find() instead of operator[]: notifying must not insert the handle into the map.
+            typename std::map<HandleType, std::list<callbackFunctionPtr>>::const_iterator iter_listeners = m_listeners.find(handle);
+            return (iter_listeners != m_listeners.end()) ? iter_listeners->second : std::list<callbackFunctionPtr>();
         }
 
         std::map<HandleType, std::list<callbackFunctionPtr>> m_listeners; // list of listeners
