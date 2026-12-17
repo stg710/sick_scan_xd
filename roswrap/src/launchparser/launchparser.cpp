@@ -121,9 +121,11 @@ std::vector<paramEntryAscii> getParamList(TiXmlNode *paramList)
   std::vector<paramEntryAscii> tmpList;
 
 
-  TiXmlElement *paramEntry = (TiXmlElement *)paramList->FirstChild("param"); // first child
-  while (paramEntry)
+  for (TiXmlNode *paramNode = paramList->FirstChild("param"); paramNode != NULL; paramNode = paramNode->NextSibling())
   {
+    TiXmlElement *paramEntry = paramNode->ToElement(); // skip comments and other non-element nodes
+    if (paramEntry == NULL)
+      continue;
     std::string nameVal = "";
     std::string typeVal = "";
     std::string valueVal = "";
@@ -154,7 +156,7 @@ std::vector<paramEntryAscii> getParamList(TiXmlNode *paramList)
     }
     if (searchAttributes)
     {
-      for (TiXmlAttribute* node = paramEntry->FirstAttribute(); ; node = node->Next())
+      for (TiXmlAttribute* node = paramEntry->FirstAttribute(); node != NULL; node = node->Next())
       {
         const char *tag = node->Name();
         const char *val = node->Value();
@@ -198,7 +200,6 @@ std::vector<paramEntryAscii> getParamList(TiXmlNode *paramList)
       tmpEntry.setPointerToXmlNode(paramEntry);
       tmpList.push_back(tmpEntry);
     }
-    paramEntry = (TiXmlElement *)paramEntry->NextSibling();  // go to next sibling
   }
 
   return(tmpList);
@@ -223,10 +224,10 @@ bool LaunchParser::parseFile(std::string launchFileFullName, std::vector<std::st
   if (node != NULL)
   {
     std::map<std::string, std::string> default_args;
-    TiXmlElement *arg_node = (TiXmlElement *)node->FirstChild("arg");
-    while(arg_node)
+    for (TiXmlNode *arg_child = node->FirstChild("arg"); arg_child != NULL; arg_child = arg_child->NextSibling())
     {
-      if(strcmp(arg_node->Value(), "arg") == 0 && arg_node->Type() == TiXmlNode::TINYXML_ELEMENT)
+      TiXmlElement *arg_node = arg_child->ToElement(); // skip comments and other non-element nodes
+      if(arg_node != NULL && strcmp(arg_node->Value(), "arg") == 0)
       {
         // parse default arguments, f.e. <arg name="hostname" default="192.168.0.1"/>
         const char* p_attr_name = arg_node->Attribute("name");
@@ -238,7 +239,6 @@ bool LaunchParser::parseFile(std::string launchFileFullName, std::vector<std::st
           ROS_INFO_STREAM("LaunchParser::parseFile(" << launchFileFullName << "): default_args[\"" << attr_name << "\"]=\"" << default_args[attr_name] << "\"");
         }
       }
-      arg_node = (TiXmlElement *)arg_node->NextSibling();  // go to next sibling
     }
 
     // Parse optional group for param "scanner_type"

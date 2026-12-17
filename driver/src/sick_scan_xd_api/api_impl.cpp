@@ -696,7 +696,7 @@ int32_t SickScanApiInitByCli(SickScanApiHandle apiHandle, int argc, char** argv)
         rosNodePtr node = castApiHandleToNode(apiHandle);
         try
         {
-            if (!startGenericLaser(s_argc, s_argv, s_scannerName, node, &exit_code) || exit_code != sick_scan_xd::ExitSuccess)
+            if (!startGenericLaser(s_argc, s_argv, s_scannerName, node, nullptr))
             {
                 ROS_ERROR_STREAM("## ERROR SickScanApiInitByCli(): startGenericLaser() failed, could not start generic laser event loop");
                 return SICK_SCAN_API_ERROR;

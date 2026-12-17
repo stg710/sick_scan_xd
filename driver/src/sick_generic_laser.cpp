@@ -153,7 +153,10 @@ public:
   }
   void mainGenericLaserCb(void)
   {
-    mainGenericLaserInternal(argc, argv, nodeName, nhPriv, false, *exit_code);
+    // The worker writes into its own exit code. The caller's exit_code (optional) must stay valid until joinGenericLaser() returns.
+    mainGenericLaserInternal(argc, argv, nodeName, nhPriv, false, worker_exit_code);
+    if (exit_code)
+      *exit_code = worker_exit_code;
     s_workerFinished.store(true);
   }
   void join(void)
@@ -170,6 +173,7 @@ public:
   std::string nodeName;
   rosNodePtr nhPriv;
   int* exit_code;
+  int worker_exit_code = 0;
   std::thread* generic_laser_thread;
 };
 
@@ -1112,7 +1116,7 @@ void mainGenericLaserInternal(int argc, char **argv, std::string nodeName, rosNo
 \param argv: Argument variable
 \param nodeName name of the ROS-node
 \param nhPriv ros node handle
-\param exit_code exit-code
+\param exit_code optional exit-code (or nullptr), set when the worker thread finishes. If not null, it must stay valid until joinGenericLaser() returns.
 \return true if mainGenericLaser is running, false otherwise
 \sa mainGenericLaser
 */

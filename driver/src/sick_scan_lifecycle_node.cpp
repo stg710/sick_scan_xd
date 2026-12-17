@@ -66,8 +66,7 @@ rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn
 SickLifecycleNode::on_activate(const rclcpp_lifecycle::State &)
 {
   RCLCPP_INFO(this->get_logger(), "Transitioning to [Active] state: Starting Hardware Threads.");
-  int result = 0;
-  if (startGenericLaser(m_argc, m_argv, m_scannerName, m_internal_node, &result)) {
+  if (startGenericLaser(m_argc, m_argv, m_scannerName, m_internal_node, nullptr)) {
     m_active = true;
     RCLCPP_INFO(
       this->get_logger(), "Lifecycle: Activation successful. Node is [ACTIVE] and publishing.");
