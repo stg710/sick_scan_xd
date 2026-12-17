@@ -41,26 +41,45 @@ LAUNCH = pathlib.Path(get_package_share_directory("sick_scan_xd")) / "launch"
 SICK_SAMPLES = ROOT / "test/data/sick_scansegmentapi"
 
 
-class Collector:
-    """Subscribes to topics and keeps the received messages."""
+class Session:
+    """One subscriber node and executor for all tests. Creating a node per test crashed rclpy on Windows."""
 
-    def __init__(self, topics):
-        self.node = rclpy.create_node(f"ros2_regression_{os.getpid()}_{time.monotonic_ns()}")
-        self.lock = threading.Lock()
-        self.messages = {topic: [] for topic in topics}
-        for topic, msg_type in topics.items():
-            # Sensor data QoS (best effort) is compatible with reliable and best effort publishers.
-            self.node.create_subscription(msg_type, topic, lambda msg, topic=topic: self.add(topic, msg),
-                                          qos_profile_sensor_data)
+    def __init__(self):
+        self.node = rclpy.create_node(f"ros2_regression_{os.getpid()}")
         self.executor = SingleThreadedExecutor()
         self.executor.add_node(self.node)
+        self.lock = threading.Lock()  # serializes spinning and changes to the subscriptions
         self.stopped = threading.Event()
         self.thread = threading.Thread(target=self.spin, daemon=True)
         self.thread.start()
 
     def spin(self):
         while not self.stopped.is_set():
-            self.executor.spin_once(timeout_sec=0.1)
+            with self.lock:
+                self.executor.spin_once(timeout_sec=0.05)
+            time.sleep(0.001)
+
+    def close(self):
+        self.stopped.set()
+        self.thread.join(timeout=5)
+        self.executor.remove_node(self.node)
+        self.node.destroy_node()
+
+
+SESSION = None
+
+
+class Collector:
+    """Subscribes to topics and keeps the received messages."""
+
+    def __init__(self, topics):
+        self.lock = threading.Lock()
+        self.messages = {topic: [] for topic in topics}
+        with SESSION.lock:
+            # Sensor data QoS (best effort) is compatible with reliable and best effort publishers.
+            self.subscriptions = [SESSION.node.create_subscription(
+                msg_type, topic, lambda msg, topic=topic: self.add(topic, msg), qos_profile_sensor_data)
+                for topic, msg_type in topics.items()]
 
     def add(self, topic, msg):
         with self.lock:
@@ -76,10 +95,9 @@ class Collector:
             return list(self.messages[topic])
 
     def close(self):
-        self.stopped.set()
-        self.thread.join(timeout=5)
-        self.executor.remove_node(self.node)
-        self.node.destroy_node()
+        with SESSION.lock:
+            for subscription in self.subscriptions:
+                SESSION.node.destroy_subscription(subscription)
 
 
 @contextlib.contextmanager
@@ -89,6 +107,7 @@ def background(command, log_path, ready_text=None):
     with open(log_path, "w") as log:
         proc = subprocess.Popen([str(part) for part in command], stdout=log, stderr=subprocess.STDOUT,
                                 creationflags=flags)
+    debugger = attach_debugger(proc) if str(command[0]) == str(CALLER) else None
     try:
         if ready_text:
             deadline = time.monotonic() + 15
@@ -102,6 +121,24 @@ def background(command, log_path, ready_text=None):
         if proc.poll() is None:
             proc.kill()
         proc.wait(timeout=10)
+        if debugger:
+            try:
+                debugger.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                debugger.kill()
+
+
+def attach_debugger(proc):
+    """Windows diagnostics: if ROS2_REGRESSION_CDB names cdb.exe, attach it to the driver. Ctrl+Break is passed
+    on to the driver, and the call stacks of an access violation are printed to stdout."""
+    cdb = os.environ.get("ROS2_REGRESSION_CDB")
+    if not WINDOWS or not cdb:
+        return None
+    on_crash = "!analyze -v; .ecxr; kn 80; ~*kn 40; q"
+    commands = f'sxi 0x40010005; sxi 0x40010008; sxe -c "kn 80; gn" -c2 "{on_crash}" av; g'
+    debugger = subprocess.Popen([cdb, "-p", str(proc.pid), "-c", commands], stdin=subprocess.DEVNULL)
+    time.sleep(3)  # let the debugger attach before the test continues
+    return debugger
 
 
 def interrupt(proc):
@@ -231,8 +268,10 @@ if __name__ == "__main__":
     if WINDOWS:
         signal.signal(signal.SIGBREAK, signal.SIG_IGN)  # Ctrl+Break is meant for the driver only
     rclpy.init()
+    SESSION = Session()
     try:
         result = unittest.main(verbosity=2, exit=False).result
     finally:
+        SESSION.close()
         rclpy.shutdown()
     sys.exit(0 if result.wasSuccessful() else 1)

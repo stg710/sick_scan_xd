@@ -124,18 +124,6 @@ jobs:
           if %errorlevel% neq 0 exit /b 1
           colcon build --merge-install --event-handlers console_cohesion+ --cmake-args -G Ninja -DROS_VERSION=2 -DBUILD_DEBUG_TARGET=OFF -DCMAKE_BUILD_TYPE=RelWithDebInfo -DPython3_EXECUTABLE="%CONDA_PREFIX%\python.exe" -DPYTHON_EXECUTABLE="%CONDA_PREFIX%\python.exe" -DPython_EXECUTABLE="%CONDA_PREFIX%\python.exe"
           if %errorlevel% neq 0 exit /b 1
-      - name: Enable crash dumps
-        run: |
-          set "WER=HKLM\SOFTWARE\Microsoft\Windows\Windows Error Reporting"
-          reg add "%WER%" /v Disabled /t REG_DWORD /d 0 /f
-          reg add "%WER%" /v DontShowUI /t REG_DWORD /d 1 /f
-          for %%e in (sick_generic_caller.exe python.exe) do (
-            reg add "%WER%\LocalDumps\%%e" /v DumpFolder /t REG_EXPAND_SZ /d "%RUNNER_TEMP%\dumps" /f
-            reg add "%WER%\LocalDumps\%%e" /v DumpType /t REG_DWORD /d 1 /f
-          )
-          sc config WerSvc start= demand
-          net start WerSvc
-          exit /b 0
       - name: Test
         timeout-minutes: 15
         # Crashes exit with negative codes (e.g. 0xC0000005), which "if errorlevel 1" does not catch.
@@ -148,11 +136,12 @@ jobs:
           colcon test --merge-install --return-code-on-test-failure
           if %errorlevel% neq 0 exit /b 1
           colcon test-result --verbose
-      - name: Analyze crash dumps
+      - name: Rerun the tests with a debugger
         if: failure()
+        timeout-minutes: 15
         run: |
-          dir "%RUNNER_TEMP%\dumps"
-          set "CDB=%ProgramFiles(x86)%\Windows Kits\10\Debuggers\x64\cdb.exe"
-          if not exist "%CDB%" (echo cdb not found & exit /b 0)
-          for %%f in ("%RUNNER_TEMP%\dumps\*.dmp") do "%CDB%" -z "%%f" -y "%GITHUB_WORKSPACE%\build\sick_scan_xd;%GITHUB_WORKSPACE%\install\lib\sick_scan_xd;%CONDA_PREFIX%\Library\bin" -c ".ecxr;kn 40;~*kn 25;q"
+          call install\setup.bat
+          set "ROS2_REGRESSION_CDB=%ProgramFiles(x86)%\Windows Kits\10\Debuggers\x64\cdb.exe"
+          set "_NT_SYMBOL_PATH=%GITHUB_WORKSPACE%\build\sick_scan_xd;%CONDA_PREFIX%\Library\bin"
+          python -u -X faulthandler src\sick_scan_xd\test\python\ros2_regression.py
           exit /b 0
