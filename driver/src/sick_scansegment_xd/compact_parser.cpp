@@ -57,6 +57,7 @@
 #include "sick_scansegment_xd/config.h"
 #include "sick_scansegment_xd/udp_receiver.h"
 #include <cmath>
+#include <cstring>
 #include <mutex>
 
 union COMPACT_4BYTE_UNION
@@ -87,7 +88,9 @@ template <typename T> static inline T readUnsigned(const uint8_t* scandata, uint
 {
 #if TARGET_IS_LITTLE_ENDIAN // src and dst have identical endianess
     *byte_cnt += sizeof(T);
-    return (*((T*)scandata));
+    T value;
+    memcpy(&value, scandata, sizeof(T)); // scandata is not necessarily aligned for T
+    return value;
 #else // src and dst have different endianess: reorder bytes
     COMPACT_8BYTE_UNION buffer;
     buffer.u64_bytes[0] = 0;
@@ -104,7 +107,9 @@ static inline float readFloat32(const uint8_t* scandata, uint32_t* byte_cnt)
 {
 #if TARGET_IS_LITTLE_ENDIAN // src and dst have identical endianess
     *byte_cnt += sizeof(float);
-    return (*((float*)scandata));
+    float value;
+    memcpy(&value, scandata, sizeof(float)); // scandata is not necessarily aligned for float
+    return value;
 #else // src and dst have different endianess: reorder bytes
     COMPACT_4BYTE_UNION buffer;
     buffer.u32_bytes[0] = 0;
