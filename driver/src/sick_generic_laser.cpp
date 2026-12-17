@@ -146,17 +146,14 @@ void mainGenericLaserInternal(int argc, char **argv, std::string nodeName, rosNo
 class GenericLaserCallable
 {
 public:
-  GenericLaserCallable(int _argc, char** _argv, std::string _nodeName, rosNodePtr _nhPriv, int* _exit_code)
-  : argc(_argc), argv(_argv), nodeName(_nodeName), nhPriv(_nhPriv), exit_code(_exit_code)
+  GenericLaserCallable(int _argc, char** _argv, std::string _nodeName, rosNodePtr _nhPriv)
+  : argc(_argc), argv(_argv), nodeName(_nodeName), nhPriv(_nhPriv), exit_code(sick_scan_xd::ExitSuccess)
   {
     generic_laser_thread = new std::thread(&GenericLaserCallable::mainGenericLaserCb, this);
   }
   void mainGenericLaserCb(void)
   {
-    // The worker writes into its own exit code. The caller's exit_code (optional) must stay valid until joinGenericLaser() returns.
-    mainGenericLaserInternal(argc, argv, nodeName, nhPriv, false, worker_exit_code);
-    if (exit_code)
-      *exit_code = worker_exit_code;
+    mainGenericLaserInternal(argc, argv, nodeName, nhPriv, false, exit_code);
     s_workerFinished.store(true);
   }
   void join(void)
@@ -172,8 +169,7 @@ public:
   char** argv;
   std::string nodeName;
   rosNodePtr nhPriv;
-  int* exit_code;
-  int worker_exit_code = 0;
+  int exit_code;
   std::thread* generic_laser_thread;
 };
 
@@ -1116,12 +1112,14 @@ void mainGenericLaserInternal(int argc, char **argv, std::string nodeName, rosNo
 \param argv: Argument variable
 \param nodeName name of the ROS-node
 \param nhPriv ros node handle
-\param exit_code optional exit-code (or nullptr), set when the worker thread finishes. If not null, it must stay valid until joinGenericLaser() returns.
+\param exit_code exit-code
 \return true if mainGenericLaser is running, false otherwise
 \sa mainGenericLaser
 */
 bool startGenericLaser(int argc, char **argv, std::string nodeName, rosNodePtr nhPriv, int* exit_code)
 {
+  if (exit_code != nullptr)
+    *exit_code = sick_scan_xd::ExitSuccess;
   if (s_generic_laser_thread == 0)
   {
     s_isInitialized = false;
@@ -1131,7 +1129,7 @@ bool startGenericLaser(int argc, char **argv, std::string nodeName, rosNodePtr n
     s_status_code = SICK_DIAGNOSTIC_STATUS::INIT;
     s_status_message = "";
     s_runState = scanner_init;
-    s_generic_laser_thread = new GenericLaserCallable(argc, argv, nodeName, nhPriv, exit_code);
+    s_generic_laser_thread = new GenericLaserCallable(argc, argv, nodeName, nhPriv);
   }
   return (s_generic_laser_thread != 0);
 }
@@ -1139,14 +1137,17 @@ bool startGenericLaser(int argc, char **argv, std::string nodeName, rosNodePtr n
 /*!
 \brief Waits until all GenericLaser jobs finished.
 */
-void joinGenericLaser(void)
+int joinGenericLaser(void)
 {
   if (s_generic_laser_thread != 0)
   {
     s_generic_laser_thread->join();
+    const int exit_code = s_generic_laser_thread->exit_code;
     delete s_generic_laser_thread;
     s_generic_laser_thread = 0;
+    return exit_code;
   }
+  return sick_scan_xd::ExitSuccess;
 }
 
 /*!
