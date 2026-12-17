@@ -136,3 +136,25 @@ jobs:
           colcon test --merge-install --return-code-on-test-failure
           if %errorlevel% neq 0 exit /b 1
           colcon test-result --verbose
+      - name: Print crash stacks
+        # Diagnostics only: rerun two tests with Windows Error Reporting dumps enabled and print the stacks.
+        # The runner's error mode (inherited by child processes) suppresses WER, so it is reset first.
+        if: failure()
+        timeout-minutes: 15
+        run: |
+          set "DUMPS=%RUNNER_TEMP%\dumps"
+          mkdir "%DUMPS%"
+          set "WER=HKLM\SOFTWARE\Microsoft\Windows\Windows Error Reporting"
+          reg add "%WER%" /v Disabled /t REG_DWORD /d 0 /f
+          reg add "%WER%" /v DontShowUI /t REG_DWORD /d 1 /f
+          reg add "%WER%\LocalDumps" /v DumpFolder /t REG_EXPAND_SZ /d "%DUMPS%" /f
+          reg add "%WER%\LocalDumps" /v DumpType /t REG_DWORD /d 2 /f
+          reg add "%WER%\LocalDumps" /v DumpCount /t REG_DWORD /d 4 /f
+          sc config WerSvc start= demand
+          net start WerSvc
+          call install\setup.bat
+          python -u -c "import ctypes, runpy, sys; k = ctypes.windll.kernel32; print('error mode', k.GetErrorMode()); k.SetErrorMode(0); sys.argv = ['ros2_regression', 'Ros2Regression.test_lms1xx_replay', 'Ros2Regression.test_multiscan_sick_sample_msgpack']; runpy.run_path(r'src\sick_scan_xd\test\python\ros2_regression.py', run_name='__main__')"
+          timeout /t 10 /nobreak > nul
+          dir "%DUMPS%"
+          for %%f in ("%DUMPS%\*.dmp") do "%ProgramFiles(x86)%\Windows Kits\10\Debuggers\x64\cdb.exe" -z "%%f" -lines -y "srv*%RUNNER_TEMP%\sym*https://msdl.microsoft.com/download/symbols;%GITHUB_WORKSPACE%\build\sick_scan_xd" -c ".ecxr; kn 60; ~*kn 30; q"
+          exit /b 0
