@@ -3889,8 +3889,8 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
         std::string scanner_name = this->parser_->getCurrentParamPtr()->getScannerName();
         radar->setNameOfRadar(scanner_name, this->parser_->getCurrentParamPtr()->getDeviceRadarType());
         int errorCode = ExitSuccess;
-        if ( (useBinaryProtocol && memcmp(&receiveBuffer[8], "sSN LIDoutputstate", strlen("sSN LIDoutputstate")) == 0)
-          || (!useBinaryProtocol && memcmp(&receiveBuffer[1], "sSN LIDoutputstate", strlen("sSN LIDoutputstate")) == 0))
+        if ( (useBinaryProtocol && (actual_length >= 8 + sizeof("sSN LIDoutputstate") - 1 && memcmp(&receiveBuffer[8], "sSN LIDoutputstate", sizeof("sSN LIDoutputstate") - 1) == 0))
+          || (!useBinaryProtocol && (actual_length >= 1 + sizeof("sSN LIDoutputstate") - 1 && memcmp(&receiveBuffer[1], "sSN LIDoutputstate", sizeof("sSN LIDoutputstate") - 1) == 0)))
         {
           // parse optional LIDoutputstate telegram
           sick_scan_msg::LIDoutputstateMsg outputstate_msg;
@@ -3933,7 +3933,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
         }
         return errorCode; // return success to continue looping
       }
-      else if(memcmp(&receiveBuffer[8], "sSN LIDoutputstate", strlen("sSN LIDoutputstate")) == 0)
+      else if((actual_length >= 8 + sizeof("sSN LIDoutputstate") - 1 && memcmp(&receiveBuffer[8], "sSN LIDoutputstate", sizeof("sSN LIDoutputstate") - 1) == 0))
       {
         int errorCode = ExitSuccess;
         ROS_DEBUG_STREAM("SickScanCommon: received " << actual_length << " byte LIDoutputstate " << DataDumper::binDataToAsciiString(&receiveBuffer[0], actual_length));
@@ -3960,7 +3960,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
         }
         return errorCode; // return success to continue looping
       }
-      else if(memcmp(&receiveBuffer[8], "sSN LIDinputstate", strlen("sSN LIDinputstate")) == 0)
+      else if((actual_length >= 8 + sizeof("sSN LIDinputstate") - 1 && memcmp(&receiveBuffer[8], "sSN LIDinputstate", sizeof("sSN LIDinputstate") - 1) == 0))
       {
         int errorCode = ExitSuccess;
         // Parse active_fieldsetfrom LIDinputstate message
@@ -3987,7 +3987,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
       {
         return ExitSuccess; // LFErec message evaluated, return success to continue looping
       }
-      else if(memcmp(&receiveBuffer[8], "sSN LMDscandatamon", strlen("sSN LMDscandatamon")) == 0)
+      else if((actual_length >= 8 + sizeof("sSN LMDscandatamon") - 1 && memcmp(&receiveBuffer[8], "sSN LMDscandatamon", sizeof("sSN LMDscandatamon") - 1) == 0))
       {
         int errorCode = ExitSuccess;
         ROS_DEBUG_STREAM("SickScanCommon: received " << actual_length << " byte LMDscandatamon (ignored) ..."); // << DataDumper::binDataToAsciiString(&receiveBuffer[0], actual_length));
@@ -5630,7 +5630,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
 
   bool SickScanCommon::evaluateLFErecMessage(uint8_t* receiveBuffer, int receiveBufferLength, bool useBinaryProtocol, const rosTime& recvTimeStamp)
   {
-    if(memcmp(&receiveBuffer[8], "sSN LFErec", strlen("sSN LFErec")) == 0 || memcmp(&receiveBuffer[8], "sRA LFErec", strlen("sRA LFErec")) == 0) // currently only Cola binary supported, todo: support Cola Ascii if required for some reason
+    if((receiveBufferLength >= 8 + sizeof("sSN LFErec") - 1 && memcmp(&receiveBuffer[8], "sSN LFErec", sizeof("sSN LFErec") - 1) == 0) || (receiveBufferLength >= 8 + sizeof("sRA LFErec") - 1 && memcmp(&receiveBuffer[8], "sRA LFErec", sizeof("sRA LFErec") - 1) == 0)) // currently only Cola binary supported, todo: support Cola Ascii if required for some reason
     {
       ROS_DEBUG_STREAM("SickScanCommon: received " << receiveBufferLength << " byte LFErec message \"" << DataDumper::binDataToAsciiString(&receiveBuffer[0], receiveBufferLength) << "\"");
       // Parse and convert LFErec message

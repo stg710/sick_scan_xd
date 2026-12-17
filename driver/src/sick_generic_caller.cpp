@@ -222,7 +222,7 @@ int main(int argc, char** argv)
         executor.spin_once(std::chrono::milliseconds(100));
       executor.remove_node(node);
 #endif
-      joinGenericLaser();
+      result = joinGenericLaser();
       rosShutdown();
     }
 

@@ -59,6 +59,12 @@ static SickScanPointCloudMsg convertPointCloudMsg(const sick_scan_xd::PointCloud
     memset(&export_msg, 0, sizeof(export_msg));
     // Copy header and pointcloud dimension
     const ros_sensor_msgs::PointCloud2& msg = msg_with_echo.pointcloud;
+    const size_t data_size = static_cast<size_t>(msg.row_step) * msg.height;
+    if (data_size > msg.data.size())
+    {
+        ROS_ERROR_STREAM("## ERROR convertPointCloudMsg(): pointcloud data is shorter than its dimensions");
+        return export_msg;
+    }
     ROS_HEADER_SEQ(export_msg.header, msg.header.seq); // export_msg.header.seq = msg.header.seq;
     export_msg.header.timestamp_sec = sec(msg.header.stamp); // msg.header.stamp.sec;
     export_msg.header.timestamp_nsec = nsec(msg.header.stamp); // msg.header.stamp.nsec;
@@ -90,15 +96,17 @@ static SickScanPointCloudMsg convertPointCloudMsg(const sick_scan_xd::PointCloud
     {
         export_msg.fields.size = num_fields;
         export_msg.fields.capacity = num_fields;
-        memcpy(export_msg.fields.buffer, export_fields.data(), num_fields * sizeof(SickScanPointFieldMsg));
+        if (num_fields > 0)
+            memcpy(export_msg.fields.buffer, export_fields.data(), num_fields * sizeof(SickScanPointFieldMsg));
     }
     // Copy pointcloud data
-    export_msg.data.buffer = (uint8_t*)malloc(msg.row_step * msg.height);
+    export_msg.data.buffer = (uint8_t*)malloc(data_size);
     if (export_msg.data.buffer != 0)
     {
-        export_msg.data.size = msg.row_step * msg.height;
-        export_msg.data.capacity = msg.row_step * msg.height;
-        memcpy(export_msg.data.buffer, msg.data.data(), msg.row_step * msg.height);
+        export_msg.data.size = data_size;
+        export_msg.data.capacity = data_size;
+        if (data_size > 0)
+            memcpy(export_msg.data.buffer, msg.data.data(), data_size);
     }
     // Return converted pointcloud
     return export_msg;

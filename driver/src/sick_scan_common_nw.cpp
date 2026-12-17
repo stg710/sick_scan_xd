@@ -385,8 +385,17 @@ SopasEventMessage SickScanCommonNw::findFrameInReceiveBuffer()
       // Found beginning of frame?
       if (i > m_numberOfBytesInReceiveBuffer - 4)
       {
-        // No start found, everything can be discarded
-        m_numberOfBytesInReceiveBuffer = 0; // Invalidate buffer
+        // A TCP read can end in the middle of the four-byte start marker.
+        // Retain its longest suffix so the next read can complete it.
+        UINT32 suffixLength = 0;
+        for (UINT32 j = m_numberOfBytesInReceiveBuffer; j > 0 && suffixLength < 3; --j)
+        {
+          if (m_receiveBuffer[j - 1] != 0x02)
+            break;
+          ++suffixLength;
+        }
+        memmove(m_receiveBuffer, m_receiveBuffer + m_numberOfBytesInReceiveBuffer - suffixLength, suffixLength);
+        m_numberOfBytesInReceiveBuffer = suffixLength;
         return SopasEventMessage(); // No frame found
       }
       else
