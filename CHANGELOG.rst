@@ -7,6 +7,10 @@ Forthcoming
 * Remove LD-LRS, LD-OEM, LD-MRS, NAV2xx, NAV3xx and MRS6124 drivers and their dedicated interfaces.
 * Retire ROS 1 and obsolete platform targets. See doc/migration.md for breaking changes.
 * Bound SOPAS token parsing and replace fixed location-name buffers.
+* multiScan/picoScan: accept scan and IMU UDP datagrams only from the lidar's address by default. New parameter ``udp_accept_any_sender`` restores the previous behavior. See doc/migration.md.
+* Validate frame lengths, channel layouts and element counts in SOPAS, LMDscandata, msgpack and compact scan data before use. Bound the receive queue and the point cloud collector.
+* Replace ``gethostbyname`` with ``getaddrinfo``. Fix a dangling exit-code pointer in the API and lifecycle startup.
+* CI: add an ASan/UBSan regression job and pin ``actions/checkout`` by commit.
 
 3.10.0 (2026-10-20)
 -------------------

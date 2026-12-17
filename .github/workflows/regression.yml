@@ -19,7 +19,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - run: cmake -S . -B build -DROS_VERSION=0 -DBUILD_DEBUG_TARGET=OFF
@@ -30,6 +30,28 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y python3-numpy
           timeout -k 5 90 /usr/bin/python3 test/python/native_regression.py build
+  sanitizers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      SANITIZER_FLAGS: -g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined
+      ASAN_OPTIONS: detect_leaks=0:abort_on_error=1
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: |
+          cmake -S . -B build-sanitizers -DROS_VERSION=0 -DBUILD_DEBUG_TARGET=OFF \
+            -DCMAKE_C_FLAGS="$SANITIZER_FLAGS" -DCMAKE_CXX_FLAGS="$SANITIZER_FLAGS" \
+            -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined" \
+            -DCMAKE_SHARED_LINKER_FLAGS="-fsanitize=address,undefined"
+      - run: cmake --build build-sanitizers --parallel 3
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-numpy
+          # The python test loads the sanitized shared library, so the ASan runtime must be preloaded.
+          LD_PRELOAD="$(gcc -print-file-name=libasan.so)" timeout -k 5 300 /usr/bin/python3 test/python/native_regression.py build-sanitizers
   ros:
     runs-on: ubuntu-24.04
     strategy:
@@ -42,7 +64,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           path: src/sick_scan_xd
           persist-credentials: false
