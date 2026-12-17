@@ -18,7 +18,7 @@ if __name__ == "__main__":
     udp_send_rate = 10000 # send rate in udp packets per second, or udp_send_rate = 0 for max. rate
     udp_force_delay = 0.0 # delay between udp packets in second using a brute-force while loop, i.e. a sleep with 100% cpu usage, only for performance tests with 2 computers (default: 0, i.e. not active)
     udp_prompt = 0 # prompt for key press after sending each udp packet (debugging only)
-    udp_dst_ip = "<broadcast>"
+    udp_dst_ip = "127.0.0.1" # localhost by default: the driver accepts udp data only from its hostname unless udp_accept_any_sender is set
     num_echos = 1
     num_repetitions = 1
     verbose = 0
@@ -29,7 +29,7 @@ if __name__ == "__main__":
     arg_parser.add_argument("--force_delay", help="delay between udp packets in second using a brute-force while loop, i.e. a sleep with 100% cpu usage, only for performance tests with 2 computers", default=udp_force_delay, type=float)
     arg_parser.add_argument("--echos", help="number of echos, 1 or 3", default=num_echos, type=int)
     arg_parser.add_argument("--prompt", help="prompt for key press after sending each udp packet (debugging only)", default=udp_prompt, type=int)
-    arg_parser.add_argument("--dst_ip", help="udp destination ip, e.g. 127.0.0.1 or <broadcast>", default=udp_dst_ip, type=str)
+    arg_parser.add_argument("--dst_ip", help="udp destination ip, default: 127.0.0.1, or e.g. <broadcast>", default=udp_dst_ip, type=str)
     arg_parser.add_argument("--repeat", help="number of repetitions", default=num_repetitions, type=int)
     arg_parser.add_argument("--verbose", help="print verbose messages", default=verbose, type=int)
     cli_args = arg_parser.parse_args()

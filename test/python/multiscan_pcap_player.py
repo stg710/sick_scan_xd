@@ -151,7 +151,7 @@ if __name__ == "__main__":
     udp_port = -1 # 2115 # UDP port to send msgpack datagrams (-1 for udp port from pcapng file)
     udp_send_rate = 0 # send rate in msgpacks per second, 240 for multiScan, or 0 to send corresponding to pcap-timestamps, or udp_send_rate > 1000 for max. rate
     udp_prompt = 0 # prompt for key after sending each udp packet (debugging only)
-    udp_dst_ip = "<broadcast>"
+    udp_dst_ip = "127.0.0.1" # localhost by default: the driver accepts udp data only from its hostname unless udp_accept_any_sender is set
     num_repetitions = 1
     verbose = 0
     max_seconds = 3600.0
@@ -163,7 +163,7 @@ if __name__ == "__main__":
     arg_parser.add_argument("--udp_port", help="dst udp port, or -1 for udp port from pcapng file)", default=udp_port, type=int)
     arg_parser.add_argument("--send_rate", help="udp send rate in msgpacks per second, 240 for multiScan, or 0 to send by pcap-timestamps, or > 10000 for max. rate", default=udp_send_rate, type=int)
     arg_parser.add_argument("--prompt", help="prompt for key after sending each udp packet (debugging only)", default=udp_prompt, type=int)
-    arg_parser.add_argument("--dst_ip", help="udp destination ip, e.g. 127.0.0.1 or <broadcast>", default=udp_dst_ip, type=str)
+    arg_parser.add_argument("--dst_ip", help="udp destination ip, default: 127.0.0.1, or e.g. <broadcast>", default=udp_dst_ip, type=str)
     arg_parser.add_argument("--repeat", help="number of repetitions", default=num_repetitions, type=int)
     arg_parser.add_argument("--verbose", help="print verbose messages", default=verbose, type=int)
     arg_parser.add_argument("--filter", help="enable pcap filter by name, e.g. pcap_filter_multiscan_data for src_ip=192.168.0.1, dst_ip=192.168.0.100", default="", type=str)
