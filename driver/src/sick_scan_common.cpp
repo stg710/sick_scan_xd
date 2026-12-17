@@ -3797,7 +3797,8 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
 
 #endif
 
-    unsigned char receiveBuffer[65536];
+    std::vector<unsigned char> receiveBufferStorage(MAX_SOPAS_FRAME_SIZE + 1, 0); // +1: zero terminator for ascii parsing
+    unsigned char* receiveBuffer = receiveBufferStorage.data();
     int actual_length = 0;
     static unsigned int iteration_count = 0;
     bool useBinaryProtocol = this->parser_->getCurrentParamPtr()->getUseBinaryProtocol();
@@ -3843,7 +3844,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
         "LMDscandata", "LMDscandatamon", "mNPOSGetData",
         "LMDradardata", "InertialMeasurementUnit", "LIDoutputstate", "LIDinputstate", "LFErec" };
 
-      int result = get_datagram(nh, recvTimeStamp, receiveBuffer, 65536, &actual_length, useBinaryProtocol, &packetsInLoop, datagram_keywords);
+      int result = get_datagram(nh, recvTimeStamp, receiveBuffer, MAX_SOPAS_FRAME_SIZE, &actual_length, useBinaryProtocol, &packetsInLoop, datagram_keywords);
       numPacketsProcessed++;
 
       rosDuration dur = recvTimeStampPush - recvTimeStamp;
@@ -3861,6 +3862,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
       {
         return ExitSuccess;
       } // return success to continue looping
+      receiveBuffer[actual_length] = 0; // terminate datagram for ascii parsing (receiveBufferStorage has MAX_SOPAS_FRAME_SIZE + 1 bytes)
 
       // ----- if requested, skip frames
       if (iteration_count++ % (config_.skip + 1) != 0)
@@ -4490,7 +4492,11 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
                   long pointcloud_adroff = rangeNumPointcloudCurEcho * (numChannels * (int) sizeof(float));
                   pointcloud_adroff += (layer - baseLayer) * cloud_.row_step;
                   pointcloud_adroff += iEcho * cloud_.row_step * numTmpLayer;
-                  assert(pointcloud_adroff < cloud_.data.size()); // issue #49
+                  if (pointcloud_adroff < 0 || (size_t)pointcloud_adroff + cloud_.point_step > cloud_.data.size()) // issue #49
+                  {
+                    ROS_WARN_STREAM("SickScanCommon::loopOnce(): pointcloud offset " << pointcloud_adroff << " out of range (cloud size " << cloud_.data.size() << " bytes), point skipped");
+                    break;
+                  }
 
                   unsigned char *ptr = cloudDataPtr + pointcloud_adroff;
                   float *fptr = (float *) (cloudDataPtr + pointcloud_adroff);

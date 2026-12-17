@@ -96,6 +96,9 @@ void swap_endian(unsigned char *ptr, int numBytes);
 
 namespace sick_scan_xd
 {
+  /** Maximum size of a SOPAS frame (CoLa-A or CoLa-B) in bytes accepted from the sensor. Larger frames are discarded. */
+  static const int MAX_SOPAS_FRAME_SIZE = 65536;
+
 
   class SickScanCommon
   {

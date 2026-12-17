@@ -322,169 +322,108 @@ namespace sick_scan_xd
   //
   SopasEventMessage SickScanCommonTcp::findFrameInReceiveBuffer()
   {
-    UINT32 frameLen = 0;
-    UINT32 i;
+    // Discard bytes up to the next occurrence of start_seq after offset 0 (or everything, if no start sequence follows).
+    auto discardUntilNextStart = [this](const uint8_t* start_seq, size_t start_seq_len)
+    {
+      size_t next = 1;
+      while (next + start_seq_len <= m_numberOfBytesInReceiveBuffer && memcmp(&m_receiveBuffer[next], start_seq, start_seq_len) != 0)
+        next++;
+      if (next + start_seq_len > m_numberOfBytesInReceiveBuffer)
+      {
+        m_numberOfBytesInReceiveBuffer = 0;
+      }
+      else
+      {
+        memmove(&m_receiveBuffer[0], &m_receiveBuffer[next], m_numberOfBytesInReceiveBuffer - next);
+        m_numberOfBytesInReceiveBuffer -= (UINT32)next;
+      }
+    };
 
-    // Depends on protocol...
     if (getProtocolType() == CoLa_A)
     {
-      //
-      // COLA-A
-      //
-      // Must start with STX (0x02)
-      if (m_receiveBuffer[0] != 0x02)
+      // CoLa-A frame := STX (0x02) + payload + ETX (0x03)
+      const uint8_t stx = 0x02;
+      while (m_numberOfBytesInReceiveBuffer > 0)
       {
-        // Look for starting STX (0x02)
-        for (i = 1; i < m_numberOfBytesInReceiveBuffer; i++)
+        if (m_receiveBuffer[0] != stx)
         {
-          if (m_receiveBuffer[i] == 0x02)
+          // Look for starting STX
+          UINT32 i = 1;
+          while (i < m_numberOfBytesInReceiveBuffer && m_receiveBuffer[i] != stx)
+            i++;
+          if (i >= m_numberOfBytesInReceiveBuffer)
           {
-            break;
+            m_numberOfBytesInReceiveBuffer = 0; // No start found, everything can be discarded
+            return SopasEventMessage();
           }
+          memmove(&(m_receiveBuffer[0]), &(m_receiveBuffer[i]), m_numberOfBytesInReceiveBuffer - i);
+          m_numberOfBytesInReceiveBuffer -= i;
         }
-
-        // Found beginning of frame?
-        if (i >= m_numberOfBytesInReceiveBuffer)
+        // Look for ending ETX within the maximum frame size
+        UINT32 search_end = std::min<UINT32>(m_numberOfBytesInReceiveBuffer, (UINT32)MAX_SOPAS_FRAME_SIZE);
+        UINT32 i = 1;
+        while (i < search_end && m_receiveBuffer[i] != 0x03)
+          i++;
+        if (i < search_end)
         {
-          // No start found, everything can be discarded
-          m_numberOfBytesInReceiveBuffer = 0; // Invalidate buffer
-          return SopasEventMessage(); // No frame found
+          return SopasEventMessage(m_receiveBuffer, CoLa_A, i + 1);
         }
-
-        // Move frame start to index 0
-        UINT32 newLen = m_numberOfBytesInReceiveBuffer - i;
-        memmove(&(m_receiveBuffer[0]), &(m_receiveBuffer[i]), newLen);
-        m_numberOfBytesInReceiveBuffer = newLen;
-      }
-
-      // Look for ending ETX (0x03)
-      for (i = 1; i < m_numberOfBytesInReceiveBuffer; i++)
-      {
-        if (m_receiveBuffer[i] == 0x03)
+        if (m_numberOfBytesInReceiveBuffer < (UINT32)MAX_SOPAS_FRAME_SIZE)
         {
-          break;
+          return SopasEventMessage(); // frame not complete yet
         }
+        // No ETX within the maximum frame size: drop this start and resynchronize on the next STX
+        printWarning("SickScanCommonNw::findFrameInReceiveBuffer: CoLa-A frame exceeds " + ::toString(MAX_SOPAS_FRAME_SIZE) + " bytes, frame discarded.");
+        discardUntilNextStart(&stx, 1);
       }
-
-      // Found end?
-      if (i >= m_numberOfBytesInReceiveBuffer)
-      {
-        // No end marker found, so it's not a complete frame (yet)
-        return SopasEventMessage(); // No frame found
-      }
-
-      // Calculate frame length in byte
-      frameLen = i + 1;
-
-      return SopasEventMessage(m_receiveBuffer, CoLa_A, frameLen);
+      return SopasEventMessage();
     }
     else if (getProtocolType() == CoLa_B)
     {
-      UINT32 magicWord;
-      UINT32 payloadlength;
-
-      if (m_numberOfBytesInReceiveBuffer < 4)
+      // CoLa-B frame := 0x02020202 + 4 byte payload length (big endian) + payload + 1 byte checksum (xor over payload)
+      const uint8_t magic[4] = { 0x02, 0x02, 0x02, 0x02 };
+      const UINT32 header_len = 8, frame_overhead = 9;
+      while (m_numberOfBytesInReceiveBuffer >= sizeof(magic))
       {
-        return SopasEventMessage();
-      }
-      UINT16 pos = 0;
-      magicWord = colab::getIntegerFromBuffer<UINT32>(m_receiveBuffer, pos);
-      if (magicWord != 0x02020202)
-      {
-        // Look for starting STX (0x02020202)
-        for (i = 1; i <= m_numberOfBytesInReceiveBuffer - 4; i++)
+        if (memcmp(&m_receiveBuffer[0], magic, sizeof(magic)) != 0)
         {
-          pos = i; // this is needed, as the position value is updated by getIntegerFromBuffer
-          magicWord = colab::getIntegerFromBuffer<UINT32>(m_receiveBuffer, pos);
-          if (magicWord == 0x02020202)
-          {
-            // found magic word
-            break;
-          }
+          discardUntilNextStart(magic, sizeof(magic));
+          continue;
         }
-
-        // Found beginning of frame?
-        if (i > m_numberOfBytesInReceiveBuffer - 4)
+        if (m_numberOfBytesInReceiveBuffer < frame_overhead)
         {
-          // No start found, everything can be discarded
-          m_numberOfBytesInReceiveBuffer = 0; // Invalidate buffer
-          return SopasEventMessage(); // No frame found
+          printInfoMessage("SickScanCommonNw::findFrameInReceiveBuffer: Frame cannot be decoded yet, only " +
+                           ::toString(m_numberOfBytesInReceiveBuffer) + " bytes in the buffer.", m_beVerbose);
+          return SopasEventMessage();
         }
-        else
+        UINT32 payloadlength = ((UINT32)m_receiveBuffer[4] << 24) | ((UINT32)m_receiveBuffer[5] << 16) | ((UINT32)m_receiveBuffer[6] << 8) | (UINT32)m_receiveBuffer[7];
+        printInfoMessage("SickScanCommonNw::findFrameInReceiveBuffer: Decoded payload length is " + ::toString(payloadlength) + " bytes.", m_beVerbose);
+        if (payloadlength > (UINT32)MAX_SOPAS_FRAME_SIZE - frame_overhead)
         {
-          // Move frame start to index
-          UINT32 bytesToMove = m_numberOfBytesInReceiveBuffer - i;
-          memmove(&(m_receiveBuffer[0]), &(m_receiveBuffer[i]), bytesToMove); // payload+magic+length+s+checksum
-          m_numberOfBytesInReceiveBuffer = bytesToMove;
+          printWarning("SickScanCommonNw::findFrameInReceiveBuffer: Frame too big. Frame discarded with length:" + ::toString(payloadlength) + ".");
+          discardUntilNextStart(magic, sizeof(magic));
+          continue;
         }
+        UINT32 frameLen = payloadlength + frame_overhead;
+        if (frameLen > m_numberOfBytesInReceiveBuffer)
+        {
+          printInfoMessage("SickScanCommonNw::findFrameInReceiveBuffer: Frame not complete yet. Waiting for the rest of it (" +
+            ::toString(frameLen - m_numberOfBytesInReceiveBuffer) + " bytes missing).", m_beVerbose);
+          return SopasEventMessage(); // frame not complete
+        }
+        // Test checksum of payload
+        UINT8 temp_xor = 0;
+        for (UINT32 j = header_len; j < frameLen - 1; j++)
+          temp_xor ^= m_receiveBuffer[j];
+        if (temp_xor != m_receiveBuffer[frameLen - 1])
+        {
+          printWarning("SickScanCommonNw::findFrameInReceiveBuffer: Wrong checksum, Frame discarded.");
+          discardUntilNextStart(magic, sizeof(magic));
+          continue;
+        }
+        return SopasEventMessage(m_receiveBuffer, CoLa_B, frameLen);
       }
-
-      // Pruefe Laenge des Pufferinhalts
-      if (m_numberOfBytesInReceiveBuffer < 9)
-      {
-        // Es sind nicht genug Daten fuer einen Frame
-        printInfoMessage("SickScanCommonNw::findFrameInReceiveBuffer: Frame cannot be decoded yet, only " +
-                         ::toString(m_numberOfBytesInReceiveBuffer) + " bytes in the buffer.", m_beVerbose);
-        return SopasEventMessage();
-      }
-
-      // Read length of payload
-      pos = 4;
-      payloadlength = colab::getIntegerFromBuffer<UINT32>(m_receiveBuffer, pos);
-      printInfoMessage(
-          "SickScanCommonNw::findFrameInReceiveBuffer: Decoded payload length is " + ::toString(payloadlength) +
-          " bytes.", m_beVerbose);
-
-      // Ist die Datenlaenge plausibel und wuede in den Puffer passen?
-      if (payloadlength > (sizeof(m_receiveBuffer) - 9))
-      {
-        // magic word + length + checksum = 9
-        printWarning(
-            "SickScanCommonNw::findFrameInReceiveBuffer: Frame too big for receive buffer. Frame discarded with length:"
-            + ::toString(payloadlength) + ".");
-        m_numberOfBytesInReceiveBuffer = 0;
-        return SopasEventMessage();
-      }
-      if ((payloadlength + 9) > m_numberOfBytesInReceiveBuffer)
-      {
-        // magic word + length + s + checksum = 10
-        printInfoMessage(
-            "SickScanCommonNw::findFrameInReceiveBuffer: Frame not complete yet. Waiting for the rest of it (" +
-            ::toString(payloadlength + 9 - m_numberOfBytesInReceiveBuffer) + " bytes missing).", m_beVerbose);
-        return SopasEventMessage(); // frame not complete
-      }
-
-      // Calculate the total frame length in bytes: Len = Frame (9 bytes) + Payload
-      frameLen = payloadlength + 9;
-
-      //
-      // test checksum of payload
-      //
-      UINT8 temp = 0;
-      UINT8 temp_xor = 0;
-      UINT8 checkSum;
-
-      // Read original checksum
-      pos = frameLen - 1;
-      checkSum = colab::getIntegerFromBuffer<UINT8>(m_receiveBuffer, pos);
-
-      // Erzeuge die Pruefsumme zum Vergleich
-      for (UINT16 j = 8; j < (frameLen - 1); j++)
-      {
-        pos = j;
-        temp = colab::getIntegerFromBuffer<UINT8>(m_receiveBuffer, pos);
-        temp_xor = temp_xor ^ temp;
-      }
-
-      // Vergleiche die Pruefsummen
-      if (temp_xor != checkSum)
-      {
-        printWarning("SickScanCommonNw::findFrameInReceiveBuffer: Wrong checksum, Frame discarded.");
-        m_numberOfBytesInReceiveBuffer = 0;
-        return SopasEventMessage();
-      }
-
-      return SopasEventMessage(m_receiveBuffer, CoLa_B, frameLen);
+      return SopasEventMessage();
     }
 
     // Return empty frame
@@ -873,9 +812,14 @@ namespace sick_scan_xd
       }
 #endif
       // dataBuffer = this->recvQueue.pop();
-      long size = dataBuffer.size();
-      memcpy(receiveBuffer, &(dataBuffer[0]), size);
-      *actual_length = size;
+      if (dataBuffer.empty() || bufferSize <= 0 || dataBuffer.size() > (size_t)bufferSize)
+      {
+        ROS_WARN_STREAM("SickScanCommonTcp::get_datagram(): " << dataBuffer.size() << " byte datagram does not fit into " << bufferSize << " byte buffer, datagram discarded");
+        *actual_length = 0;
+        return ExitSuccess;
+      }
+      memcpy(receiveBuffer, dataBuffer.data(), dataBuffer.size());
+      *actual_length = (int)dataBuffer.size();
     }
 
     return ExitSuccess;
