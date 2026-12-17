@@ -153,8 +153,8 @@ jobs:
           sc config WerSvc start= demand
           net start WerSvc
           call install\setup.bat
-          python -u -c "import ctypes, runpy, sys; k = ctypes.windll.kernel32; print('error mode', k.GetErrorMode()); k.SetErrorMode(0); sys.argv = ['ros2_regression', 'Ros2Regression.test_lms1xx_replay', 'Ros2Regression.test_multiscan_sick_sample_msgpack']; runpy.run_path(r'src\sick_scan_xd\test\python\ros2_regression.py', run_name='__main__')"
+          python -u -c "import ctypes, runpy, sys; k = ctypes.windll.kernel32; print('error mode', k.GetErrorMode()); k.SetErrorMode(0); sys.argv = ['ros2_regression', 'Ros2Regression.test_lms1xx_replay']; runpy.run_path(r'src\sick_scan_xd\test\python\ros2_regression.py', run_name='__main__')"
           timeout /t 10 /nobreak > nul
           dir "%DUMPS%"
-          for %%f in ("%DUMPS%\*.dmp") do "%ProgramFiles(x86)%\Windows Kits\10\Debuggers\x64\cdb.exe" -z "%%f" -lines -y "srv*%RUNNER_TEMP%\sym*https://msdl.microsoft.com/download/symbols;%GITHUB_WORKSPACE%\build\sick_scan_xd" -c ".ecxr; kn 60; ~*kn 30; q"
+          for %%f in ("%DUMPS%\*.dmp") do "%ProgramFiles(x86)%\Windows Kits\10\Debuggers\x64\cdb.exe" -z "%%f" -lines -y "srv*%RUNNER_TEMP%\sym*https://msdl.microsoft.com/download/symbols;%GITHUB_WORKSPACE%\build\sick_scan_xd" -c ".ecxr; kn 12; ln @rax; dps @rbx-0x80 L60; dt -r1 sick_generic_caller!diagnostic_updater::Updater @rcx; lmf; q"
           exit /b 0
