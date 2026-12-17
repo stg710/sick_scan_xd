@@ -322,15 +322,22 @@ namespace sick_scan_xd
   //
   SopasEventMessage SickScanCommonTcp::findFrameInReceiveBuffer()
   {
-    // Discard bytes up to the next occurrence of start_seq after offset 0 (or everything, if no start sequence follows).
+    // Discard bytes up to the next occurrence of start_seq after offset 0. If no complete start sequence follows,
+    // keep the longest suffix that begins one, since a TCP read can end in the middle of the start sequence.
     auto discardUntilNextStart = [this](const uint8_t* start_seq, size_t start_seq_len)
     {
+      if (m_numberOfBytesInReceiveBuffer == 0)
+        return;
       size_t next = 1;
       while (next + start_seq_len <= m_numberOfBytesInReceiveBuffer && memcmp(&m_receiveBuffer[next], start_seq, start_seq_len) != 0)
         next++;
       if (next + start_seq_len > m_numberOfBytesInReceiveBuffer)
       {
-        m_numberOfBytesInReceiveBuffer = 0;
+        size_t keep = std::min<size_t>(start_seq_len - 1, m_numberOfBytesInReceiveBuffer - 1);
+        while (keep > 0 && memcmp(&m_receiveBuffer[m_numberOfBytesInReceiveBuffer - keep], start_seq, keep) != 0)
+          keep--;
+        memmove(&m_receiveBuffer[0], &m_receiveBuffer[m_numberOfBytesInReceiveBuffer - keep], keep);
+        m_numberOfBytesInReceiveBuffer = (UINT32)keep;
       }
       else
       {
