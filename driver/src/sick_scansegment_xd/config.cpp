@@ -143,7 +143,7 @@ bool sick_scansegment_xd::Config::SystemIsBigEndian(void)
 sick_scansegment_xd::Config::Config()
 {
     node = 0;                           // Created by Config::Init()
-    udp_sender = "";                    // Use "" (default) to receive msgpacks from any udp sender, use "127.0.0.1" to restrict to localhost (loopback device), or use the ip-address of a multiScan136 lidar or multiScan136 emulator
+    udp_sender = "";                    // Local ip address to bind the udp receiver to: use "" (default) for any local interface, or "127.0.0.1" for localhost (loopback device) only. The accepted sender is configured by hostname and udp_accept_any_sender
     udp_port = 2115;                    // default udp port for multiScan136 resp. multiScan136 emulator is 2115
     publish_frame_id = "world";            // frame id of ros Laserscan messages, default: "world_<layer-id>"
     publish_imu_frame_id = "sick_imu";     // frame id of ros IMU messages, default: "sick_imu"
@@ -232,7 +232,8 @@ void sick_scansegment_xd::Config::PrintHelp(void)
 {
     ROS_INFO_STREAM("sick_scansegment_xd receives udp packets from multiScan136 or multiScan136 emulator, unpacks, converts and exports the lidar data.");
     ROS_INFO_STREAM("Commandline options are:");
-    ROS_INFO_STREAM("-udp_sender=<ip> : ip address of udp sender, Use \"\" (default) to receive msgpacks from any udp sender, use \"127.0.0.1\" to restrict to localhost (loopback device), or use the ip-address of a multiScan136 lidar or multiScan136 emulator");
+    ROS_INFO_STREAM("-udp_sender=<ip> : local ip address to bind the udp receiver to: use \"\" (default) for any local interface, or \"127.0.0.1\" for localhost (loopback device) only");
+    ROS_INFO_STREAM("-udp_accept_any_sender=0|1 : 0 (default): accept scan and imu udp datagrams only from the lidar (hostname), 1: accept udp datagrams from any sender");
     ROS_INFO_STREAM("-udp_port=<port> : udp port for multiScan136 resp. multiScan136 emulator, default: " << udp_port);
     ROS_INFO_STREAM("-udp_input_fifolength=<size> : max. udp input fifo length (-1: unlimited, default: 20 for buffering 1 second at 20 Hz), elements will be removed from front if number of elements exceeds the fifo_length");
     ROS_INFO_STREAM("-msgpack_output_fifolength=<size> : max. msgpack output fifo length(-1: unlimited, default: 20 for buffering 1 second at 20 Hz), elements will be removed from front if number of elements exceeds the fifo_length");
@@ -268,6 +269,7 @@ bool sick_scansegment_xd::Config::Init(rosNodePtr _node)
     ROS_DECL_GET_PARAMETER(node, "hostname", hostname);
     ROS_DECL_GET_PARAMETER(node, "udp_sender", udp_sender);
     ROS_DECL_GET_PARAMETER(node, "udp_port", udp_port);
+    ROS_DECL_GET_PARAMETER(node, "udp_accept_any_sender", udp_accept_any_sender);
     ROS_DECL_GET_PARAMETER(node, "check_udp_receiver_ip", check_udp_receiver_ip);
     ROS_DECL_GET_PARAMETER(node, "check_udp_receiver_port", check_udp_receiver_port);
     ROS_DECL_GET_PARAMETER(node, "all_segments_min_deg", all_segments_min_deg);
@@ -424,6 +426,7 @@ bool sick_scansegment_xd::Config::Init(int argc, char** argv)
     // Overwrite with commandline arguments
     setOptionalArgument(cli_parameter_map, "udp_sender", udp_sender);
     setOptionalArgument(cli_parameter_map, "udp_port", udp_port);
+    setOptionalArgument(cli_parameter_map, "udp_accept_any_sender", udp_accept_any_sender);
     setOptionalArgument(cli_parameter_map, "check_udp_receiver_ip", check_udp_receiver_ip);
     setOptionalArgument(cli_parameter_map, "check_udp_receiver_port", check_udp_receiver_port);
     setOptionalArgument(cli_parameter_map, "all_segments_min_deg", all_segments_min_deg);
@@ -513,6 +516,7 @@ void sick_scansegment_xd::Config::PrintConfig(void)
     ROS_INFO_STREAM("scanner_type:                     " << scanner_type);
     ROS_INFO_STREAM("udp_sender:                       " << udp_sender);
     ROS_INFO_STREAM("udp_port:                         " << udp_port);
+    ROS_INFO_STREAM("udp_accept_any_sender:            " << (udp_accept_any_sender ? "true" : "false"));
     ROS_INFO_STREAM("listen_only_mode:                 " << (listen_only_mode ? "true" : "false"));
     ROS_INFO_STREAM("check_udp_receiver_ip:            " << check_udp_receiver_ip);
     ROS_INFO_STREAM("check_udp_receiver_port:          " << check_udp_receiver_port);

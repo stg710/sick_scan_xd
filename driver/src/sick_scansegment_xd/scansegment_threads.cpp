@@ -225,6 +225,9 @@ bool sick_scansegment_xd::MsgPackThreads::runThreadCb(void)
         sick_scansegment_xd::MkDir(m_config.logfolder);  // create log folder (if configured)
     }
 
+    // Accept scan and imu udp datagrams only from the lidar, unless configured otherwise
+    const std::string udp_accepted_sender_ip = (m_config.udp_accept_any_sender ? std::string("") : m_config.hostname);
+
     // (Re-)initialize and run loop
     while(getRunScansegmentThread() && rosOk())
     {
@@ -235,7 +238,7 @@ bool sick_scansegment_xd::MsgPackThreads::runThreadCb(void)
         while(getRunScansegmentThread() && rosOk() && udp_receiver == 0)
         {
             udp_receiver = new sick_scansegment_xd::UdpReceiver();
-            if(udp_receiver->Init(m_config.udp_sender, m_config.udp_port, m_config.udp_input_fifolength, m_config.verbose_level > 1, m_config.export_udp_msg, m_config.scandataformat, 0))
+            if(udp_receiver->Init(m_config.udp_sender, m_config.udp_port, m_config.udp_input_fifolength, m_config.verbose_level > 1, m_config.export_udp_msg, m_config.scandataformat, 0, udp_accepted_sender_ip))
             {
                 ROS_INFO_STREAM("sick_scansegment_xd: udp socket to " << m_config.udp_sender << ":" << m_config.udp_port << " initialized");
             }
@@ -253,7 +256,7 @@ bool sick_scansegment_xd::MsgPackThreads::runThreadCb(void)
         while(getRunScansegmentThread() && rosOk() && m_config.imu_enable && m_config.scandataformat == SCANDATA_COMPACT && udp_receiver_imu == 0)
         {
             udp_receiver_imu = new sick_scansegment_xd::UdpReceiver();
-            if(udp_receiver_imu->Init(m_config.udp_sender, m_config.imu_udp_port, m_config.udp_input_fifolength, m_config.verbose_level > 1, m_config.export_udp_msg, m_config.scandataformat, udp_receiver->Fifo())) // udp receiver for scan and imu data share the same fifo
+            if(udp_receiver_imu->Init(m_config.udp_sender, m_config.imu_udp_port, m_config.udp_input_fifolength, m_config.verbose_level > 1, m_config.export_udp_msg, m_config.scandataformat, udp_receiver->Fifo(), udp_accepted_sender_ip)) // udp receiver for scan and imu data share the same fifo
             {
                 // m_config.imu_latency_microsec
                 ROS_INFO_STREAM("sick_scansegment_xd: udp socket to " << m_config.udp_sender << ":" << m_config.imu_udp_port << " initialized");

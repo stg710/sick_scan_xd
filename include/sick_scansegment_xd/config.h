@@ -93,10 +93,11 @@ namespace sick_scansegment_xd
 
         std::string scanner_type;                    // currently supported: "sick_multiscan" and "sick_picoscan"
 
-        std::string udp_sender;                     // = ""; // Use "" (default) to receive msgpacks from any udp sender, use "127.0.0.1" to restrict to localhost (loopback device), or use the ip-address of a Multiscan136 lidar or Multiscan136 emulator
+        std::string udp_sender;                     // = ""; // Local ip address to bind the udp receiver to: use "" (default) for any local interface, or "127.0.0.1" for localhost (loopback device) only. The accepted sender is configured by hostname and udp_accept_any_sender
         int udp_port;                               // = 2115; // default udp port for multiScan136 resp. multiScan136 emulator is 2115
 
         bool check_udp_receiver_ip = false;         // check udp_receiver_ip by sending and receiving a udp test message
+        bool udp_accept_any_sender = false;         // false (default): accept scan and imu udp datagrams only from the lidar (hostname), true: accept udp datagrams from any sender
         int check_udp_receiver_port = 2116;         // udp port to check udp_receiver_ip
 
         double all_segments_min_deg = -180;         // -180 // angle range covering all segments: all segments pointcloud on topic publish_topic_all_segments is published, 

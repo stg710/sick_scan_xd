@@ -35,7 +35,8 @@
         <param name="udp_receiver_ip" type="string" value="$(arg udp_receiver_ip)" />       <!-- UDP destination IP address (ip address of udp receiver), f.e. "192.168.0.140" -->
 
         <!-- sick_scansegment_xd basic settings: -->
-        <param name="udp_sender" type="string" value="" />                                  <!-- Use "" (default) to receive msgpacks from any udp sender, use "127.0.0.1" to restrict to localhost (loopback device), or use the ip-address of a picoscan lidar or picoscan emulator -->
+        <param name="udp_sender" type="string" value="" />                                  <!-- Local ip address to bind the udp receiver to: use "" (default) for any local interface, or "127.0.0.1" for localhost (loopback device) only -->
+        <param name="udp_accept_any_sender" type="bool" value="False" />                     <!-- False (default): accept scan and imu udp datagrams only from the lidar (hostname), True: accept udp datagrams from any sender -->
         <param name="udp_port" type="int" value="$(arg udp_port)" />                        <!-- default udp port for picoScan devices is 2115 -->
         <param name="check_udp_receiver_ip" type="bool" value="True" />                     <!-- check udp_receiver_ip by sending and receiving a udp test message -->
         <param name="check_udp_receiver_port" type="int" value="2116" />                    <!-- udp port to check udp_receiver_ip -->
