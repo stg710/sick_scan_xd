@@ -61,8 +61,101 @@
 
 #define deg2rad_const (0.017453292519943295769236907684886f)
 
+#include <cmath>
+#include <cstring>
+
 namespace sick_scan_xd
 {
+
+    namespace
+    {
+      /** Returns true, if bytes_to_read bytes starting at offset are within a buffer of buffer_size bytes */
+      inline bool lmdInBounds(size_t offset, size_t bytes_to_read, size_t buffer_size)
+      {
+        return offset <= buffer_size && bytes_to_read <= buffer_size - offset;
+      }
+
+      inline uint16_t lmdReadU16BE(const uint8_t* buf, size_t offset)
+      {
+        return (uint16_t)(((uint16_t)buf[offset] << 8) | (uint16_t)buf[offset + 1]);
+      }
+
+      inline float lmdReadF32BE(const uint8_t* buf, size_t offset)
+      {
+        uint32_t u32 = ((uint32_t)buf[offset] << 24) | ((uint32_t)buf[offset + 1] << 16) | ((uint32_t)buf[offset + 2] << 8) | (uint32_t)buf[offset + 3];
+        float value;
+        memcpy(&value, &u32, sizeof(value));
+        return value;
+      }
+
+      /**
+       * Checks the channel layout of a binary LMDscandata telegram before it is decoded:
+       * All channel headers and channel data must be within the received telegram, scale factors must be finite,
+       * and all DIST and RSSI channels must have the same number of items. Returns the number of items per DIST channel
+       * and per RSSI channel (0 if no such channel exists).
+       */
+      bool validateBinaryScanTelegramLayout(const uint8_t* buf, size_t len, int& dist_items, int& rssi_items)
+      {
+        const size_t channel_header_size = 21; // 5 byte name + 4 byte scale factor + 4 byte scale offset + 4 byte start angle + 2 byte angular step + 2 byte number of items
+        const int max_channels = 64;
+        dist_items = 0;
+        rssi_items = 0;
+        if (!lmdInBounds(0, 64, len))
+          return false;
+        size_t num_encoders = lmdReadU16BE(buf, 60);
+        size_t offset = 62 + 6 * num_encoders;
+        if (!lmdInBounds(offset, 2, len))
+          return false;
+        int num_16bit_channels = lmdReadU16BE(buf, offset);
+        offset += 2;
+        int num_8bit_channels = -1; // read after all 16 bit channels
+        int dist_channels = 0, rssi_channels = 0;
+        for (int channel_idx = 0; num_8bit_channels < 0 || channel_idx < num_16bit_channels + num_8bit_channels; channel_idx++)
+        {
+          if (channel_idx == num_16bit_channels && num_8bit_channels < 0)
+          {
+            if (!lmdInBounds(offset, 2, len))
+              return false;
+            num_8bit_channels = lmdReadU16BE(buf, offset);
+            offset += 2;
+            if (num_16bit_channels + num_8bit_channels > max_channels)
+              return false;
+            if (channel_idx >= num_16bit_channels + num_8bit_channels)
+              break;
+          }
+          if (num_16bit_channels > max_channels || !lmdInBounds(offset, channel_header_size, len))
+            return false;
+          const char* name = (const char*)(buf + offset);
+          bool is_dist = (memcmp(name, "DIST", 4) == 0), is_rssi = (memcmp(name, "RSSI", 4) == 0);
+          bool is_vang = (memcmp(name, "VANG", 4) == 0), is_angl = (memcmp(name, "ANGL", 4) == 0);
+          // Note: all channels are checked, since the channel layout is traversed independent of channel names
+          if ((is_dist || is_rssi || is_vang || is_angl) && (!std::isfinite(lmdReadF32BE(buf, offset + 5)) || !std::isfinite(lmdReadF32BE(buf, offset + 9))))
+            return false;
+          int num_items = lmdReadU16BE(buf, offset + 19);
+          size_t bytes_per_value = (channel_idx < num_16bit_channels) ? 2 : 1;
+          if (!lmdInBounds(offset + channel_header_size, bytes_per_value * num_items, len))
+            return false;
+          if (is_dist)
+          {
+            if (dist_channels > 0 && num_items != dist_items)
+              return false;
+            dist_items = num_items;
+            dist_channels++;
+          }
+          if (is_rssi)
+          {
+            if (rssi_channels > 0 && num_items != rssi_items)
+              return false;
+            rssi_items = num_items;
+            rssi_channels++;
+          }
+          offset += channel_header_size + bytes_per_value * num_items;
+        }
+        if (dist_channels > 0 && rssi_channels > 0 && dist_items != rssi_items)
+          return false;
+        return true;
+      }
+    } // anonymous namespace
 
     /** Increments the number of packets received in the SoftwarePLL */
     void incSoftwarePLLPacketReceived()
@@ -198,6 +291,12 @@ namespace sick_scan_xd
         std::vector<float>& vang_vec, std::vector<float>& azimuth_vec, ros_sensor_msgs::LaserScan & msg)
     {
                   // bool lms1000_debug = true; // LMS-1000 diagnosis
+                  int validated_dist_items = 0, validated_rssi_items = 0;
+                  if (receiveBuffer == NULL || receiveBufferLength < 0 || !validateBinaryScanTelegramLayout(receiveBuffer, (size_t)receiveBufferLength, validated_dist_items, validated_rssi_items))
+                  {
+                    ROS_WARN_STREAM("## WARNING parseCommonBinaryResultTelegram(): invalid LMDscandata telegram (" << receiveBufferLength << " byte), telegram ignored");
+                    return false;
+                  }
                   elevAngleX200 = 0;  // signed short (F5 B2  -> Layer 24
                   // F5B2h -> -2638/200= -13.19°
                   int scanFrequencyX100 = 0;
@@ -339,7 +438,7 @@ namespace sick_scan_xd
                   int32_t sizeOfSingleAngularStepDiv10000 = 1;
                   double startAngle = 0.0;
                   double sizeOfSingleAngularStep = 0.0;
-                  short numberOfItems = 0;
+                  uint16_t numberOfItems = 0;
 
                   //static int cnt = 0;
                   //cnt++;
@@ -397,10 +496,10 @@ namespace sick_scan_xd
                     {
                       processData = true;
                       numEchos = distChannelCnt;
-                      msg.ranges.resize(numberOfItems * numEchos);
+                      msg.ranges.resize((size_t)validated_dist_items * numEchos);
                       if (rssiCnt > 0)
                       {
-                        msg.intensities.resize(numberOfItems * rssiCnt);
+                        msg.intensities.resize((size_t)validated_rssi_items * rssiCnt);
                       }
                       else
                       {
@@ -539,23 +638,13 @@ namespace sick_scan_xd
 
                         if (processData)
                         {
-                          unsigned short *data = (unsigned short *) (receiveBuffer + parseOff + 21);
-
-                          unsigned char *swapPtr = (unsigned char *) data;
-                          // copy RSSI-Values +2 for 16-bit values +1 for 8-bit value
-                          for (int i = 0;
-                               i < numberOfItems * processDataLenValuesInBytes; i += processDataLenValuesInBytes)
+                          // Decode channel values (big endian 16 bit or 8 bit) without modifying the receive buffer.
+                          // The channel layout has been validated by validateBinaryScanTelegramLayout().
+                          const uint8_t* channelData = receiveBuffer + parseOff + 21;
+                          std::vector<uint16_t> data(numberOfItems);
+                          for (int i = 0; i < numberOfItems; i++)
                           {
-                            if (processDataLenValuesInBytes == 1)
-                            {
-                            }
-                            else
-                            {
-                              unsigned char tmp;
-                              tmp = swapPtr[i + 1];
-                              swapPtr[i + 1] = swapPtr[i];
-                              swapPtr[i] = tmp;
-                            }
+                            data[i] = (processDataLenValuesInBytes == 2) ? lmdReadU16BE(channelData, 2 * i) : (uint16_t)channelData[i];
                           }
                           int idx = 0;
 
@@ -636,8 +725,7 @@ namespace sick_scan_xd
                                 }
                                 else
                                 {
-                                  unsigned char *data8Ptr = (unsigned char *) data;
-                                  rssiVal = (float) data8Ptr[i];
+                                  rssiVal = (float) data[i];
                                 }
                                 intensityPtr[idx] = rssiVal * scaleFactor + scaleFactorOffset;
                               }
@@ -678,15 +766,13 @@ namespace sick_scan_xd
                                 float *azimuthPtr = &azimuth_vec[0];
                                 if (processDataLenValuesInBytes == 1)
                                 {
-                                  uint8_t* data_ptr = (uint8_t*) data;
                                   for (int i = 0; i < numberOfItems; i++)
-                                    azimuthPtr[i] = (angle_min_rad + i * angle_inc_rad + (float)(1.0e-4 * M_PI / 180.0) * ((float)data_ptr[i] * scaleFactor + scaleFactorOffset));
+                                    azimuthPtr[i] = (angle_min_rad + i * angle_inc_rad + (float)(1.0e-4 * M_PI / 180.0) * ((float)data[i] * scaleFactor + scaleFactorOffset));
                                 }
                                 else if (processDataLenValuesInBytes == 2)
                                 {
-                                  uint16_t* data_ptr = (uint16_t*) data;
                                   for (int i = 0; i < numberOfItems; i++)
-                                    azimuthPtr[i] = (angle_min_rad + i * angle_inc_rad + (float)(1.0e-4 * M_PI / 180.0) * ((float)data_ptr[i] * scaleFactor + scaleFactorOffset));
+                                    azimuthPtr[i] = (angle_min_rad + i * angle_inc_rad + (float)(1.0e-4 * M_PI / 180.0) * ((float)data[i] * scaleFactor + scaleFactorOffset));
                                 }
                                 // std::stringstream dbg_stream;
                                 // for (int i = 0; i < numberOfItems; i++)
