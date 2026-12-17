@@ -107,7 +107,6 @@ def background(command, log_path, ready_text=None):
     with open(log_path, "w") as log:
         proc = subprocess.Popen([str(part) for part in command], stdout=log, stderr=subprocess.STDOUT,
                                 creationflags=flags)
-    debugger = attach_debugger(proc) if str(command[0]) == str(CALLER) else None
     try:
         if ready_text:
             deadline = time.monotonic() + 15
@@ -121,24 +120,6 @@ def background(command, log_path, ready_text=None):
         if proc.poll() is None:
             proc.kill()
         proc.wait(timeout=10)
-        if debugger:
-            try:
-                debugger.wait(timeout=30)
-            except subprocess.TimeoutExpired:
-                debugger.kill()
-
-
-def attach_debugger(proc):
-    """Windows diagnostics: if ROS2_REGRESSION_CDB names cdb.exe, attach it to the driver. Ctrl+Break is passed
-    on to the driver, and the call stacks of an access violation are printed to stdout."""
-    cdb = os.environ.get("ROS2_REGRESSION_CDB")
-    if not WINDOWS or not cdb:
-        return None
-    on_crash = "!analyze -v; .ecxr; kn 80; ~*kn 40; q"
-    commands = f'sxi 0x40010005; sxi 0x40010008; sxe -c "kn 80; gn" -c2 "{on_crash}" av; g'
-    debugger = subprocess.Popen([cdb, "-p", str(proc.pid), "-c", commands], stdin=subprocess.DEVNULL)
-    time.sleep(3)  # let the debugger attach before the test continues
-    return debugger
 
 
 def interrupt(proc):

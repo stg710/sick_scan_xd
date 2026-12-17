@@ -229,6 +229,9 @@ int main(int argc, char** argv)
 #endif
       result = joinGenericLaser();
       releaseDiagnosticUpdater();
+#if __ROS_VERSION == 2
+      node.reset(); // destroy the node while the ROS 2 context is still valid
+#endif
       rosShutdown();
     }
 

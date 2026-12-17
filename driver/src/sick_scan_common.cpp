@@ -893,6 +893,8 @@ namespace sick_scan_xd
   SickScanCommon::~SickScanCommon()
   {
     delete cloud_marker_;
+    delete scan_imu_;
+    scan_imu_ = 0;
 #if defined USE_DIAGNOSTIC_UPDATER && __ROS_VERSION == 2
     // The diagnostic updater is shared by all instances and outlives this one. Its topic diagnostic refers to
     // expectedFrequency_ of this instance, so remove it from the updater before this instance is destroyed.
@@ -3936,7 +3938,9 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
         return errorCode; // return success to continue looping
       }
 
-      static SickScanImu scanImu(this, nh); // todo remove static
+      if (!scan_imu_)
+        scan_imu_ = new SickScanImu(this, nh);
+      SickScanImu& scanImu = *scan_imu_;
       if (scanImu.isImuDatagram((char *) receiveBuffer, actual_length))
       {
         int errorCode = ExitSuccess;

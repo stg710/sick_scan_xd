@@ -187,6 +187,8 @@ if(${QUERY_GIT_INFO} OR QUERY_GIT_INFO EQUAL ON)
             ERROR_QUIET
         )
     endif()
+    # GITINFO ends up in a compile definition: drop characters that would break the compiler command line
+    string(REGEX REPLACE "[;\"\\\\`$]" " " GITINFO "${GITINFO}")
     message(STATUS "GITHASH: ${GITHASH}")
     message(STATUS "GITINFO: ${GITINFO}")
     add_compile_options(-DGITHASH="\\"${GITHASH}\\"")

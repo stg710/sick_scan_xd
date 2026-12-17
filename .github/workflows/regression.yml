@@ -136,12 +136,3 @@ jobs:
           colcon test --merge-install --return-code-on-test-failure
           if %errorlevel% neq 0 exit /b 1
           colcon test-result --verbose
-      - name: Rerun the tests with a debugger
-        if: failure()
-        timeout-minutes: 15
-        run: |
-          call install\setup.bat
-          set "ROS2_REGRESSION_CDB=%ProgramFiles(x86)%\Windows Kits\10\Debuggers\x64\cdb.exe"
-          set "_NT_SYMBOL_PATH=%GITHUB_WORKSPACE%\build\sick_scan_xd;%CONDA_PREFIX%\Library\bin"
-          python -u -X faulthandler src\sick_scan_xd\test\python\ros2_regression.py
-          exit /b 0
