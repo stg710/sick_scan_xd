@@ -87,7 +87,7 @@ namespace sick_scan_xd
       /*!
       * Constructor. The server thread does not start automatically, call start() and stop() to start and stop the server.
       * @param[in] nh ros node handle
-      * @param[in] scanner_name scanner type, f.e. "sick_ldmrs"
+      * @param[in] scanner_name scanner type, f.e. "sick_lms_5xx"
       * @param[in] ip_port ip port for tcp connections, default: 2112
       */
       TestServerThread(rosNodePtr nh = 0, const std::string & scanner_name = "undefined", int ip_port = 2112);
@@ -117,7 +117,7 @@ namespace sick_scan_xd
       bool run(void);
 
       rosNodePtr m_nh;                  // ros node handle
-      std::string m_scanner_name;       // scanner type, f.e. "sick_ldmrs"
+      std::string m_scanner_name;       // scanner type, f.e. "sick_lms_5xx"
       int m_ip_port;                    // ip port for tcp connections
       std::thread* m_server_thread;     // background thread running tcp communication with clients
       bool m_run_server_thread;         // flag to start and stop m_server_thread

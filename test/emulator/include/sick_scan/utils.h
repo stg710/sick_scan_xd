@@ -163,7 +163,7 @@ namespace sick_scan_xd
       return out;
     }
   
-    /** Shortcut to print (msg_header.stamp.sec,msg_header.stamp.nsec) on ROS1 resp. (msg_header.stamp.sec,msg_header.stamp.nanosec) on ROS2 */
+    /** Shortcut to print (msg_header.stamp.sec,msg_header.stamp.nsec) on native mode resp. (msg_header.stamp.sec,msg_header.stamp.nanosec) on ROS2 */
     static std::string flattenToString(const std_msgs::Header* header)
     {
       std::stringstream s;
@@ -243,11 +243,7 @@ namespace sick_scan_xd
      */
     static bool identicalByStream(const SickLocResultPortTelegramMsg & x, const SickLocResultPortTelegramMsg & y)
     {
-      #if defined __ROS_VERSION && __ROS_VERSION == 1
-      return identicalByStream(x.telegram_header, y.telegram_header)
-        && identicalByStream(x.telegram_payload, y.telegram_payload)
-        && identicalByStream(x.telegram_trailer, y.telegram_trailer);
-      #elif defined __ROS_VERSION && __ROS_VERSION == 2
+#if defined __ROS_VERSION && __ROS_VERSION == 2
       return x.telegram_header == y.telegram_header && x.telegram_payload == y.telegram_payload && x.telegram_trailer == y.telegram_trailer;
       //return x == y;
       #else

@@ -69,6 +69,7 @@
 //#define _CRT_SECURE_NO_WARNINGS
 #define _USE_MATH_DEFINES
 
+#include <stdexcept>
 #include <math.h>
 #include "sick_scan/sick_scan_common.h"
 #include "sick_scan/sick_ros_wrapper.h"
@@ -117,7 +118,7 @@ namespace sick_scan_xd
   /*!
   \brief Setting number of scanner layers (depending of scanner type/family)
 
-  \param _layerNum of scanner layers (e.g. 1 for TiM5xx and 24 for MRS6124
+  \param _layerNum of scanner layers (e.g. 1 for TiM5xx and 4 for MRS1000
   \sa getNumberOfLayers
   */
   void ScannerBasicParam::setNumberOfLayers(int _layerNum)
@@ -128,7 +129,7 @@ namespace sick_scan_xd
   /*!
   \brief Getting number of scanner layers
 
-  \return Number of scanners layer (e.g. 1 for TiM5xx and 24 for MRS6124)
+  \return Number of scanners layer (e.g. 1 for TiM5xx and 4 for MRS1000)
   \sa setNumberOfLayers
   */
   int ScannerBasicParam::getNumberOfLayers(void)
@@ -316,7 +317,7 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
 
   /*!
 \brief flag to mark mirroring of rotation direction
-\param _scanMirrored: false for normal mounting true for up side down or NAV 310
+\param _scanMirrored: false for normal mounting true for up side down
 \sa setScanMirrored
 */
   void ScannerBasicParam::setScanMirroredAndShifted(bool _scannMirroredAndShifted)
@@ -326,7 +327,7 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
 
   /*!
   \brief flag to mark mirroring of rotation direction
-  \param _scanMirrored:  false for normal mounting true for up side down or NAV 310
+  \param _scanMirrored:  false for normal mounting true for up side down
   \sa getScanMirrored
   */
   bool ScannerBasicParam::getScanMirroredAndShifted(void)
@@ -528,17 +529,10 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
     allowedScannerNames.push_back(SICK_SCANNER_LMS_5XX_NAME);
     allowedScannerNames.push_back(SICK_SCANNER_LMS_1XX_NAME);
     allowedScannerNames.push_back(SICK_SCANNER_LMS_1XXX_NAME);
-    allowedScannerNames.push_back(SICK_SCANNER_MRS_6XXX_NAME);
     allowedScannerNames.push_back(SICK_SCANNER_LMS_4XXX_NAME);
     allowedScannerNames.push_back(SICK_SCANNER_LRS_4XXX_NAME);
     allowedScannerNames.push_back(SICK_SCANNER_RMS_XXXX_NAME); // Radar scanner
-    allowedScannerNames.push_back(SICK_SCANNER_NAV_31X_NAME);
-    allowedScannerNames.push_back(SICK_SCANNER_NAV_350_NAME);
-    allowedScannerNames.push_back(SICK_SCANNER_NAV_2XX_NAME);
     allowedScannerNames.push_back(SICK_SCANNER_TIM_4XX_NAME);
-    allowedScannerNames.push_back(SICK_SCANNER_LRS_36x0_NAME);
-    allowedScannerNames.push_back(SICK_SCANNER_LRS_36x1_NAME);
-    allowedScannerNames.push_back(SICK_SCANNER_OEM_15XX_NAME);
     allowedScannerNames.push_back(SICK_SCANNER_SCANSEGMENT_XD_NAME);
     allowedScannerNames.push_back(SICK_SCANNER_PICOSCAN_NAME);
     basicParams.resize(allowedScannerNames.size()); // resize to number of supported scanner types
@@ -772,79 +766,6 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
         basicParams[i].setFREchoFilterAvailable(false);
         basicParams[i].setScandatacfgAzimuthTableSupported(false);
       }
-      if (basicParams[i].getScannerName().compare(SICK_SCANNER_LRS_36x0_NAME) == 0) //
-      {
-        basicParams[i].setNumberOfMaximumEchos(1);
-        basicParams[i].setNumberOfLayers(1);
-        basicParams[i].setNumberOfShots(7200);
-        basicParams[i].setAngularDegreeResolution(0.25); // (0.5);
-        basicParams[i].setExpectedFrequency(8.0); // (15.0);
-        basicParams[i].setUseBinaryProtocol(true);
-        basicParams[i].setDeviceIsRadar(NO_RADAR); // (false); // Default
-        basicParams[i].setTrackingModeSupported(false); // Default
-        basicParams[i].setUseSafetyPasWD(false); // Default
-        basicParams[i].setEncoderMode(-1); // Default
-        basicParams[i].setImuEnabled(false);// Default
-        basicParams[i].setScanAngleShift(+M_PI/2); // (+M_PI/2);
-        basicParams[i].setScanMirroredAndShifted(true); // (true);
-        basicParams[i].setUseEvalFields(EVAL_FIELD_UNSUPPORTED);// TODO Check this
-        basicParams[i].setMaxEvalFields(30);
-        basicParams[i].setRectEvalFieldAngleRefPointOffsetRad(0);
-        basicParams[i].setUseScancfgList(true);
-        basicParams[i].setUseWriteOutputRanges(false); // default: use "sWN LMPoutputRange" if scan configuration not set by ScanCfgList-entry
-        basicParams[i].setWaitForReady(true);
-        basicParams[i].setFREchoFilterAvailable(false);
-        basicParams[i].setScandatacfgAzimuthTableSupported(false);
-      }
-      if (basicParams[i].getScannerName().compare(SICK_SCANNER_LRS_36x1_NAME) == 0) //
-      {
-        basicParams[i].setNumberOfMaximumEchos(1);
-        basicParams[i].setNumberOfLayers(1);
-        basicParams[i].setNumberOfShots(7200);
-        basicParams[i].setAngularDegreeResolution(0.5);
-        basicParams[i].setExpectedFrequency(15.0);
-        basicParams[i].setUseBinaryProtocol(true);
-        basicParams[i].setDeviceIsRadar(NO_RADAR); // (false); // Default
-        basicParams[i].setTrackingModeSupported(false); // Default
-        basicParams[i].setUseSafetyPasWD(false); // Default
-        basicParams[i].setEncoderMode(-1); // Default
-        basicParams[i].setImuEnabled(false);// Default
-        basicParams[i].setScanAngleShift(-M_PI);
-        basicParams[i].setScanMirroredAndShifted(false);
-        basicParams[i].setUseEvalFields(EVAL_FIELD_UNSUPPORTED);// TODO Check this
-        basicParams[i].setMaxEvalFields(30);
-        basicParams[i].setRectEvalFieldAngleRefPointOffsetRad(0);
-        basicParams[i].setUseScancfgList(true);
-        basicParams[i].setUseWriteOutputRanges(false); // default: use "sWN LMPoutputRange" if scan configuration not set by ScanCfgList-entry
-        basicParams[i].setWaitForReady(true);
-        basicParams[i].setFREchoFilterAvailable(false);
-        basicParams[i].setScandatacfgAzimuthTableSupported(false);
-      }
-      if (basicParams[i].getScannerName().compare(SICK_SCANNER_MRS_6XXX_NAME) == 0) //
-      {
-        basicParams[i].setNumberOfMaximumEchos(5);
-        basicParams[i].setNumberOfLayers(24);
-        basicParams[i].setNumberOfShots(925);
-        basicParams[i].setAngularDegreeResolution(0.13);
-        basicParams[i].setElevationDegreeResolution(1.25); // in [degree]
-        basicParams[i].setExpectedFrequency(50.0);
-        basicParams[i].setUseBinaryProtocol(true);
-        basicParams[i].setDeviceIsRadar(NO_RADAR); // (false); // Default
-        basicParams[i].setTrackingModeSupported(false); // Default
-        basicParams[i].setUseSafetyPasWD(false); // Default
-        basicParams[i].setEncoderMode(-1); // Default
-        basicParams[i].setImuEnabled(false);// Default
-        basicParams[i].setScanAngleShift(-M_PI/2);
-        basicParams[i].setScanMirroredAndShifted(false);
-        basicParams[i].setUseEvalFields(EVAL_FIELD_UNSUPPORTED);
-        basicParams[i].setMaxEvalFields(0);
-        basicParams[i].setRectEvalFieldAngleRefPointOffsetRad(0);
-        basicParams[i].setUseScancfgList(false);
-        basicParams[i].setUseWriteOutputRanges(true); // default: use "sWN LMPoutputRange" if scan configuration not set by ScanCfgList-entry
-        basicParams[i].setWaitForReady(false);
-        basicParams[i].setFREchoFilterAvailable(true);
-        basicParams[i].setScandatacfgAzimuthTableSupported(false);
-      }
       if (basicParams[i].getScannerName().compare(SICK_SCANNER_LRS_4XXX_NAME) == 0) // LRS_4XXX - 1 Layer
       {
         basicParams[i].setNumberOfMaximumEchos(1);
@@ -880,102 +801,6 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
         basicParams[i].setUseBinaryProtocol(false); // use ASCII-Protocol
         basicParams[i].setDeviceIsRadar(RADAR_3D); // Default: Device is a 3D radar (RMS-1xxx switched to 1D radar after device type query)
         basicParams[i].setTrackingModeSupported(true); // Default: tracking mode enabled (not supported by RMS-1xxx, disabled for RMS-1 after device type query)
-        basicParams[i].setUseSafetyPasWD(false); // Default
-        basicParams[i].setEncoderMode(-1); // Default
-        basicParams[i].setImuEnabled(false);// Default
-        basicParams[i].setScanAngleShift(0);
-        basicParams[i].setScanMirroredAndShifted(false);
-        basicParams[i].setUseEvalFields(EVAL_FIELD_UNSUPPORTED);
-        basicParams[i].setMaxEvalFields(0);
-        basicParams[i].setRectEvalFieldAngleRefPointOffsetRad(0);
-        basicParams[i].setUseScancfgList(false);
-        basicParams[i].setUseWriteOutputRanges(true); // default: use "sWN LMPoutputRange" if scan configuration not set by ScanCfgList-entry
-        basicParams[i].setWaitForReady(false);
-        basicParams[i].setFREchoFilterAvailable(false);
-        basicParams[i].setScandatacfgAzimuthTableSupported(false);
-      }
-      if (basicParams[i].getScannerName().compare(SICK_SCANNER_NAV_31X_NAME) == 0) // Nav 3xx
-      {
-        basicParams[i].setNumberOfMaximumEchos(1);
-        basicParams[i].setNumberOfLayers(1);
-        basicParams[i].setNumberOfShots(2880);
-        basicParams[i].setAngularDegreeResolution(0.750);
-        basicParams[i].setExpectedFrequency(55.0);
-        basicParams[i].setUseBinaryProtocol(true);
-        basicParams[i].setDeviceIsRadar(NO_RADAR); // (false); // Default
-        basicParams[i].setTrackingModeSupported(false); // Default
-        basicParams[i].setUseSafetyPasWD(false); // Default
-        basicParams[i].setEncoderMode(-1); // Default
-        basicParams[i].setImuEnabled(false);// Default
-        basicParams[i].setScanAngleShift(0);
-        basicParams[i].setScanMirroredAndShifted(true);
-        basicParams[i].setUseEvalFields(EVAL_FIELD_UNSUPPORTED);
-        basicParams[i].setMaxEvalFields(0);
-        basicParams[i].setRectEvalFieldAngleRefPointOffsetRad(0);
-        basicParams[i].setUseScancfgList(true);
-        basicParams[i].setUseWriteOutputRanges(false); // default: use "sWN LMPoutputRange" if scan configuration not set by ScanCfgList-entry
-        basicParams[i].setWaitForReady(true);
-        basicParams[i].setFREchoFilterAvailable(false);
-        basicParams[i].setScandatacfgAzimuthTableSupported(false);
-      }
-      if (basicParams[i].getScannerName().compare(SICK_SCANNER_NAV_350_NAME) == 0)
-      {
-        basicParams[i].setNumberOfMaximumEchos(1);
-        basicParams[i].setNumberOfLayers(1);
-        basicParams[i].setNumberOfShots(1440);
-        basicParams[i].setAngularDegreeResolution(0.250);
-        basicParams[i].setExpectedFrequency(8.0);
-        basicParams[i].setUseBinaryProtocol(true);
-        basicParams[i].setDeviceIsRadar(NO_RADAR); // (false);
-        basicParams[i].setTrackingModeSupported(false);
-        basicParams[i].setUseSafetyPasWD(false);
-        basicParams[i].setEncoderMode(-1);
-        basicParams[i].setImuEnabled(false);
-        basicParams[i].setScanAngleShift(-M_PI);
-        basicParams[i].setScanMirroredAndShifted(true);
-        basicParams[i].setUseEvalFields(EVAL_FIELD_UNSUPPORTED);
-        basicParams[i].setMaxEvalFields(0);
-        basicParams[i].setRectEvalFieldAngleRefPointOffsetRad(0);
-        basicParams[i].setUseScancfgList(true);
-        basicParams[i].setUseWriteOutputRanges(false); // default: use "sWN LMPoutputRange" if scan configuration not set by ScanCfgList-entry
-        basicParams[i].setWaitForReady(false);
-        basicParams[i].setFREchoFilterAvailable(false);
-        basicParams[i].setScandatacfgAzimuthTableSupported(false);
-      }
-      if (basicParams[i].getScannerName().compare(SICK_SCANNER_OEM_15XX_NAME) == 0) // OEM 15xx
-      {
-        basicParams[i].setNumberOfMaximumEchos(1);
-        basicParams[i].setNumberOfLayers(1);
-        basicParams[i].setNumberOfShots(2880);
-        basicParams[i].setAngularDegreeResolution(0.25); // (0.750);
-        basicParams[i].setExpectedFrequency(8.0); // (55.0);
-        basicParams[i].setUseBinaryProtocol(true);
-        basicParams[i].setDeviceIsRadar(NO_RADAR); // (false); // Default
-        basicParams[i].setTrackingModeSupported(false); // Default
-        basicParams[i].setUseSafetyPasWD(false); // Default
-        basicParams[i].setEncoderMode(-1); // Default
-        basicParams[i].setImuEnabled(false);// Default
-        basicParams[i].setScanAngleShift(0); // (0);
-        basicParams[i].setScanMirroredAndShifted(true); // (false);
-        basicParams[i].setUseEvalFields(EVAL_FIELD_UNSUPPORTED);
-        basicParams[i].setMaxEvalFields(0);
-        basicParams[i].setRectEvalFieldAngleRefPointOffsetRad(0);
-        basicParams[i].setUseScancfgList(true);
-        basicParams[i].setUseWriteOutputRanges(false); // default: use "sWN LMPoutputRange" if scan configuration not set by ScanCfgList-entry
-        basicParams[i].setWaitForReady(true);
-        basicParams[i].setFREchoFilterAvailable(false);
-        basicParams[i].setScandatacfgAzimuthTableSupported(false);
-      }
-      if (basicParams[i].getScannerName().compare(SICK_SCANNER_NAV_2XX_NAME) == 0) // NAV_2xx - 1 Layer
-      {
-        basicParams[i].setNumberOfMaximumEchos(1);
-        basicParams[i].setNumberOfLayers(1);
-        basicParams[i].setNumberOfShots(1081);
-        basicParams[i].setAngularDegreeResolution(0.5);
-        basicParams[i].setExpectedFrequency(25.0);
-        basicParams[i].setUseBinaryProtocol(true);
-        basicParams[i].setDeviceIsRadar(NO_RADAR); // (false); // Default
-        basicParams[i].setTrackingModeSupported(false); // Default
         basicParams[i].setUseSafetyPasWD(false); // Default
         basicParams[i].setEncoderMode(-1); // Default
         basicParams[i].setImuEnabled(false);// Default
@@ -1026,7 +851,7 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
     if (scannerIdx == -1)  // find index of parameter set - derived from scanner type name
     {
       ROS_ERROR("Scanner not supported.\n");
-      throw new std::string("scanner type " + scannerType + " not supported.");
+      throw std::invalid_argument("Unsupported scanner type: " + scannerType);
     }
     else
     {
@@ -1196,14 +1021,6 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
         fabs(this->getCurrentParamPtr()->getNumberOfLayers() * scan_time * angle_increment / (2.0 * M_PI));//If the direction of rotation is reversed, i.e. negative angle increment, a negative scan time results. This does not makes sense, therefore the absolute value is calculated.
     if (fabs(expected_time_increment - time_increment) > 0.00001)
     {
-#if defined __ROS_VERSION && __ROS_VERSION == 1
-      ROS_WARN_THROTTLE(60,
-                        "The time_increment, scan_time and angle_increment values reported by the scanner are inconsistent! "
-                        "Expected time_increment: %.9f, reported time_increment: %.9f "
-                        "(time_increment=%.9f, scan_time=%.9f, angle_increment=%.9f). "
-                        "Check angle shift settings. Perhaps you should set the parameter time_increment to the expected value. This message will print every 60 seconds.",
-                        expected_time_increment, time_increment, time_increment, scan_time, angle_increment*180.0/M_PI);
-#else
         static rosTime last_message_time(0);
         if ((rosTimeNow() - last_message_time) > rosDurationFromSec(60))
         {
@@ -1214,7 +1031,6 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
               << "(time_increment=" << time_increment << ", scan_time=" << scan_time << ", angle_increment=" << (angle_increment * 180.0 / M_PI) << "). "
               << "Check angle shift settings. Perhaps you should set the parameter time_increment to the expected value. This message will print every 60 seconds.");
         }
-#endif
       return false;
     }
     // ROS_DEBUG_STREAM("SickGenericParser::checkScanTiming(time_increment=" << time_increment << ", scan_time=" << scan_time << ", angle_increment=" << (angle_increment*180.0/M_PI)

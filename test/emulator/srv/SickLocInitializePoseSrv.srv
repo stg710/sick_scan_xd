@@ -1,7 +1,5 @@
 # Definition of ROS service SickLocInitializePose for sick localization
 # Automatically adjusts the given input pose according to the map of the environment and the current LiDAR measurements.
-# Example call (ROS1):
-# rosservice call SickLocInitializePose "{x: 100, y: -100, yaw: 2000, sigmatranslation: 1000}"
 # Example call (ROS2):
 # ros2 service call SickLocInitializePose sick_scan/srv/SickLocInitializePoseSrv "{x: 100, y: -100, yaw: 2000, sigmatranslation: 1000}"
 # 

@@ -797,11 +797,7 @@ namespace sick_scan_xd
       std::vector<std::string> response_keywords = { sick_scan_xd::SickScanMessages::getSopasCmdKeyword((uint8_t*)request, msgLen) }; 
       if (readWithTimeout(getReadTimeOutInMs(), buffer, BUF_SIZE, &bytes_read, response_keywords) == ExitError)
       {
-#if defined __ROS_VERSION && __ROS_VERSION == 1
-          ROS_INFO_THROTTLE(1.0, "sendSOPASCommand: no full reply available for read after %d ms", getReadTimeOutInMs());
-#else
           ROS_WARN_STREAM("sendSOPASCommand: no full reply available for read after " << getReadTimeOutInMs() << " ms");
-#endif
 #ifdef USE_DIAGNOSTIC_UPDATER
           if(diagnostics_ && rosOk())
             diagnostics_->broadcast(getDiagnosticErrorCode(),

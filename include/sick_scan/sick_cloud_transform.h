@@ -59,7 +59,7 @@
  * It transforms a 3D point in cloud coordinates to 3D point in user defined world coordinates:
  * add_transform_xyz_rpy := T[world,cloud] with parent "world" and child "cloud", i.e. P_world = T[world,cloud] * P_cloud
  * The additional transform applies to cartesian lidar pointclouds and visualization marker (fields)
- * It is NOT applied to polar pointclouds, radarscans, ldmrs objects or other messages
+ * It is NOT applied to polar pointclouds, radarscans or other messages
  *
  */
 
@@ -80,7 +80,7 @@ namespace sick_scan_xd
     * It transforms a 3D point in cloud coordinates to 3D point in user defined world coordinates:
     * add_transform_xyz_rpy := T[world,cloud] with parent "world" and child "cloud", i.e. P_world = T[world,cloud] * P_cloud
     * The additional transform applies to cartesian lidar pointclouds and visualization marker (fields)
-    * It is NOT applied to polar pointclouds, radarscans, ldmrs objects or other messages
+    * It is NOT applied to polar pointclouds, radarscans or other messages
     */
     class SickCloudTransform
     {

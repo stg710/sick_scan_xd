@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 import shutil
+import zipfile
 from datetime import datetime
 from pathlib import Path
 
@@ -24,7 +25,15 @@ class SickScanXdSimuConfig:
         if not os.path.exists(self.data_folder):
             os.makedirs(self.data_folder, exist_ok=True)
             print(f"[INFO] Extracting archive '{self.data_zip}' to '{self.data_folder}' ...")
-            shutil.unpack_archive(self.data_zip, self.data_folder)
+            # Keep the upstream recording bundle intact. Only install active replay sets.
+            prefixes = ("lms1xx_", "lms1xxx_", "lms4xxx_", "lms5xx_", "lrs4xxx_", "mrs1xxx_",
+                        "multiscan_", "picoscan_", "rmsxxxx_", "tim240_", "tim4xx_", "tim5xx_",
+                        "tim7xx_", "tim7xxs_", "20260518_multiscan_", "sopas_tcp_")
+            with zipfile.ZipFile(self.data_zip) as archive:
+                for name in archive.namelist():
+                    if (name.startswith(prefixes) and name.endswith(".json")
+                            and "/" not in name and "\\" not in name):
+                        archive.extract(name, self.data_folder)
             print("[OK] Archive extracted successfully.")
         else:
             print(f"[INFO] Target folder '{self.data_folder}' already exists. Skipping extraction.")
@@ -32,7 +41,7 @@ class SickScanXdSimuConfig:
         self.log_folder = f"./log/sick_scan_xd_simu/{simu_start_time.strftime('%Y%m%d_%H%M%S')}"
         parser = argparse.ArgumentParser(description="Run a sick_scan_xd simulation")
         parser.add_argument('--os', type=str, help="OS (linux or windows)", default=os_name, choices=["linux", "windows"])
-        parser.add_argument('--ros', type=str, help="ROS version (none, noetic, foxy or humble)", default="noetic", choices=["none", "noetic", "foxy", "humble"])
+        parser.add_argument('--ros', type=str, help="ROS version (none, humble, jazzy or lyrical)", default="humble", choices=["none", "jazzy", "lyrical", "humble"])
         parser.add_argument('--api', type=str, help="C++ or Python API if ros version is none", default="", choices=["", "none", "cpp", "python"])
         parser.add_argument('--cfg', type=str, help="configuration file", default=self.config_file)
         parser.add_argument('--log_folder', type=str, help="log folder", default=self.log_folder)
@@ -42,7 +51,7 @@ class SickScanXdSimuConfig:
         
         args = parser.parse_args()
         self.os_name = args.os # "linux" or "windows"
-        self.ros_version = args.ros # "none", "noetic", "foxy" or "humble"
+        self.ros_version = args.ros # "none", "jazzy", "lyrical" or "humble"
         self.api = args.api # "", "cpp" or "python"
         self.config_file = args.cfg
         self.log_folder = args.log_folder
@@ -133,35 +142,7 @@ class SickScanXdSimuConfig:
             for arg_shutdown_server in args_shutdown_server:
                 self.cmd_shutdown.append(f"{pkill_exe} {arg_shutdown_server}")
 
-        elif self.ros_version == "noetic" and self.os_name == "linux":
-
-            self.cmd_init.append(f"source /opt/ros/noetic/setup.bash")
-            self.cmd_init.append(f"source ./devel_isolated/setup.bash")
-
-            for arg_rviz in args_rviz:
-                self.cmd_rviz.append(f"(rosrun rviz rviz -d {arg_rviz} &)")
-                self.cmd_rviz.append(f"{sleep_exe} 1")
-
-            for arg_sick_scan_xd_launch in args_sick_scan_xd_launch:
-                self.cmd_sick_scan_xd.append(f"roslaunch sick_scan_xd {arg_sick_scan_xd_launch}")
-            if len(self.cmd_sick_scan_xd) < 1:
-                self.appendErrorMessage(f"## ERROR SickScanXdSimuConfig: sick_scan_xd launch parameter not configured, check configuration file \"{self.config_file}\"")
-
-            for arg_shutdown_nodes in args_shutdown_nodes:
-                self.cmd_shutdown.append(f"rosnode kill {arg_shutdown_nodes}")
-            self.cmd_shutdown.append(f"{sleep_exe} 3")
-            self.cmd_shutdown.append(f"rosnode kill -a")
-            for arg_shutdown_server in args_shutdown_server:
-                self.cmd_shutdown.append(f"{pkill_exe} {arg_shutdown_server}")
-
-            for sick_scan_xd_pointcloud_topic in sick_scan_xd_pointcloud_topics:
-                self.sick_scan_xd_pointcloud_topics.append(sick_scan_xd_pointcloud_topic)
-            for sick_scan_xd_laserscan_topic in sick_scan_xd_laserscan_topics:
-                self.sick_scan_xd_laserscan_topics.append(sick_scan_xd_laserscan_topic)
-            for sick_scan_xd_imu_topic in sick_scan_xd_imu_topics:
-                self.sick_scan_xd_imu_topics.append(sick_scan_xd_imu_topic)
-
-        elif self.ros_version == "foxy" or self.ros_version == "humble":
+        elif self.ros_version in ("humble", "jazzy", "lyrical"):
 
             if self.os_name == "windows":
                 self.cmd_init.append(f"call .\\install\\setup.bat")
@@ -198,17 +179,17 @@ class SickScanXdSimuConfig:
         else:
             self.appendErrorMessage(f"## ERROR SickScanXdSimuConfig: combination of os_name={self.os_name} and ros_version={self.ros_version} is not supported")
 
-        # Sopas server configuration for all dockertest (Linux, Windows, ROS1, ROS1, API)
+        # Sopas server configuration for all dockertest (Linux, Windows, API)
         for arg_sopas_server in args_sopas_server:
             self.cmd_sopas_server.append(f"{python3_exe} {arg_sopas_server}")
         if len(self.cmd_sopas_server) < 1:
             print(f"SickScanXdSimuConfig: sopas server parameter not configured, sopas server not started. This is a valid option for error testcases, but check configuration file \"{self.config_file}\" if this is not intended.")
 
-        # Udp sender configuration for all dockertest (Linux, Windows, ROS1, ROS1, API)
+        # Udp sender configuration for all dockertest (Linux, Windows, API)
         for arg_udp_scandata_sender in args_udp_scandata_sender:
             self.cmd_udp_scandata_sender.append(f"{python3_exe} {arg_udp_scandata_sender}")
 
-        # Copy config and reference files to logfolder for all dockertest (Linux, Windows, ROS1, ROS1, API)
+        # Copy config and reference files to logfolder for all dockertest (Linux, Windows, API)
         if len(reference_messages_jsonfile) > 0 and os.path.exists(reference_messages_jsonfile):
             shutil.copy(reference_messages_jsonfile, self.log_folder)
             self.reference_messages_jsonfile = os.path.basename(reference_messages_jsonfile)

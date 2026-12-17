@@ -27,9 +27,7 @@ static sick_scan_xd::SickCallbackHandler<SickScanApiHandle,SickScanImuMsg>      
 static sick_scan_xd::SickCallbackHandler<SickScanApiHandle,SickScanLFErecMsg>              s_callback_handler_lferec_messages;
 static sick_scan_xd::SickCallbackHandler<SickScanApiHandle,SickScanLIDoutputstateMsg>      s_callback_handler_lidoutputstate_messages;
 static sick_scan_xd::SickCallbackHandler<SickScanApiHandle,SickScanRadarScan>              s_callback_handler_radarscan_messages;
-static sick_scan_xd::SickCallbackHandler<SickScanApiHandle,SickScanLdmrsObjectArray>       s_callback_handler_ldmrsobjectarray_messages;
 static sick_scan_xd::SickCallbackHandler<SickScanApiHandle,SickScanVisualizationMarkerMsg> s_callback_handler_visualizationmarker_messages;
-static sick_scan_xd::SickCallbackHandler<SickScanApiHandle,SickScanNavPoseLandmarkMsg>     s_callback_handler_navposelandmark_messages;
 static sick_scan_xd::SickCallbackHandler<SickScanApiHandle,SickScanDiagnosticMsg>          s_callback_handler_diagnostic_messages;
 static sick_scan_xd::SickCallbackHandler<SickScanApiHandle,SickScanLogMsg>                 s_callback_handler_log_messages;
 
@@ -61,6 +59,12 @@ static SickScanPointCloudMsg convertPointCloudMsg(const sick_scan_xd::PointCloud
     memset(&export_msg, 0, sizeof(export_msg));
     // Copy header and pointcloud dimension
     const ros_sensor_msgs::PointCloud2& msg = msg_with_echo.pointcloud;
+    const size_t data_size = static_cast<size_t>(msg.row_step) * msg.height;
+    if (data_size > msg.data.size())
+    {
+        ROS_ERROR_STREAM("## ERROR convertPointCloudMsg(): pointcloud data is shorter than its dimensions");
+        return export_msg;
+    }
     ROS_HEADER_SEQ(export_msg.header, msg.header.seq); // export_msg.header.seq = msg.header.seq;
     export_msg.header.timestamp_sec = sec(msg.header.stamp); // msg.header.stamp.sec;
     export_msg.header.timestamp_nsec = nsec(msg.header.stamp); // msg.header.stamp.nsec;
@@ -92,15 +96,17 @@ static SickScanPointCloudMsg convertPointCloudMsg(const sick_scan_xd::PointCloud
     {
         export_msg.fields.size = num_fields;
         export_msg.fields.capacity = num_fields;
-        memcpy(export_msg.fields.buffer, export_fields.data(), num_fields * sizeof(SickScanPointFieldMsg));
+        if (num_fields > 0)
+            memcpy(export_msg.fields.buffer, export_fields.data(), num_fields * sizeof(SickScanPointFieldMsg));
     }
     // Copy pointcloud data
-    export_msg.data.buffer = (uint8_t*)malloc(msg.row_step * msg.height);
+    export_msg.data.buffer = (uint8_t*)malloc(data_size);
     if (export_msg.data.buffer != 0)
     {
-        export_msg.data.size = msg.row_step * msg.height;
-        export_msg.data.capacity = msg.row_step * msg.height;
-        memcpy(export_msg.data.buffer, msg.data.data(), msg.row_step * msg.height);
+        export_msg.data.size = data_size;
+        export_msg.data.capacity = data_size;
+        if (data_size > 0)
+            memcpy(export_msg.data.buffer, msg.data.data(), data_size);
     }
     // Return converted pointcloud
     return export_msg;
@@ -337,88 +343,6 @@ static void freeRadarScanMsg(SickScanRadarScan& msg)
     memset(&msg, 0, sizeof(msg));
 }
 
-static SickScanLdmrsObjectArray convertLdmrsObjectArrayMsg(const sick_scan_msg::SickLdmrsObjectArray& src_msg)
-{
-    SickScanLdmrsObjectArray dst_msg;
-    memset(&dst_msg, 0, sizeof(dst_msg));
-    // Copy header
-    ROS_HEADER_SEQ(dst_msg.header, src_msg.header.seq);
-    dst_msg.header.timestamp_sec = sec(src_msg.header.stamp);
-    dst_msg.header.timestamp_nsec = nsec(src_msg.header.stamp);
-    strncpy(dst_msg.header.frame_id, src_msg.header.frame_id.c_str(), sizeof(dst_msg.header.frame_id) - 2);
-    // Copy ldmrs objects
-    dst_msg.objects.size = src_msg.objects.size();
-    dst_msg.objects.capacity = dst_msg.objects.size;
-    dst_msg.objects.buffer = (SickScanLdmrsObject*)malloc(dst_msg.objects.capacity * sizeof(SickScanLdmrsObject));
-    if (!dst_msg.objects.buffer)
-    {
-        dst_msg.objects.size = 0;
-        dst_msg.objects.capacity = 0;
-    }
-    for(int n = 0; n < dst_msg.objects.size; n++)
-    {
-        dst_msg.objects.buffer[n].id = src_msg.objects[n].id;
-        dst_msg.objects.buffer[n].tracking_time_sec = sec(src_msg.objects[n].tracking_time);
-        dst_msg.objects.buffer[n].tracking_time_nsec = nsec(src_msg.objects[n].tracking_time);
-        dst_msg.objects.buffer[n].last_seen_sec = sec(src_msg.objects[n].last_seen);
-        dst_msg.objects.buffer[n].last_seen_nsec = nsec(src_msg.objects[n].last_seen);
-        dst_msg.objects.buffer[n].velocity_linear.x = src_msg.objects[n].velocity.twist.linear.x;
-        dst_msg.objects.buffer[n].velocity_linear.y = src_msg.objects[n].velocity.twist.linear.y;
-        dst_msg.objects.buffer[n].velocity_linear.z = src_msg.objects[n].velocity.twist.linear.y;
-        dst_msg.objects.buffer[n].velocity_angular.x = src_msg.objects[n].velocity.twist.angular.x;
-        dst_msg.objects.buffer[n].velocity_angular.y = src_msg.objects[n].velocity.twist.angular.y;
-        dst_msg.objects.buffer[n].velocity_angular.z = src_msg.objects[n].velocity.twist.angular.y;
-        for(int m = 0; m < 36; m++)
-            dst_msg.objects.buffer[n].velocity_covariance[m] = src_msg.objects[n].velocity.covariance[m];
-        dst_msg.objects.buffer[n].bounding_box_center_position.x = src_msg.objects[n].bounding_box_center.position.x;
-        dst_msg.objects.buffer[n].bounding_box_center_position.y = src_msg.objects[n].bounding_box_center.position.y;
-        dst_msg.objects.buffer[n].bounding_box_center_position.z = src_msg.objects[n].bounding_box_center.position.z;
-        dst_msg.objects.buffer[n].bounding_box_center_orientation.x = src_msg.objects[n].bounding_box_center.orientation.x;
-        dst_msg.objects.buffer[n].bounding_box_center_orientation.y = src_msg.objects[n].bounding_box_center.orientation.y;
-        dst_msg.objects.buffer[n].bounding_box_center_orientation.z = src_msg.objects[n].bounding_box_center.orientation.z;
-        dst_msg.objects.buffer[n].bounding_box_center_orientation.w = src_msg.objects[n].bounding_box_center.orientation.w;
-        dst_msg.objects.buffer[n].bounding_box_size.x = src_msg.objects[n].bounding_box_size.x;
-        dst_msg.objects.buffer[n].bounding_box_size.y = src_msg.objects[n].bounding_box_size.y;
-        dst_msg.objects.buffer[n].bounding_box_size.z = src_msg.objects[n].bounding_box_size.z;
-        dst_msg.objects.buffer[n].object_box_center_position.x = src_msg.objects[n].object_box_center.pose.position.x;
-        dst_msg.objects.buffer[n].object_box_center_position.y = src_msg.objects[n].object_box_center.pose.position.y;
-        dst_msg.objects.buffer[n].object_box_center_position.z = src_msg.objects[n].object_box_center.pose.position.z;
-        dst_msg.objects.buffer[n].object_box_center_orientation.x = src_msg.objects[n].object_box_center.pose.orientation.x;
-        dst_msg.objects.buffer[n].object_box_center_orientation.y = src_msg.objects[n].object_box_center.pose.orientation.y;
-        dst_msg.objects.buffer[n].object_box_center_orientation.z = src_msg.objects[n].object_box_center.pose.orientation.z;
-        dst_msg.objects.buffer[n].object_box_center_orientation.w = src_msg.objects[n].object_box_center.pose.orientation.w;
-        for(int m = 0; m < 36; m++)
-            dst_msg.objects.buffer[n].object_box_center_covariance[m] = src_msg.objects[n].object_box_center.covariance[m];
-        dst_msg.objects.buffer[n].object_box_size.x = src_msg.objects[n].object_box_size.x;
-        dst_msg.objects.buffer[n].object_box_size.y = src_msg.objects[n].object_box_size.y;
-        dst_msg.objects.buffer[n].object_box_size.z = src_msg.objects[n].object_box_size.z;
-        dst_msg.objects.buffer[n].contour_points.size = src_msg.objects[n].contour_points.size();
-        dst_msg.objects.buffer[n].contour_points.capacity = dst_msg.objects.buffer[n].contour_points.size;
-        dst_msg.objects.buffer[n].contour_points.buffer = (SickScanVector3Msg*)malloc(dst_msg.objects.buffer[n].contour_points.capacity * sizeof(SickScanVector3Msg));
-        if (!dst_msg.objects.buffer[n].contour_points.buffer)
-        {
-            dst_msg.objects.buffer[n].contour_points.size = 0;
-            dst_msg.objects.buffer[n].contour_points.capacity = 0;
-        }
-        for(int m = 0; m < dst_msg.objects.buffer[n].contour_points.size; m++)
-        {
-            dst_msg.objects.buffer[n].contour_points.buffer[m].x = src_msg.objects[n].contour_points[m].x;
-            dst_msg.objects.buffer[n].contour_points.buffer[m].y = src_msg.objects[n].contour_points[m].y;
-            dst_msg.objects.buffer[n].contour_points.buffer[m].z = src_msg.objects[n].contour_points[m].z;
-
-        }
-    }
-    return dst_msg;
-}
-
-static void freeLdmrsObjectArrayMsg(SickScanLdmrsObjectArray& msg)
-{
-    for(int n = 0; n < msg.objects.size; n++)
-        free(msg.objects.buffer[n].contour_points.buffer);
-    free(msg.objects.buffer);
-    memset(&msg, 0, sizeof(msg));
-}
-
 static SickScanVisualizationMarkerMsg convertVisualizationMarkerMsg(const ros_visualization_msgs::MarkerArray& src_msg, const std::string& topic = sick_scan_xd::getVisualizationMarkerTopic())
 {
     SickScanVisualizationMarkerMsg dst_msg;
@@ -605,17 +529,6 @@ static void radarscan_callback(rosNodePtr node, const sick_scan_msg::RadarScan* 
     freeRadarScanMsg(export_msg);
 }
 
-static void ldmrsobjectarray_callback(rosNodePtr node, const sick_scan_msg::SickLdmrsObjectArray* msg)
-{
-    // ROS_DEBUG_STREAM("api_impl ldmrsobjectarray_callback: LdmrsObjectArray message = {" << (*msg) << "}");
-    DUMP_API_LDMRSOBJECTARRAY_MESSAGE("impl", *msg);
-    ROS_DEBUG_STREAM("api_impl ldmrsobjectarray_callback: " << msg->objects.size() << " objects");
-    SickScanLdmrsObjectArray export_msg = convertLdmrsObjectArrayMsg(*msg);
-    SickScanApiHandle apiHandle = castNodeToApiHandle(node);
-    s_callback_handler_ldmrsobjectarray_messages.notifyListener(apiHandle, &export_msg);
-    freeLdmrsObjectArrayMsg(export_msg);
-}
-
 static void visualizationmarker_callback(rosNodePtr node, const ros_visualization_msgs::MarkerArray* msg)
 {
     // ROS_DEBUG_STREAM("api_impl visualizationmarker_callback: MarkerArray message = {" << (*msg) << "}");
@@ -692,9 +605,7 @@ int32_t SickScanApiRelease(SickScanApiHandle apiHandle)
         s_callback_handler_lferec_messages.clear();
         s_callback_handler_lidoutputstate_messages.clear();
         s_callback_handler_radarscan_messages.clear();
-        s_callback_handler_ldmrsobjectarray_messages.clear();
         s_callback_handler_visualizationmarker_messages.clear();
-        s_callback_handler_navposelandmark_messages.clear();
         for(int n = 0; n < s_malloced_resources.size(); n++)
             free(s_malloced_resources[n]);
         s_malloced_resources.clear();
@@ -841,17 +752,16 @@ int32_t SickScanApiClose(SickScanApiHandle apiHandle)
             ROS_ERROR_STREAM("## ERROR SickScanApiClose(): invalid apiHandle");
             return SICK_SCAN_API_NOT_INITIALIZED;
         }
-        // stopScannerAndExit(true);
-        rosSignalHandler(SIGINT); // Send Ctrl-C for gentle shutdown
+        rosSignalHandler(SIGINT);
+        joinGenericLaser();
+        rosShutdown();
         sick_scan_xd::WaitForCartesianPointCloudMessageHandler::shutdown();
         sick_scan_xd::WaitForPolarPointCloudMessageHandler::shutdown();
         sick_scan_xd::WaitForImuMessageHandler::shutdown();
         sick_scan_xd::WaitForLFErecMessageHandler::shutdown();
         sick_scan_xd::WaitForLIDoutputstateMessageHandler::shutdown();
         sick_scan_xd::WaitForRadarScanMessageHandler::shutdown();
-        sick_scan_xd::WaitForLdmrsObjectArrayMessageHandler::shutdown();
         sick_scan_xd::WaitForVisualizationMarkerMessageHandler::shutdown();
-        sick_scan_xd::WaitForNAVPOSDataMessageHandler::shutdown();
         return SICK_SCAN_API_SUCCESS;
     }
     catch(const std::exception& e)
@@ -1165,56 +1075,6 @@ int32_t SickScanApiDeregisterRadarScanMsg(SickScanApiHandle apiHandle, SickScanR
     catch(...)
     {
         ROS_ERROR_STREAM("## ERROR SickScanApiDeregisterRadarScanMsg(): unknown exception ");
-    }
-    return SICK_SCAN_API_ERROR;
-}
-
-// Register / deregister a callback for SickScanLdmrsObjectArray messages
-int32_t SickScanApiRegisterLdmrsObjectArrayMsg(SickScanApiHandle apiHandle, SickScanLdmrsObjectArrayCallback callback)
-{
-    try
-    {
-        if (apiHandle == 0)
-        {
-            ROS_ERROR_STREAM("## ERROR SickScanApiRegisterLdmrsObjectArrayMsg(): invalid apiHandle");
-            return SICK_SCAN_API_NOT_INITIALIZED;
-        }
-        s_callback_handler_ldmrsobjectarray_messages.addListener(apiHandle, callback);
-        rosNodePtr node = castApiHandleToNode(apiHandle);
-        sick_scan_xd::addLdmrsObjectArrayListener(node, ldmrsobjectarray_callback);
-        return SICK_SCAN_API_SUCCESS;
-    }
-    catch(const std::exception& e)
-    {
-        ROS_ERROR_STREAM("## ERROR SickScanApiRegisterLdmrsObjectArrayMsg(): exception " << e.what());
-    }
-    catch(...)
-    {
-        ROS_ERROR_STREAM("## ERROR SickScanApiRegisterLdmrsObjectArrayMsg(): unknown exception ");
-    }
-    return SICK_SCAN_API_ERROR;
-}
-int32_t SickScanApiDeregisterLdmrsObjectArrayMsg(SickScanApiHandle apiHandle, SickScanLdmrsObjectArrayCallback callback)
-{
-    try
-    {
-        if (apiHandle == 0)
-        {
-            ROS_ERROR_STREAM("## ERROR SickScanApiDeregisterLdmrsObjectArrayMsg(): invalid apiHandle");
-            return SICK_SCAN_API_NOT_INITIALIZED;
-        }
-        s_callback_handler_ldmrsobjectarray_messages.removeListener(apiHandle, callback);
-        rosNodePtr node = castApiHandleToNode(apiHandle);
-        sick_scan_xd::removeLdmrsObjectArrayListener(node, ldmrsobjectarray_callback);
-        return SICK_SCAN_API_SUCCESS;
-    }
-    catch(const std::exception& e)
-    {
-        ROS_ERROR_STREAM("## ERROR SickScanApiDeregisterLdmrsObjectArrayMsg(): exception " << e.what());
-    }
-    catch(...)
-    {
-        ROS_ERROR_STREAM("## ERROR SickScanApiDeregisterLdmrsObjectArrayMsg(): unknown exception ");
     }
     return SICK_SCAN_API_ERROR;
 }
@@ -1844,62 +1704,6 @@ int32_t SickScanApiFreeRadarScanMsg(SickScanApiHandle apiHandle, SickScanRadarSc
     return SICK_SCAN_API_NOT_INITIALIZED;
 }
 
-// Wait for and return the next LdmrsObjectArray messages. Note: SickScanApiWait...Msg() allocates a message. Use function SickScanApiFree...Msg() to deallocate it after use.
-int32_t SickScanApiWaitNextLdmrsObjectArrayMsg(SickScanApiHandle apiHandle, SickScanLdmrsObjectArray* msg, double timeout_sec)
-{
-    int32_t ret_val = SICK_SCAN_API_ERROR;
-    try
-    {
-        memset(msg, 0, sizeof(*msg));
-        if (apiHandle == 0)
-        {
-            ROS_ERROR_STREAM("## ERROR SickScanApiWaitNextLdmrsObjectArrayMsg(): invalid apiHandle");
-            return SICK_SCAN_API_NOT_INITIALIZED;
-        }
-        if (!rosOk())
-        {
-          ROS_WARN_STREAM("SickScanApiWaitNext closing or uninitialized");
-          return SICK_SCAN_API_NOT_INITIALIZED;
-        }
-        rosNodePtr node = castApiHandleToNode(apiHandle);
-        if (!sick_scan_xd::isLdmrsObjectArrayListenerRegistered(node, sick_scan_xd::WaitForLdmrsObjectArrayMessageHandler::messageCallback))
-            sick_scan_xd::addLdmrsObjectArrayListener(node, sick_scan_xd::WaitForLdmrsObjectArrayMessageHandler::messageCallback);
-        sick_scan_xd::WaitForLdmrsObjectArrayMessageHandler wait_message_handler;
-        sick_scan_xd::WaitForLdmrsObjectArrayMessageHandler::addWaitForMessageHandlerHandler(&wait_message_handler);
-        sick_scan_msg::SickLdmrsObjectArray ros_msg;
-        if (wait_message_handler.waitForNextMessage(ros_msg, timeout_sec) && ros_msg.objects.size() > 0)
-        {
-            // ros_sensor_msgs::PointCloud2 message received, convert to SickScanPointCloudMsg
-            ROS_INFO_STREAM("SickScanApiWaitNextLdmrsObjectArrayMsg: LdmrsObjectArray message, " << ros_msg.objects.size() << " objects");
-            *msg = convertLdmrsObjectArrayMsg(ros_msg);
-            ret_val = SICK_SCAN_API_SUCCESS;
-        }
-        else
-        {
-            ret_val = SICK_SCAN_API_TIMEOUT;
-        }
-        sick_scan_xd::WaitForLdmrsObjectArrayMessageHandler::removeWaitForMessageHandlerHandler(&wait_message_handler);
-    }
-    catch(const std::exception& e)
-    {
-        ROS_ERROR_STREAM("## ERROR SickScanApiWaitNextLdmrsObjectArrayMsg(): exception " << e.what());
-    }
-    catch(...)
-    {
-        ROS_ERROR_STREAM("## ERROR SickScanApiWaitNextLdmrsObjectArrayMsg(): unknown exception ");
-    }
-    return ret_val;
-}
-int32_t SickScanApiFreeLdmrsObjectArrayMsg(SickScanApiHandle apiHandle, SickScanLdmrsObjectArray* msg)
-{
-    if(apiHandle && msg)
-    {
-        freeLdmrsObjectArrayMsg(*msg);
-        return SICK_SCAN_API_SUCCESS;
-    }
-    return SICK_SCAN_API_NOT_INITIALIZED;
-}
-
 // Wait for and return the next VisualizationMarker message. Note: SickScanApiWait...Msg() allocates a message. Use function SickScanApiFree...Msg() to deallocate it after use.
 int32_t SickScanApiWaitNextVisualizationMarkerMsg(SickScanApiHandle apiHandle, SickScanVisualizationMarkerMsg* msg, double timeout_sec)
 {
@@ -1954,188 +1758,4 @@ int32_t SickScanApiFreeVisualizationMarkerMsg(SickScanApiHandle apiHandle, SickS
         return SICK_SCAN_API_SUCCESS;
     }
     return SICK_SCAN_API_NOT_INITIALIZED;
-}
-
-/*
-** NAV-350 support and messages
-*/
-
-static SickScanNavPoseLandmarkMsg convertNAV350mNPOSData(const sick_scan_xd::NAV350mNPOSData& src_msg)
-{
-    SickScanNavPoseLandmarkMsg dst_msg;
-    memset(&dst_msg, 0, sizeof(dst_msg));
-    dst_msg.pose_valid = src_msg.poseDataValid;
-    dst_msg.pose_nav_x = src_msg.poseData.x;
-    dst_msg.pose_nav_y = src_msg.poseData.y;
-    dst_msg.pose_nav_phi = src_msg.poseData.phi;
-    dst_msg.pose_opt_valid = src_msg.poseData.optPoseDataValid;
-    dst_msg.pose_opt_output_mode = src_msg.poseData.optPoseData.outputMode;
-    dst_msg.pose_opt_timestamp = src_msg.poseData.optPoseData.timestamp;
-    dst_msg.pose_opt_mean_dev = src_msg.poseData.optPoseData.meanDev;
-    dst_msg.pose_opt_nav_mode = src_msg.poseData.optPoseData.navMode;
-    dst_msg.pose_opt_info_state = src_msg.poseData.optPoseData.infoState;
-    dst_msg.pose_opt_quant_used_reflectors = src_msg.poseData.optPoseData.quantUsedReflectors;
-    if (dst_msg.pose_valid > 0)
-        sick_scan_xd::convertNAVCartPos3DtoROSPos3D(dst_msg.pose_nav_x, dst_msg.pose_nav_y, dst_msg.pose_nav_phi, dst_msg.pose_x, dst_msg.pose_y, dst_msg.pose_yaw, src_msg.angleOffset);
-    if (dst_msg.pose_opt_valid > 0 && SoftwarePLL::instance().IsInitialized())
-        SoftwarePLL::instance().getCorrectedTimeStamp(dst_msg.pose_timestamp_sec, dst_msg.pose_timestamp_nsec, dst_msg.pose_opt_timestamp);
-
-    if (src_msg.landmarkDataValid && src_msg.landmarkData.reflectors.size() > 0)
-    {
-        dst_msg.reflectors.buffer = (SickScanNavReflector*)malloc(src_msg.landmarkData.reflectors.size() * sizeof(SickScanNavReflector));
-        if (dst_msg.reflectors.buffer)
-        {
-            dst_msg.reflectors.size = src_msg.landmarkData.reflectors.size();
-            dst_msg.reflectors.capacity = src_msg.landmarkData.reflectors.size();
-            for(int reflector_cnt = 0; reflector_cnt < src_msg.landmarkData.reflectors.size(); reflector_cnt++)
-            {
-                const sick_scan_xd::NAV350ReflectorData* src_reflector = &src_msg.landmarkData.reflectors[reflector_cnt];
-                SickScanNavReflector* dst_reflector = &dst_msg.reflectors.buffer[reflector_cnt];
-                dst_reflector->cartesian_valid = src_reflector->cartesianDataValid;
-                dst_reflector->cartesian_x = src_reflector->cartesianData.x;
-                dst_reflector->cartesian_y = src_reflector->cartesianData.y;
-                dst_reflector->polar_valid = src_reflector->polarDataValid;
-                dst_reflector->polar_dist = src_reflector->polarData.dist;
-                dst_reflector->polar_phi = src_reflector->polarData.phi;
-                dst_reflector->opt_valid = src_reflector->optReflectorDataValid;
-                dst_reflector->opt_local_id = src_reflector->optReflectorData.localID;
-                dst_reflector->opt_global_id = src_reflector->optReflectorData.globalID;
-                dst_reflector->opt_type = src_reflector->optReflectorData.type;
-                dst_reflector->opt_subtype = src_reflector->optReflectorData.subType;
-                dst_reflector->opt_quality = src_reflector->optReflectorData.quality;
-                dst_reflector->opt_timestamp = src_reflector->optReflectorData.timestamp;
-                dst_reflector->opt_size = src_reflector->optReflectorData.size;
-                dst_reflector->opt_hitcount = src_reflector->optReflectorData.hitCount;
-                dst_reflector->opt_meanecho = src_reflector->optReflectorData.meanEcho;
-                dst_reflector->opt_startindex = src_reflector->optReflectorData.startIndex;
-                dst_reflector->opt_endindex = src_reflector->optReflectorData.endIndex;
-                dst_reflector->pos_valid = src_reflector->cartesianDataValid;
-                if (src_reflector->cartesianDataValid)
-                    sick_scan_xd::convertNAVCartPos2DtoROSPos2D(src_reflector->cartesianData.x, src_reflector->cartesianData.y, dst_reflector->pos_x, dst_reflector->pos_y, src_msg.angleOffset);
-                if (src_reflector->optReflectorDataValid > 0 && SoftwarePLL::instance().IsInitialized())
-                    SoftwarePLL::instance().getCorrectedTimeStamp(dst_reflector->opt_timestamp_sec, dst_reflector->opt_timestamp_nsec, src_reflector->optReflectorData.timestamp);
-            }
-        }
-    }
-    return dst_msg;
-}
-static void freeNavPoseLandmarkMsg(SickScanNavPoseLandmarkMsg& msg)
-{
-    free(msg.reflectors.buffer);
-    memset(&msg, 0, sizeof(msg));
-}
-static void nav_pose_landmark_callback(rosNodePtr node, const sick_scan_xd::NAV350mNPOSData* msg)
-{
-    ROS_DEBUG_STREAM("api_impl nav_pose_landmark_callback: NAV350mNPOSData message");
-    SickScanNavPoseLandmarkMsg export_msg = convertNAV350mNPOSData(*msg);
-    SickScanApiHandle apiHandle = castNodeToApiHandle(node);
-    s_callback_handler_navposelandmark_messages.notifyListener(apiHandle, &export_msg);
-    freeNavPoseLandmarkMsg(export_msg);
-}
-int32_t SickScanApiRegisterNavPoseLandmarkMsg(SickScanApiHandle apiHandle, SickScanNavPoseLandmarkCallback callback)
-{   
-    try
-    {
-        if (apiHandle == 0)
-        {
-            ROS_ERROR_STREAM("## ERROR SickScanApiRegisterNavPoseLandmarkMsg(): invalid apiHandle");
-            return SICK_SCAN_API_NOT_INITIALIZED;
-        }
-        s_callback_handler_navposelandmark_messages.addListener(apiHandle, callback);
-        rosNodePtr node = castApiHandleToNode(apiHandle);
-        sick_scan_xd::addNavPoseLandmarkListener(node, nav_pose_landmark_callback);
-        return SICK_SCAN_API_SUCCESS;
-    }
-    catch(const std::exception& e)
-    {
-        ROS_ERROR_STREAM("## ERROR SickScanApiRegisterNavPoseLandmarkMsg(): exception " << e.what());
-    }
-    catch(...)
-    {
-        ROS_ERROR_STREAM("## ERROR SickScanApiRegisterNavPoseLandmarkMsg(): unknown exception ");
-    }
-    return SICK_SCAN_API_ERROR;
-}
-int32_t SickScanApiDeregisterNavPoseLandmarkMsg(SickScanApiHandle apiHandle, SickScanNavPoseLandmarkCallback callback)
-{   
-    try
-    {
-        if (apiHandle == 0)
-        {
-            ROS_ERROR_STREAM("## ERROR SickScanApiDeregisterNavPoseLandmarkMsg(): invalid apiHandle");
-            return SICK_SCAN_API_NOT_INITIALIZED;
-        }
-        s_callback_handler_navposelandmark_messages.removeListener(apiHandle, callback);
-        rosNodePtr node = castApiHandleToNode(apiHandle);
-        sick_scan_xd::removeNavPoseLandmarkListener(node, nav_pose_landmark_callback);
-        return SICK_SCAN_API_SUCCESS;
-    }
-    catch(const std::exception& e)
-    {
-        ROS_ERROR_STREAM("## ERROR SickScanApiDeregisterNavPoseLandmarkMsg(): exception " << e.what());
-    }
-    catch(...)
-    {
-        ROS_ERROR_STREAM("## ERROR SickScanApiDeregisterNavPoseLandmarkMsg(): unknown exception ");
-    }
-    return SICK_SCAN_API_ERROR;
-}
-int32_t SickScanApiWaitNextNavPoseLandmarkMsg(SickScanApiHandle apiHandle, SickScanNavPoseLandmarkMsg* msg, double timeout_sec)
-{   
-    int32_t ret_val = SICK_SCAN_API_ERROR;
-    try
-    {
-        memset(msg, 0, sizeof(*msg));
-        if (apiHandle == 0)
-        {
-            ROS_ERROR_STREAM("## ERROR SickScanApiWaitNextNavPoseLandmarkMsg(): invalid apiHandle");
-            return SICK_SCAN_API_NOT_INITIALIZED;
-        }
-        rosNodePtr node = castApiHandleToNode(apiHandle);
-        if (!sick_scan_xd::isNavPoseLandmarkListenerRegistered(node, sick_scan_xd::WaitForNAVPOSDataMessageHandler::messageCallback))
-            sick_scan_xd::addNavPoseLandmarkListener(node, sick_scan_xd::WaitForNAVPOSDataMessageHandler::messageCallback);
-        sick_scan_xd::WaitForNAVPOSDataMessageHandler wait_message_handler;
-        sick_scan_xd::WaitForNAVPOSDataMessageHandler::addWaitForMessageHandlerHandler(&wait_message_handler);
-        sick_scan_xd::NAV350mNPOSData navdata_msg;
-        if (wait_message_handler.waitForNextMessage(navdata_msg, timeout_sec) && (navdata_msg.poseDataValid > 0 || navdata_msg.landmarkDataValid > 0))
-        {
-            ROS_INFO_STREAM("SickScanApiWaitNextNavPoseLandmarkMsg: NAV350mNPOSData message");
-            *msg = convertNAV350mNPOSData(navdata_msg);
-            ret_val = SICK_SCAN_API_SUCCESS;
-        }
-        else
-        {
-            ret_val = SICK_SCAN_API_TIMEOUT;
-        }
-        sick_scan_xd::WaitForNAVPOSDataMessageHandler::removeWaitForMessageHandlerHandler(&wait_message_handler);
-    }
-    catch(const std::exception& e)
-    {
-        ROS_ERROR_STREAM("## ERROR SickScanApiWaitNextNavPoseLandmarkMsg(): exception " << e.what());
-    }
-    catch(...)
-    {
-        ROS_ERROR_STREAM("## ERROR SickScanApiWaitNextNavPoseLandmarkMsg(): unknown exception ");
-    }
-    return ret_val;
-}
-int32_t SickScanApiFreeNavPoseLandmarkMsg(SickScanApiHandle apiHandle, SickScanNavPoseLandmarkMsg* msg)
-{   
-    if(apiHandle && msg)
-    {
-        freeNavPoseLandmarkMsg(*msg);
-        return SICK_SCAN_API_SUCCESS;
-    }
-    return SICK_SCAN_API_NOT_INITIALIZED;
-}
-// Send odometry data to NAV350
-int32_t SickScanApiNavOdomVelocityImpl(SickScanApiHandle apiHandle, SickScanNavOdomVelocityMsg* msg);
-int32_t SickScanApiOdomVelocityImpl(SickScanApiHandle apiHandle, SickScanOdomVelocityMsg* src_msg);
-int32_t SickScanApiNavOdomVelocityMsg(SickScanApiHandle apiHandle, SickScanNavOdomVelocityMsg* msg)
-{
-    return SickScanApiNavOdomVelocityImpl(apiHandle, msg);
-}
-int32_t SickScanApiOdomVelocityMsg(SickScanApiHandle apiHandle, SickScanOdomVelocityMsg* msg)
-{
-    return SickScanApiOdomVelocityImpl(apiHandle, msg);
 }

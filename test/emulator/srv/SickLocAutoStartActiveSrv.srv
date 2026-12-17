@@ -1,7 +1,5 @@
 # Definition of ROS service SickLocAutoStartActive for sick localization
 # Returns whether autostart is active or not
-# Example call (ROS1):
-# rosservice call SickLocAutoStartActive "{}"
 # Example call (ROS2):
 # ros2 service call SickLocAutoStartActive sick_scan/srv/SickLocAutoStartActiveSrv "{}"
 # 

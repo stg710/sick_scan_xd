@@ -2,6 +2,12 @@
 Changelog for package sick_scan_xd
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Remove LD-LRS, LD-OEM, LD-MRS, NAV2xx, NAV3xx and MRS6124 drivers and their dedicated interfaces.
+* Retire ROS 1 and obsolete platform targets. See doc/migration.md for breaking changes.
+* Bound SOPAS token parsing and replace fixed location-name buffers.
+
 3.10.0 (2026-10-20)
 -------------------
   * add: Support for ROS2 Lyrical

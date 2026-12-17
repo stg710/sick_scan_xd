@@ -224,12 +224,7 @@ void sick_scan_xd::PointCloudMonitor::runMonitoringThreadCb(void)
 
   // Subscribe to point cloud topic
   m_last_msg_timestamp_nanosec = rosNanosecTimestampNow();
-#if defined __ROS_VERSION && __ROS_VERSION == 1
-  ros::Subscriber pointcloud_subscriber1, pointcloud_subscriber2;
-  pointcloud_subscriber1 = m_nh->subscribe(m_ros_cloud_topic, 1, &sick_scan_xd::PointCloudMonitor::messageCbPointCloud, this);
-  if(m_ros_cloud_topic[0] != '/')
-    pointcloud_subscriber2 = m_nh->subscribe(std::string("/") + m_ros_cloud_topic, 1, &sick_scan_xd::PointCloudMonitor::messageCbPointCloud, this);
-#elif defined __ROS_VERSION && __ROS_VERSION == 2
+#if defined __ROS_VERSION && __ROS_VERSION == 2
   rclcpp::Subscription<ros_sensor_msgs::PointCloud2>::SharedPtr pointcloud_subscriber1, pointcloud_subscriber2;
   rosQoS qos = rclcpp::SystemDefaultsQoS();
   overwriteByOptionalQOSconfig(m_nh, qos);

@@ -12,11 +12,12 @@ enum NodeRunState
 
 bool startGenericLaser(int argc, char **argv, std::string nodeName, rosNodePtr nhPriv, int* exit_code);
 
-void joinGenericLaser(void);
+int joinGenericLaser(void);
 
 int mainGenericLaser(int argc, char **argv, std::string scannerName, rosNodePtr nh);
 
-void rosSignalHandler(int signalRecv);
+void rosSignalHandler(int signalRecv) noexcept;
+bool scannerWorkerFinished();
 
 void setVersionInfo(std::string _versionInfo);
 

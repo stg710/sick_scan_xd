@@ -59,10 +59,8 @@ static sick_scan_xd::SickCallbackHandler<rosNodePtr,sick_scan_xd::PointCloud2wit
 static sick_scan_xd::SickCallbackHandler<rosNodePtr,ros_sensor_msgs::Imu>                s_imu_callback_handler;
 static sick_scan_xd::SickCallbackHandler<rosNodePtr,sick_scan_msg::LIDoutputstateMsg>    s_lidoutputstate_callback_handler;
 static sick_scan_xd::SickCallbackHandler<rosNodePtr,sick_scan_msg::LFErecMsg>            s_lferec_callback_handler;
-static sick_scan_xd::SickCallbackHandler<rosNodePtr,sick_scan_msg::SickLdmrsObjectArray> s_ldmrsobjectarray_callback_handler;
 static sick_scan_xd::SickCallbackHandler<rosNodePtr,sick_scan_msg::RadarScan>            s_radarscan_callback_handler;
 static sick_scan_xd::SickCallbackHandler<rosNodePtr,ros_visualization_msgs::MarkerArray> s_visualizationmarker_callback_handler;
-static sick_scan_xd::SickCallbackHandler<rosNodePtr,sick_scan_xd::NAV350mNPOSData>       s_navposelandmark_callback_handler;
 
 namespace sick_scan_xd
 {
@@ -196,26 +194,6 @@ namespace sick_scan_xd
         s_lferec_callback_handler.setTopic(topic);
     }
 
-    void addLdmrsObjectArrayListener(rosNodePtr handle, SickLdmrsObjectArrayCallback listener)
-    {
-        s_ldmrsobjectarray_callback_handler.addListener(handle, listener);
-	}
-    
-    void notifyLdmrsObjectArrayListener(rosNodePtr handle, const sick_scan_msg::SickLdmrsObjectArray* msg)
-    {
-        s_ldmrsobjectarray_callback_handler.notifyListener(handle, msg);
-	}
-    
-    void removeLdmrsObjectArrayListener(rosNodePtr handle, SickLdmrsObjectArrayCallback listener)
-    {
-        s_ldmrsobjectarray_callback_handler.removeListener(handle, listener);
-	}
-
-    bool isLdmrsObjectArrayListenerRegistered(rosNodePtr handle, SickLdmrsObjectArrayCallback listener)
-    {
-        return s_ldmrsobjectarray_callback_handler.isListenerRegistered(handle, listener);
-	}
-
     void addRadarScanListener(rosNodePtr handle, RadarScanCallback listener)
     {
         s_radarscan_callback_handler.addListener(handle, listener);
@@ -275,25 +253,5 @@ namespace sick_scan_xd
     {
         s_visualizationmarker_callback_handler.setTopic(topic);
     }
-
-    void addNavPoseLandmarkListener(rosNodePtr handle, NAV350mNPOSDataCallback listener)
-    {
-        s_navposelandmark_callback_handler.addListener(handle, listener);
-	}
-
-    void notifyNavPoseLandmarkListener(rosNodePtr handle, NAV350mNPOSData* msg)
-    {
-        s_navposelandmark_callback_handler.notifyListener(handle, msg);
-	}
-
-    void removeNavPoseLandmarkListener(rosNodePtr handle, NAV350mNPOSDataCallback listener)
-    {
-        s_navposelandmark_callback_handler.removeListener(handle, listener);
-	}
-
-    bool isNavPoseLandmarkListenerRegistered(rosNodePtr handle, NAV350mNPOSDataCallback listener)
-    {
-        return s_navposelandmark_callback_handler.isListenerRegistered(handle, listener);
-	}
 
 }   // namespace sick_scan_xd

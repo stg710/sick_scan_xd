@@ -1,7 +1,5 @@
 # Definition of ROS service SickLocReflectorsForSupportActive for sick localization
 # Whether the map based localization uses mapped reflectors for robustification.
-# Example call (ROS1):
-# rosservice call SickLocReflectorsForSupportActive "{<parameter>}"
 # Example call (ROS2):
 # ros2 service call SickLocReflectorsForSupportActive sick_scan/srv/SickLocReflectorsForSupportActiveSrv "{<parameter>}"
 # 

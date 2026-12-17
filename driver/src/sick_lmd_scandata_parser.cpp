@@ -157,31 +157,13 @@ namespace sick_scan_xd
       msg.angle_increment = (float)(sizeOfSingleAngularStep / 180.0 * M_PI);
       msg.angle_max = msg.angle_min + (numberOfItems - 1) * msg.angle_increment;
 
-      // Handle special time increment case (e.g., NAV-350)
+
       if (msg.time_increment == 0)
       {
         msg.time_increment = (float)(fabs(params->getNumberOfLayers() * msg.scan_time * msg.angle_increment / (2.0 * M_PI)));
       }
 
-      const std::string& scannerName = params->getScannerName();
-
-      // Adjust angles for specific scanner models
-      if (scannerName == SICK_SCANNER_NAV_31X_NAME ||
-        scannerName == SICK_SCANNER_LRS_36x0_NAME ||
-        scannerName == SICK_SCANNER_OEM_15XX_NAME)
-      {
-        msg.angle_min = static_cast<float>(-M_PI);
-        msg.angle_max = static_cast<float>(+M_PI);
-        msg.angle_increment *= -1.0;
-
-        if (msg.angle_increment < 0.0)
-        {
-          // Ensure logical angle order when increment is negative
-          msg.angle_min = static_cast<float>(+M_PI);
-          msg.angle_max = static_cast<float>(-M_PI);
-        }
-      }
-      else if (params->getScanMirroredAndShifted())
+      if (params->getScanMirroredAndShifted())
       {
         // Mirror the scan angles if required
         msg.angle_min *= -1.0;
@@ -215,6 +197,11 @@ namespace sick_scan_xd
         bool config_sw_pll_only_publish, bool use_generation_timestamp, SickGenericParser* parser_, bool& FireEncoder, sick_scan_msg::Encoder& EncoderMsg, int& numEchos, 
         std::vector<float>& vang_vec, std::vector<float>& azimuth_vec, ros_sensor_msgs::LaserScan & msg)
     {
+                  auto hasBytes = [receiveBufferLength](int offset, int count) {
+                    return offset >= 0 && count >= 0 && offset <= receiveBufferLength && count <= receiveBufferLength - offset;
+                  };
+                  if (receiveBuffer == nullptr || !hasBytes(0, 62))
+                    return false;
                   // bool lms1000_debug = true; // LMS-1000 diagnosis
                   elevAngleX200 = 0;  // signed short (F5 B2  -> Layer 24
                   // F5B2h -> -2638/200= -13.19°
@@ -233,7 +220,7 @@ namespace sick_scan_xd
                   swap_endian((unsigned char *) &elevAngleX200, 2);
 
                   // elevationAngleInRad = -elevAngleX200 / 200.0 * deg2rad_const;
-                  elevationAngleInRad = -elevAngleX200 * elevAngleTelegramValToDeg * deg2rad_const; // MRS-6000: elevAngleTelegramValToDeg=1./200, MRS-1000: elevAngleTelegramValToDeg=1./100
+                  elevationAngleInRad = -elevAngleX200 * elevAngleTelegramValToDeg * deg2rad_const;
                   // ROS_INFO_STREAM("LMDscandata: elevAngleX200=" << elevAngleX200 << " / " << (1/elevAngleTelegramValToDeg) << "  = " << (elevationAngleInRad / deg2rad_const) << " [deg]");
                   ROS_HEADER_SEQ(msg.header, elevAngleX200); // should be multiple of 0.625° starting with -2638 (corresponding to 13.19°)
 
@@ -264,7 +251,7 @@ namespace sick_scan_xd
                   double timestampfloat = sec(recvTimeStamp) + nsec(recvTimeStamp) * 1e-9;
                   bool bRet;
                   if (SystemCountScan !=
-                      lastSystemCountScan)// MRS 6000 sends 6 packets with same  SystemCountScan we should only update the pll once with this time stamp since the SystemCountTransmit are different and this will only increase jitter of the pll
+                      lastSystemCountScan)
                   {
                     bRet = SoftwarePLL::instance().updatePLL(sec(recvTimeStamp), nsec(recvTimeStamp), SystemCountTransmit, lidar_ticks);
                     lastSystemCountScan = SystemCountScan;
@@ -327,6 +314,8 @@ namespace sick_scan_xd
                   swap_endian((unsigned char *) &numOfEncoders, 2);
                   // ROS_DEBUG_STREAM("numOfEncoders = " << numOfEncoders);
                   int encoderDataOffset = 6 * numOfEncoders;
+                  if (numOfEncoders < 0 || !hasBytes(62, encoderDataOffset + 2))
+                    return false;
                   int32_t EncoderPosTicks[4] = {0};
                   int16_t EncoderSpeed[4] = {0};
 
@@ -365,14 +354,20 @@ namespace sick_scan_xd
                   // we must jump of the 16 bit data blocks including header ...
                   for (int i = 0; i < numberOf16BitChannels; i++)
                   {
+                    if (!hasBytes(parseOff, 21))
+                      return false;
                     int numberOfItems = 0x00;
                     memcpy(&numberOfItems, receiveBuffer + parseOff + 19, 2);
                     swap_endian((unsigned char *) &numberOfItems, 2);
+                    if (!hasBytes(parseOff + 21, numberOfItems * 2))
+                      return false;
                     parseOff += 21; // 21 Byte header followed by data entries
                     parseOff += numberOfItems * 2;
                   }
 
                   // now we can read the number of 8-Bit-Channels
+                  if (!hasBytes(parseOff, 2))
+                    return false;
                   memcpy(&numberOf8BitChannels, receiveBuffer + parseOff, 2);
                   swap_endian((unsigned char *) &numberOf8BitChannels, 2);
 
@@ -479,6 +474,8 @@ namespace sick_scan_xd
 
                       if (totalChannelCnt < (numberOf16BitChannels + numberOf8BitChannels))
                       {
+                        if (!hasBytes(parseOff, 21))
+                          return false;
                         szChannel[5] = '\0';
                         strncpy(szChannel, (const char *) receiveBuffer + parseOff, 5);
                       }
@@ -496,7 +493,7 @@ namespace sick_scan_xd
                         memcpy(&numberOfItems, receiveBuffer + parseOff + 19, 2);
                         swap_endian((unsigned char *) &numberOfItems, 2);
                       }
-                      if (strstr(szChannel, "VANG") == szChannel) // MRS6000 transmits elevation angles on channel "VANG"
+                      if (strstr(szChannel, "VANG") == szChannel)
                       {
                         vangleCnt++;
                         task = process_vang;
@@ -546,6 +543,8 @@ namespace sick_scan_xd
                         swap_endian((unsigned char *) &startAngleDiv10000, 4);
                         swap_endian((unsigned char *) &sizeOfSingleAngularStepDiv10000, 2);
                         swap_endian((unsigned char *) &numberOfItems, 2);
+                        if (numberOfItems < 0 || !hasBytes(parseOff + 21, processDataLenValuesInBytes * numberOfItems))
+                          return false;
 
                         if(false) // if (lms1000_debug) // LMS-1000 diagnosis
                         {
@@ -557,24 +556,12 @@ namespace sick_scan_xd
 
                         if (processData)
                         {
-                          unsigned short *data = (unsigned short *) (receiveBuffer + parseOff + 21);
-
-                          unsigned char *swapPtr = (unsigned char *) data;
-                          // copy RSSI-Values +2 for 16-bit values +1 for 8-bit value
-                          for (int i = 0;
-                               i < numberOfItems * processDataLenValuesInBytes; i += processDataLenValuesInBytes)
-                          {
-                            if (processDataLenValuesInBytes == 1)
-                            {
-                            }
-                            else
-                            {
-                              unsigned char tmp;
-                              tmp = swapPtr[i + 1];
-                              swapPtr[i + 1] = swapPtr[i];
-                              swapPtr[i] = tmp;
-                            }
-                          }
+                          const unsigned char *data = receiveBuffer + parseOff + 21;
+                          // CoLa B stores 16-bit samples in network byte order. Decode
+                          // individual bytes without mutating the received telegram.
+                          auto read16 = [data](int sampleIndex) {
+                            return static_cast<uint16_t>((static_cast<uint16_t>(data[2 * sampleIndex]) << 8) | data[2 * sampleIndex + 1]);
+                          };
                           int idx = 0;
 
                           switch (task)
@@ -620,7 +607,7 @@ namespace sick_scan_xd
                               for (int i = 0; i < numberOfItems; i++)
                               {
                                 idx = i + numberOfItems * (distChannelCnt - 1);
-                                rangePtr[idx] = (float) data[i] * scaleFactor_001 + scaleFactorOffset;
+                                rangePtr[idx] = (float) read16(i) * scaleFactor_001 + scaleFactorOffset;
 #ifdef DEBUG_DUMP_ENABLED
                                 if (distChannelCnt == 1)
                                 {
@@ -650,11 +637,11 @@ namespace sick_scan_xd
                                 float rssiVal = 0.0;
                                 if (processDataLenValuesInBytes == 2)
                                 {
-                                  rssiVal = (float) data[i];
+                                  rssiVal = (float) read16(i);
                                 }
                                 else
                                 {
-                                  unsigned char *data8Ptr = (unsigned char *) data;
+                                  const unsigned char *data8Ptr = data;
                                   rssiVal = (float) data8Ptr[i];
                                 }
                                 intensityPtr[idx] = rssiVal * scaleFactor + scaleFactorOffset;
@@ -662,13 +649,13 @@ namespace sick_scan_xd
                             }
                               break;
 
-                            case process_vang: // elevation angles MRS6000
+                            case process_vang:
                               if (numberOfItems > 0)
                               {
                                 float *vangPtr = &vang_vec[0]; // much faster, with vang_vec[i] each time the size will be checked
                                 for (int i = 0; i < numberOfItems; i++)
                                 {
-                                  vangPtr[i] = (float) data[i] * scaleFactor + scaleFactorOffset;
+                                  vangPtr[i] = (float) read16(i) * scaleFactor + scaleFactorOffset;
                                 }
                               }
                               break;
@@ -696,15 +683,14 @@ namespace sick_scan_xd
                                 float *azimuthPtr = &azimuth_vec[0];
                                 if (processDataLenValuesInBytes == 1)
                                 {
-                                  uint8_t* data_ptr = (uint8_t*) data;
+                                  const uint8_t* data_ptr = data;
                                   for (int i = 0; i < numberOfItems; i++)
                                     azimuthPtr[i] = (angle_min_rad + i * angle_inc_rad + (float)(1.0e-4 * M_PI / 180.0) * ((float)data_ptr[i] * scaleFactor + scaleFactorOffset));
                                 }
                                 else if (processDataLenValuesInBytes == 2)
                                 {
-                                  uint16_t* data_ptr = (uint16_t*) data;
                                   for (int i = 0; i < numberOfItems; i++)
-                                    azimuthPtr[i] = (angle_min_rad + i * angle_inc_rad + (float)(1.0e-4 * M_PI / 180.0) * ((float)data_ptr[i] * scaleFactor + scaleFactorOffset));
+                                    azimuthPtr[i] = (angle_min_rad + i * angle_inc_rad + (float)(1.0e-4 * M_PI / 180.0) * ((float)read16(i) * scaleFactor + scaleFactorOffset));
                                 }
                                 // std::stringstream dbg_stream;
                                 // for (int i = 0; i < numberOfItems; i++)

@@ -68,7 +68,7 @@
 **   1 = dump all messages exported by sick_scan API
 ** For verification of messages exported by the sick_scan API:
 **   - Set VERIFY_API_MESSAGES 1
-**   - Run sick_scan_api_test in ROS-1 against lidar or emulator
+**   - Run sick_scan_api_test in native mode against lidar or emulator
 **   - Compare the dumped messages in the logfolder ("./log"):
 **     * files api_*_impl.log are generated in api_impl,
 **     * files api_*_test.log are received via sick_scan_api and converted back to ros messages
@@ -83,7 +83,6 @@
 #define DUMP_API_LFEREC_MESSAGE(postfix,msg)               SickScanApiDump::dumpMessage("log", "api_lferec", postfix, msg);
 #define DUMP_API_LIDOUTPUTSTATE_MESSAGE(postfix,msg)       SickScanApiDump::dumpMessage("log", "api_lidoutputstate", postfix, msg);
 #define DUMP_API_RADARSCAN_MESSAGE(postfix,msg)            SickScanApiDump::dumpMessage("log", "api_radarscan", postfix, msg);
-#define DUMP_API_LDMRSOBJECTARRAY_MESSAGE(postfix,msg)     SickScanApiDump::dumpMessage("log", "api_ldmrsobjects", postfix, msg);
 #define DUMP_API_VISUALIZATIONMARKER_MESSAGE(postfix,msg)  SickScanApiDump::dumpMessage("log", "api_marker", postfix, msg);
 
 #else
@@ -93,7 +92,6 @@
 #define DUMP_API_LFEREC_MESSAGE(postfix,msg)
 #define DUMP_API_LIDOUTPUTSTATE_MESSAGE(postfix,msg)
 #define DUMP_API_RADARSCAN_MESSAGE(postfix,msg)
-#define DUMP_API_LDMRSOBJECTARRAY_MESSAGE(postfix,msg)
 #define DUMP_API_VISUALIZATIONMARKER_MESSAGE(postfix,msg)
 
 #endif

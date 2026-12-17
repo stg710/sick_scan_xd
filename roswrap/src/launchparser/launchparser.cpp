@@ -121,9 +121,10 @@ std::vector<paramEntryAscii> getParamList(TiXmlNode *paramList)
   std::vector<paramEntryAscii> tmpList;
 
 
-  TiXmlElement *paramEntry = (TiXmlElement *)paramList->FirstChild("param"); // first child
-  while (paramEntry)
+  TiXmlNode *paramEntryNode = paramList->FirstChild("param"); // first child
+  while (paramEntryNode)
   {
+    TiXmlElement *paramEntry = paramEntryNode->ToElement();
     std::string nameVal = "";
     std::string typeVal = "";
     std::string valueVal = "";
@@ -134,7 +135,7 @@ std::vector<paramEntryAscii> getParamList(TiXmlNode *paramList)
     bool maxValFnd = false;
     // is this a param-node?
     // if this is valid than process attributes
-    const char *entryVal = paramEntry->Value();
+    const char *entryVal = paramEntryNode->Value();
     bool searchAttributes = true;
     if (strcmp(entryVal,"param") == 0)
     {
@@ -144,7 +145,7 @@ std::vector<paramEntryAscii> getParamList(TiXmlNode *paramList)
     {
       searchAttributes = false;
     }
-    if (paramEntry->Type() == TiXmlNode::TINYXML_ELEMENT)
+    if (paramEntryNode->Type() == TiXmlNode::TINYXML_ELEMENT)
     {
       // expected value
     }
@@ -152,9 +153,9 @@ std::vector<paramEntryAscii> getParamList(TiXmlNode *paramList)
     {
       searchAttributes = false;
     }
-    if (searchAttributes)
+    if (searchAttributes && paramEntry)
     {
-      for (TiXmlAttribute* node = paramEntry->FirstAttribute(); ; node = node->Next())
+      for (TiXmlAttribute* node = paramEntry->FirstAttribute(); node; node = node->Next())
       {
         const char *tag = node->Name();
         const char *val = node->Value();
@@ -198,7 +199,7 @@ std::vector<paramEntryAscii> getParamList(TiXmlNode *paramList)
       tmpEntry.setPointerToXmlNode(paramEntry);
       tmpList.push_back(tmpEntry);
     }
-    paramEntry = (TiXmlElement *)paramEntry->NextSibling();  // go to next sibling
+    paramEntryNode = paramEntryNode->NextSibling();  // go to next sibling
   }
 
   return(tmpList);
@@ -223,14 +224,15 @@ bool LaunchParser::parseFile(std::string launchFileFullName, std::vector<std::st
   if (node != NULL)
   {
     std::map<std::string, std::string> default_args;
-    TiXmlElement *arg_node = (TiXmlElement *)node->FirstChild("arg");
+    TiXmlNode *arg_node = node->FirstChild("arg");
     while(arg_node)
     {
-      if(strcmp(arg_node->Value(), "arg") == 0 && arg_node->Type() == TiXmlNode::TINYXML_ELEMENT)
+      TiXmlElement *arg_element = arg_node->ToElement();
+      if(arg_element && strcmp(arg_node->Value(), "arg") == 0)
       {
         // parse default arguments, f.e. <arg name="hostname" default="192.168.0.1"/>
-        const char* p_attr_name = arg_node->Attribute("name");
-        const char* p_attr_default = arg_node->Attribute("default");
+        const char* p_attr_name = arg_element->Attribute("name");
+        const char* p_attr_default = arg_element->Attribute("default");
         if(p_attr_name && p_attr_default)
         {
           std::string attr_name(p_attr_name), attr_default(p_attr_default);
@@ -238,7 +240,7 @@ bool LaunchParser::parseFile(std::string launchFileFullName, std::vector<std::st
           ROS_INFO_STREAM("LaunchParser::parseFile(" << launchFileFullName << "): default_args[\"" << attr_name << "\"]=\"" << default_args[attr_name] << "\"");
         }
       }
-      arg_node = (TiXmlElement *)arg_node->NextSibling();  // go to next sibling
+      arg_node = arg_node->NextSibling();  // go to next sibling
     }
 
     // Parse optional group for param "scanner_type"

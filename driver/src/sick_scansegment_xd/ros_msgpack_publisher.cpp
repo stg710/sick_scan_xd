@@ -278,24 +278,6 @@ sick_scansegment_xd::RosMsgpackPublisher::RosMsgpackPublisher(const std::string&
 		m_publisher_imu_initialized = true;
 		ROS_INFO_STREAM("RosMsgpackPublisher: publishing Imu messages on topic \"" << m_publisher_imu->get_topic_name() << "\"");
 	}
-#elif defined __ROS_VERSION && __ROS_VERSION > 0 // ROS-1 publisher
-	int qos = 16 * 12 * 3; // 16 layers, 12 segments, 3 echos
-	int qos_val = -1;
-	rosDeclareParam(m_node, "ros_qos", qos_val);
-	rosGetParam(m_node, "ros_qos", qos_val);
-	if (qos_val >= 0)
-			qos = qos_val;
-	m_publisher_laserscan_segment = m_node->advertise<ros_sensor_msgs::LaserScan>(config.publish_laserscan_segment_topic, qos);
-	ROS_INFO_STREAM("RosMsgpackPublisher: publishing LaserScan segment messages on topic \"" << config.publish_laserscan_segment_topic << "\"");
-	m_publisher_laserscan_360 = m_node->advertise<ros_sensor_msgs::LaserScan>(config.publish_laserscan_fullframe_topic, qos);
-	ROS_INFO_STREAM("RosMsgpackPublisher: publishing LaserScan fullframe messages on topic \"" << config.publish_laserscan_fullframe_topic << "\"");
-
-	if (config.imu_enable)
-	{
-		m_publisher_imu = m_node->advertise<ros_sensor_msgs::Imu>(imu_topic, qos);
-		m_publisher_imu_initialized = true;
-		ROS_INFO_STREAM("RosMsgpackPublisher: publishing Imu messages on topic \"" << config.imu_topic << "\"");
-	}
 #endif
   sick_scan_xd::setImuTopic(imu_topic);
 
@@ -381,8 +363,6 @@ sick_scansegment_xd::RosMsgpackPublisher::RosMsgpackPublisher(const std::string&
 		  custom_pointcloud_cfg.print();
 #if defined __ROS_VERSION && __ROS_VERSION > 1 // ROS-2 publisher
 			custom_pointcloud_cfg.publisher() = create_publisher<PointCloud2Msg>(custom_pointcloud_cfg.topic(), qos);
-#elif defined __ROS_VERSION && __ROS_VERSION > 0 // ROS-1 publisher
-			custom_pointcloud_cfg.publisher() = m_node->advertise<PointCloud2Msg>(custom_pointcloud_cfg.topic(), qos);
 #endif
 			m_custom_pointclouds_cfg.push_back(custom_pointcloud_cfg);
 		}

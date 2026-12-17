@@ -62,15 +62,6 @@
 #include <vector>
 
 #include <sick_scan/sick_ros_wrapper.h>
-#include <sick_scan/sick_nav_scandata.h>
-
-// forward declaration of SickLdmrsObjectArray required for LdmrsObjectArray listener
-#if __ROS_VERSION == 2 // ROS-2 (Linux or Windows)
-#include <sick_scan_xd/msg/sick_ldmrs_object_array.hpp>
-#else
-#include <sick_scan_xd/SickLdmrsObjectArray.h>
-#endif
-
 namespace sick_scan_xd
 {
     struct PointCloud2withEcho
@@ -91,10 +82,8 @@ namespace sick_scan_xd
     typedef void(* ImuCallback)(rosNodePtr handle, const ros_sensor_msgs::Imu* msg);
     typedef void(* LIDoutputstateCallback)(rosNodePtr handle, const sick_scan_msg::LIDoutputstateMsg* msg);
     typedef void(* LFErecCallback)(rosNodePtr handle, const sick_scan_msg::LFErecMsg* msg);
-    typedef void(* SickLdmrsObjectArrayCallback)(rosNodePtr handle, const sick_scan_msg::SickLdmrsObjectArray* msg);
     typedef void(* RadarScanCallback)(rosNodePtr handle, const sick_scan_msg::RadarScan* msg);
     typedef void(* VisualizationMarkerCallback)(rosNodePtr handle, const ros_visualization_msgs::MarkerArray* msg);
-    typedef void(* NAV350mNPOSDataCallback)(rosNodePtr handle, const NAV350mNPOSData* msg);
 
     void addCartesianPointcloudListener(rosNodePtr handle, PointCloud2Callback listener);
     void notifyCartesianPointcloudListener(rosNodePtr handle, const PointCloud2withEcho* msg);
@@ -127,11 +116,6 @@ namespace sick_scan_xd
     const std::string& getLFErecTopic();
     void setLFErecTopic(const std::string& topic);
     
-    void addLdmrsObjectArrayListener(rosNodePtr handle, SickLdmrsObjectArrayCallback listener);
-    void notifyLdmrsObjectArrayListener(rosNodePtr handle, const sick_scan_msg::SickLdmrsObjectArray* msg);
-    void removeLdmrsObjectArrayListener(rosNodePtr handle, SickLdmrsObjectArrayCallback listener);
-    bool isLdmrsObjectArrayListenerRegistered(rosNodePtr handle, SickLdmrsObjectArrayCallback listener);
-
     void addRadarScanListener(rosNodePtr handle, RadarScanCallback listener);
     void notifyRadarScanListener(rosNodePtr handle, const sick_scan_msg::RadarScan* msg);
     void removeRadarScanListener(rosNodePtr handle, RadarScanCallback listener);
@@ -145,11 +129,6 @@ namespace sick_scan_xd
     bool isVisualizationMarkerListenerRegistered(rosNodePtr handle, VisualizationMarkerCallback listener);
     const std::string& getVisualizationMarkerTopic();
     void setVisualizationMarkerTopic(const std::string& topic);
-
-    void addNavPoseLandmarkListener(rosNodePtr handle, NAV350mNPOSDataCallback listener);
-    void notifyNavPoseLandmarkListener(rosNodePtr handle, NAV350mNPOSData* navdata);
-    void removeNavPoseLandmarkListener(rosNodePtr handle, NAV350mNPOSDataCallback listener);
-    bool isNavPoseLandmarkListenerRegistered(rosNodePtr handle, NAV350mNPOSDataCallback listener);
 
     /*
     *  Callback template for registration and deregistration of callbacks incl. notification of listeners
@@ -365,9 +344,7 @@ namespace sick_scan_xd
     typedef SickWaitForMessageHandler<rosNodePtr, sick_scan_msg::LFErecMsg>            WaitForLFErecMessageHandler;
     typedef SickWaitForMessageHandler<rosNodePtr, sick_scan_msg::LIDoutputstateMsg>    WaitForLIDoutputstateMessageHandler;
     typedef SickWaitForMessageHandler<rosNodePtr, sick_scan_msg::RadarScan>            WaitForRadarScanMessageHandler;
-    typedef SickWaitForMessageHandler<rosNodePtr, sick_scan_msg::SickLdmrsObjectArray> WaitForLdmrsObjectArrayMessageHandler;
     typedef SickWaitForMessageHandler<rosNodePtr, ros_visualization_msgs::MarkerArray> WaitForVisualizationMarkerMessageHandler;
-    typedef SickWaitForMessageHandler<rosNodePtr, sick_scan_xd::NAV350mNPOSData>       WaitForNAVPOSDataMessageHandler;
 
 }   // namespace sick_scan_xd
 #endif // __SICK_GENERIC_CALLBACK_H_INCLUDED

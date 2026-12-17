@@ -405,7 +405,7 @@ private:
 
 	// Receive buffer
 	UINT32 m_numberOfBytesInReceiveBuffer; ///< Number of bytes in buffer
-	UINT8 m_receiveBuffer[25000]; ///< Low-Level receive buffer for all data (25000 should be enough for NAV300 Events)
+	UINT8 m_receiveBuffer[25000];
 
 	// TCP
 	Tcp m_tcp;

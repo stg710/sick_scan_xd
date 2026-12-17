@@ -311,7 +311,7 @@ sick_scan_xd::test::TestServerColaMsg::TestServerColaMsg(rosNodePtr nh, double s
  * If data available, this function returns after a complete message has been received, or an error occured.
  * @param[in] tcp_client_socket socket to read from
  * @param[out] message cola telegram received from client (without the leading <STX> or trailing <ETX> bytes)
- * @param[out] is_binary always true for LDMRS
+ * @param[out] is_binary true for binary telegrams
  * @return true, if a cola telegram has been received, false otherwise
  */
 bool sick_scan_xd::test::TestServerColaMsg::receiveMessage(sick_scan_xd::ServerSocket & tcp_client_socket, std::vector<uint8_t> & cola_telegram, bool & is_binary)

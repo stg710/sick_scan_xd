@@ -96,10 +96,7 @@ int main(int argc, char** argv)
   // Subscribe to sim_loc_driver messages to monitor sim_loc_driver in error simulation mode
   std::string result_telegrams_topic = "/sick_scan/driver/result_telegrams";      // default topic to publish result port telegram messages (type SickLocResultPortTelegramMsg)
   ROS::param<std::string>(nh, "/sick_scan/driver/result_telegrams_topic", result_telegrams_topic, result_telegrams_topic);
-#if defined __ROS_VERSION && __ROS_VERSION == 1
-  sick_scan_xd::SickLocResultPortTelegramMsgSubscriber result_telegram_subscriber 
-    = ROS_CREATE_SUBSCRIBER(nh, sick_scan_xd::SickLocResultPortTelegramMsg, result_telegrams_topic, &sick_scan_xd::TestServerThread::messageCbResultPortTelegrams, &test_server_thread);
-#elif defined __ROS_VERSION && __ROS_VERSION == 2
+#if defined __ROS_VERSION && __ROS_VERSION == 2
   sick_scan_xd::SickLocResultPortTelegramMsgSubscriber result_telegram_subscriber
     = ROS_CREATE_SUBSCRIBER(nh, sick_scan_xd::SickLocResultPortTelegramMsg, result_telegrams_topic, &sick_scan_xd::TestServerThread::messageCbResultPortTelegramsROS2, &test_server_thread);
 #endif

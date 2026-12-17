@@ -124,7 +124,6 @@ enum Sourcetype
 	Sourcetype_Unknown 				= 0x0000,
 	
 	// Devices = 0x0001 - 0x0FFF
-	Sourcetype_LDMRS				= 0x0003,
 
 	// Applications = 0x1000 - 0x1FFF
 	Sourcetype_MrsApp				= 0x1002,

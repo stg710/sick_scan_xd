@@ -65,12 +65,10 @@
 #pragma warning(disable: 4267)
 #endif
 
+#include <stdexcept>
 #include <sick_scan/sick_ros_wrapper.h>
 #include <sick_scan/sick_scan_xd_version.h>
 #include "softwarePLL.h"
-#if defined LDMRS_SUPPORT && LDMRS_SUPPORT > 0
-#include <sick_scan/ldmrs/sick_ldmrs_node.h>
-#endif
 #if defined SCANSEGMENT_XD_SUPPORT && SCANSEGMENT_XD_SUPPORT > 0
 #include "sick_scansegment_xd/scansegment_threads.h"
 #endif
@@ -82,9 +80,7 @@
 #include <sick_scan/sick_tf_publisher.h>
 
 #include "launchparser.h"
-#if __ROS_VERSION != 1 // launchparser for native Windows/Linux and ROS-2
 #define USE_LAUNCHPARSER // settings and parameter by LaunchParser
-#endif
 
 #define _USE_MATH_DEFINES
 
@@ -95,6 +91,8 @@
 #include <cstdlib>
 #include <exception>
 #include <csignal>
+#include <atomic>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -116,7 +114,20 @@ static bool s_isInitialized = false;
 static sick_scan_xd::SickScanCommonTcp *s_scanner = NULL;
 
 static std::string versionInfo = std::string(SICK_SCAN_XD_VERSION) + GITHASH_STR + GITINFO_STR;
-static bool s_shutdownSignalReceived = false;
+static std::atomic<bool> s_shutdownSignalReceived{false};
+static std::atomic<bool> s_workerFinished{false};
+static_assert(ATOMIC_BOOL_LOCK_FREE == 2, "Signal handling requires lock-free bool atomics");
+
+// A signal can interrupt the scanner thread itself. Never log, lock or join here.
+void rosSignalHandler(int) noexcept
+{
+  s_shutdownSignalReceived.store(true, std::memory_order_relaxed);
+}
+
+bool scannerWorkerFinished()
+{
+  return s_workerFinished.load();
+}
 
 static std::mutex g_diag_mutex;  // Mutex to protect notifier call
 
@@ -135,27 +146,30 @@ void mainGenericLaserInternal(int argc, char **argv, std::string nodeName, rosNo
 class GenericLaserCallable
 {
 public:
-  GenericLaserCallable(int _argc, char** _argv, std::string _nodeName, rosNodePtr _nhPriv, int* _exit_code)
-  : argc(_argc), argv(_argv), nodeName(_nodeName), nhPriv(_nhPriv), exit_code(_exit_code)
+  GenericLaserCallable(int _argc, char** _argv, std::string _nodeName, rosNodePtr _nhPriv)
+  : argc(_argc), argv(_argv), nodeName(_nodeName), nhPriv(_nhPriv), exit_code(sick_scan_xd::ExitSuccess)
   {
     generic_laser_thread = new std::thread(&GenericLaserCallable::mainGenericLaserCb, this);
   }
   void mainGenericLaserCb(void)
   {
-    mainGenericLaserInternal(argc, argv, nodeName, nhPriv, false, *exit_code);
+    mainGenericLaserInternal(argc, argv, nodeName, nhPriv, false, exit_code);
+    s_workerFinished.store(true);
   }
   void join(void)
   {
     if(generic_laser_thread && generic_laser_thread->joinable())
     {
       generic_laser_thread->join();
+      delete generic_laser_thread;
+      generic_laser_thread = nullptr;
     }
   }
   int argc;
   char** argv;
   std::string nodeName;
   rosNodePtr nhPriv;
-  int* exit_code;
+  int exit_code;
   std::thread* generic_laser_thread;
 };
 
@@ -212,23 +226,6 @@ bool stopScannerAndExit(bool force_immediate_shutdown)
 bool shutdownSignalReceived()
 {
  return s_shutdownSignalReceived;
-}
-
-void rosSignalHandler(int signalRecv)
-{
-  ROS_INFO_STREAM("Caught signal " << signalRecv << "\n");
-  ROS_INFO_STREAM("good bye\n");
-  ROS_INFO_STREAM("You are leaving the following version of this node:\n");
-  ROS_INFO_STREAM(getVersionInfo() << "\n");
-  s_shutdownSignalReceived = true;
-  ROS_INFO_STREAM("sick_generic_laser: stop and exit (line " << __LINE__ << ")");
-  std::this_thread::sleep_for(std::chrono::milliseconds(100));
-  stopScannerAndExit(true);
-  ROS_INFO_STREAM("sick_generic_laser: exit (line " << __LINE__ << ")");
-  std::this_thread::sleep_for(std::chrono::milliseconds(100));
-  std::cout << "sick_generic_laser: exit (line " << __LINE__ << ")" << std::endl;
-  rosShutdown();
-  std::cout << "sick_generic_laser: exit (line " << __LINE__ << ")" << std::endl;
 }
 
 /**
@@ -839,35 +836,6 @@ void mainGenericLaserInternal(int argc, char **argv, std::string nodeName, rosNo
   rosGetParam(nhPriv, "frame_id", frame_id);
 
   setDiagnosticStatus(SICK_DIAGNOSTIC_STATUS::INIT, "sick_scan_xd initializing " + hostname + ":" + port);
-  if(scannerName == "sick_ldmrs")
-  {
-#if defined LDMRS_SUPPORT && LDMRS_SUPPORT > 0
-    ROS_INFO("Initializing LDMRS...");
-    sick_scan_xd::SickLdmrsNode ldmrs;
-    exit_code = ldmrs.init(nhPriv, hostname, frame_id);
-    if(exit_code != sick_scan_xd::ExitSuccess)
-    {
-      ROS_ERROR("LDMRS initialization failed.");
-      exit_code = sick_scan_xd::ExitError;
-      return;
-    }
-    ROS_INFO("LDMRS initialized.");
-    setDiagnosticStatus(SICK_DIAGNOSTIC_STATUS::OK, "");
-    // Run event loop
-    // rosSpin(nhPriv);
-    while(rosOk()) // return after signal, while rosSpin runs in sick_generic_caller
-    {
-      std::this_thread::sleep_for(std::chrono::seconds(1));
-    }
-    exit_code = sick_scan_xd::ExitSuccess;
-    return;
-#else
-    ROS_ERROR("LDMRS not supported. Please build sick_scan_xd with option LDMRS_SUPPORT");
-    exit_code = sick_scan_xd::ExitError;
-    return;
-#endif
-  }
-
   // Optional timestamp mode:
   // TICKS_TO_SYSTEM_TIMESTAMP = 0, // default: convert lidar ticks in microseconds to system timestamp by software-pll
   // TICKS_TO_MICROSEC_OFFSET_TIMESTAMP = 1 // optional tick-mode: convert lidar ticks in microseconds to timestamp by 1.0e-6*(curtick-firstTick)+firstSystemTimestamp;
@@ -877,11 +845,21 @@ void mainGenericLaserInternal(int argc, char **argv, std::string nodeName, rosNo
   rosGetParam(nhPriv, "tick_to_timestamp_mode", tick_to_timestamp_mode);
   SoftwarePLL::instance().setTicksToTimestampMode(tick_to_timestamp_mode);
 
-  // Start TF publisher
+  std::unique_ptr<sick_scan_xd::SickGenericParser> parserOwner;
+  try
+  {
+    parserOwner.reset(new sick_scan_xd::SickGenericParser(scannerName));
+  }
+  catch (const std::invalid_argument& error)
+  {
+    ROS_ERROR_STREAM(error.what());
+    exit_code = sick_scan_xd::ExitError;
+    return;
+  }
+
+  auto* parser = parserOwner.get();
   sick_scan_xd::SickTransformPublisher tf_publisher(nhPriv);
   tf_publisher.run();
-
-  sick_scan_xd::SickGenericParser* parser = new sick_scan_xd::SickGenericParser(scannerName);
 
   if (parser->isSegmentLidar(scannerName))
   {
@@ -949,18 +927,7 @@ void mainGenericLaserInternal(int argc, char **argv, std::string nodeName, rosNo
     }
     else
     {
-      if (parser->getCurrentParamPtr()->getNumberOfLayers() > 4)
-      {
-          rosSetParam(nhPriv, "sopas_protocol_type", true);
-        use_binary_protocol = true;
-        ROS_WARN("This scanner type does not support ASCII communication.\n"
-                 "Binary communication has been activated.\n"
-                 "The parameter \"sopas_protocol_type\" has been set to \"True\".");
-      }
-      else
-      {
-        ROS_INFO("ASCII protocol activated");
-      }
+      ROS_INFO("ASCII protocol activated");
     }
     parser->getCurrentParamPtr()->setUseBinaryProtocol(use_binary_protocol);
   }
@@ -1034,7 +1001,7 @@ void mainGenericLaserInternal(int argc, char **argv, std::string nodeName, rosNo
         }
         else
         {
-          ROS_ERROR("TCP is not switched on. Probably hostname or port not set. Use roslaunch to start node.");
+          ROS_ERROR("TCP is not switched on. Probably hostname or port not set. Check the launch file.");
           exit(-1);
         }
 
@@ -1124,6 +1091,8 @@ void mainGenericLaserInternal(int argc, char **argv, std::string nodeName, rosNo
         break;
     }
   }
+  if (shutdownSignalReceived() && s_scanner && s_isInitialized && s_runState != scanner_finalize)
+    s_scanner->stopScanData(true);
   printf("sick_generic_laser: leaving main loop...");
   setDiagnosticStatus(SICK_DIAGNOSTIC_STATUS::EXIT, "sick_scan_xd exit");
 
@@ -1134,7 +1103,6 @@ void mainGenericLaserInternal(int argc, char **argv, std::string nodeName, rosNo
   DELETE_PTR(pointcloud_monitor);
   DELETE_PTR(services);
   DELETE_PTR(s_scanner); // close connnect
-  DELETE_PTR(parser); // close parser
   return;
 }
 
@@ -1150,15 +1118,18 @@ void mainGenericLaserInternal(int argc, char **argv, std::string nodeName, rosNo
 */
 bool startGenericLaser(int argc, char **argv, std::string nodeName, rosNodePtr nhPriv, int* exit_code)
 {
+  if (exit_code != nullptr)
+    *exit_code = sick_scan_xd::ExitSuccess;
   if (s_generic_laser_thread == 0)
   {
     s_isInitialized = false;
     s_scanner = NULL;
     s_shutdownSignalReceived = false;
+    s_workerFinished.store(false);
     s_status_code = SICK_DIAGNOSTIC_STATUS::INIT;
     s_status_message = "";
     s_runState = scanner_init;
-    s_generic_laser_thread = new GenericLaserCallable(argc, argv, nodeName, nhPriv, exit_code);
+    s_generic_laser_thread = new GenericLaserCallable(argc, argv, nodeName, nhPriv);
   }
   return (s_generic_laser_thread != 0);
 }
@@ -1166,14 +1137,17 @@ bool startGenericLaser(int argc, char **argv, std::string nodeName, rosNodePtr n
 /*!
 \brief Waits until all GenericLaser jobs finished.
 */
-void joinGenericLaser(void)
+int joinGenericLaser(void)
 {
   if (s_generic_laser_thread != 0)
   {
     s_generic_laser_thread->join();
+    const int exit_code = s_generic_laser_thread->exit_code;
     delete s_generic_laser_thread;
     s_generic_laser_thread = 0;
+    return exit_code;
   }
+  return sick_scan_xd::ExitSuccess;
 }
 
 /*!
@@ -1189,44 +1163,4 @@ int mainGenericLaser(int argc, char **argv, std::string nodeName, rosNodePtr nhP
   int result;
   mainGenericLaserInternal(argc, argv, nodeName, nhPriv, true, result);
   return result;
-}
-
-// Send odometry data to NAV350
-#include "sick_scan_api.h"
-#include "sick_scan/sick_nav_scandata_parser.h"
-int32_t SickScanApiNavOdomVelocityImpl(SickScanApiHandle apiHandle, SickScanNavOdomVelocityMsg* src_msg) // odometry data in nav coordinates
-{
-  if(s_scanner)
-  {
-    sick_scan_msg::NAVOdomVelocity nav_msg;
-    nav_msg.vel_x = src_msg->vel_x;
-    nav_msg.vel_y = src_msg->vel_y;
-    nav_msg.omega = src_msg->omega;
-    nav_msg.timestamp = src_msg->timestamp;
-    nav_msg.coordbase = src_msg->coordbase;
-    s_scanner->messageCbNavOdomVelocity(nav_msg);
-    return SICK_SCAN_API_SUCCESS;
-  }
-  return SICK_SCAN_API_ERROR;
-}
-int32_t SickScanApiOdomVelocityImpl(SickScanApiHandle apiHandle, SickScanOdomVelocityMsg* src_msg) // odometry data in system coordinates
-{
-  if(s_scanner && s_scanner->getCurrentParamPtr() && SoftwarePLL::instance().IsInitialized())
-  {
-    sick_scan_msg::NAVOdomVelocity nav_msg;
-    nav_msg.vel_x = src_msg->vel_x;
-    nav_msg.vel_y = src_msg->vel_y;
-    double angle_shift = -1.0 * s_scanner->getCurrentParamPtr()->getScanAngleShift();
-    sick_scan_xd::rotateXYbyAngleOffset(nav_msg.vel_x, nav_msg.vel_y, angle_shift); // Convert to velocity in lidar coordinates in m/s
-    nav_msg.omega = src_msg->omega; // angular velocity in radians/s
-    nav_msg.coordbase = 0; // 0 = local coordinate system of the NAV350
-    SoftwarePLL::instance().convSystemtimeToLidarTimestamp(src_msg->timestamp_sec, src_msg->timestamp_nsec, nav_msg.timestamp);
-    s_scanner->messageCbNavOdomVelocity(nav_msg);
-    return SICK_SCAN_API_SUCCESS;
-  }
-  else
-  {
-    ROS_WARN_STREAM("## ERROR SickScanCommon::messageCbRosOdom(): SoftwarePLL not yet ready, timestamp can not be converted from system time to lidar time, odometry message ignored.");
-  }
-  return SICK_SCAN_API_ERROR;
 }

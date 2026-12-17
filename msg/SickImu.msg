@@ -4,10 +4,8 @@
 # The accuracy measures for Lienar acceleration and angular velocity are abitre values, where higher values are better.
 # 
 #
-#Header header  # ROS1
 std_msgs/Header header  # ROS2
 
-#sensor_msgs/Imu Imu # ROS1
 sensor_msgs/Imu imu  # ROS2
 #IMU Message
 

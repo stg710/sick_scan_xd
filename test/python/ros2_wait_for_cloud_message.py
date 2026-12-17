@@ -1,6 +1,5 @@
 # ros2_wait_for_cloud_message.py subscribes to topic "/cloud" on ROS2, receives 10 messages and exits.
-# Replacement for missing "rostopic echo -n 10 /cloud" (ROS1), since ROS2 does not support parameter "-n 10" or something equivalent
-# Taken from https://docs.ros.org/en/foxy/Tutorials/Writing-A-Simple-Py-Publisher-And-Subscriber.html
+# Taken from https://docs.ros.org/en/jazzy/Tutorials/Writing-A-Simple-Py-Publisher-And-Subscriber.html
 
 import rclpy
 from rclpy.node import Node

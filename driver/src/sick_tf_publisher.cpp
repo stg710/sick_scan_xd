@@ -63,7 +63,7 @@
 namespace sick_scan_xd
 {
   /*
-  ** @brief On ROS-1 and ROS-2, SickTransformPublisher publishes TF messsages to map a given base frame
+  ** @brief On ROS 2, SickTransformPublisher publishes TF messsages to map a given base frame
   **        (i.e. base coordinates system) to the lidar frame (i.e. lidar coordinates system) and vice versa.
   **
   **        The default base frame id is "map" (which is the default frame in rviz).
@@ -172,9 +172,7 @@ namespace sick_scan_xd
     tf_message.transform.rotation.y = q.y();
     tf_message.transform.rotation.z = q.z();
     tf_message.transform.rotation.w = q.w();
-#   if __ROS_VERSION == 1
-    tf2_ros::TransformBroadcaster tf_broadcaster;
-#   elif __ROS_VERSION == 2
+#if __ROS_VERSION == 2
     tf2_ros::TransformBroadcaster tf_broadcaster(nh);
 #   endif
     while (rosOk() && tf_publish_thread_running)

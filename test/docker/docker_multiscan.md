@@ -14,7 +14,7 @@ Step-by-step instructions for creating a new Docker test for multiScan100 LiDARs
     ```
     mkdir ./src/sick_scan_xd/test/docker/data
     pushd ./src/sick_scan_xd/test/docker/data
-    unzip ../data.zip .
+    unzip ../data.zip "multiscan_*" "20260518_multiscan_*"
     popd
     ```
 
@@ -62,7 +62,6 @@ Step-by-step instructions for creating a new Docker test for multiScan100 LiDARs
 * Generate reference data for subsequent Docker tests:
    `python3 ./src/sick_scan_xd/test/docker/python/sick_scan_xd_simu.py --ros=humble --save_messages_jsonfile=20260518_multiscan_01_ref.json --cfg=./src/sick_scan_xd/test/docker/data/multiscan_compact_test01_cfg.json`
 
-   Replace the option `--ros=humble` with `--ros=foxy` if required.
 
    At the end, warnings will be printed (test failed). This is expected and can be ignored because the test cannot yet verify the new recording against the newly generated reference data.
 
@@ -111,7 +110,6 @@ Step-by-step instructions for creating a new Docker test for multiScan100 LiDARs
     pkill -f sick
     ```
 
-    Replace the option `--ros=humble` with `--ros=foxy` if required.
 
     This is the same command as before, now using the updated configuration (including the new reference data) and without option `--save_messages_jsonfile`.
 
@@ -145,7 +143,6 @@ Step-by-step instructions for creating a new Docker test for multiScan100 LiDARs
     docker image ls ${dockerimage}
     ```
 
-    Replace `humble` with `foxy` if required (optional, humble inside the Docker container also works if only foxy is installed locally).
 
 ## Run Docker Test
 

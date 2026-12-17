@@ -1,8 +1,6 @@
 # Definition of ROS service FieldSetRead for TiM7xx and TiM7xxS devices:
 # Read FieldSetSelectionMethod and ActiveFieldSet
 #
-# Example call (ROS1):
-# rosservice call /sick_tim_7xx/FieldSetRead "{}"
 #
 # Example call (ROS2):
 # ros2 service call /FieldSetRead sick_scan_xd/srv/FieldSetReadSrv "{}"

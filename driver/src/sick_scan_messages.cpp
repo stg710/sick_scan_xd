@@ -312,7 +312,7 @@ bool sick_scan_xd::SickScanMessages::parseLFErecMsg(const rosTime& timeStamp, ui
         uint8_t* msg_receiveBuffer = receiveBuffer;
         int msg_receiveLength = receiveLength;
 
-        // parse and convert LFErec messages, see https://github.com/SICKAG/libsick_ldmrs/blob/master/src/sopas/LdmrsSopasLayer.cpp lines 1414 ff.
+
         int msg_start_idx = 19;  // 4 byte STX + 4 byte payload_length + 11 byte "sSN LFErec " = 19 byte
         receiveBuffer += msg_start_idx;
         receiveLength -= msg_start_idx;

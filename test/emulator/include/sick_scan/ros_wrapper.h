@@ -1,7 +1,7 @@
 #include "sick_scan/sick_scan_base.h" /* Base definitions included in all header files, added by add_sick_scan_base_header.py. Do not edit this line. */
 /*
  * @brief ros_wrapper encapsulates the ROS API and switches ROS specific implementation
- * between ROS 1 and ROS 2.
+ * between native mode and ROS 2.
  *
  * Copyright (C) 2020 Ing.-Buero Dr. Michael Lehning, Hildesheim
  * Copyright (C) 2020 SICK AG, Waldkirch
@@ -66,9 +66,9 @@
 #include <sick_scan/rosconsole_simu.hpp>
 #endif
 
-#if defined __ROS_VERSION && __ROS_VERSION <= 1
+#if defined __ROS_VERSION && __ROS_VERSION == 0
 /*
- * Support for ROS 1 API
+ * Native compatibility layer
  */
 #include <ros/ros.h>
 #include <std_msgs/Header.h>
@@ -271,7 +271,7 @@ namespace sick_scan_xd
 
 namespace ROS
 {
-  using namespace ros; // map namespace ROS to ros in ROS1 and to rclcpp in ROS2, f.e. ROS::ok() to ROS::ok() in ROS1 and rclcpp::ok() in ROS2
+  using namespace ros; // map namespace ROS to ros in native mode and to rclcpp in ROS2, f.e. ROS::ok() to ROS::ok() in native mode and rclcpp::ok() in ROS2
   typedef ros::NodeHandle* NodePtr;
 
   template<typename T> bool param(ROS::NodePtr & node, const std::string & param_name, T& value, const T& default_value)
@@ -285,7 +285,7 @@ namespace ROS
     #endif
   }
   
-  /** ROS1-/ROS2-compatible shortcut for ros::spin(); */
+  /** native mode-/ROS2-compatible shortcut for ros::spin(); */
   void spin(ROS:: NodePtr nh = 0);
 
 } // namespace ROS
@@ -298,7 +298,7 @@ namespace ROS
 
 #define ROS_CREATE_SUBSCRIBER(nh,msgtype,topic,cbfunction,cbobject) nh->subscribe(topic,1,cbfunction,cbobject)
 
-#define NSEC nsec // maps nanoseconds in std_msgs::Header::stamp to stamp.nsec in ROS1 resp. stamp.nanosec in ROS2
+#define NSEC nsec // maps nanoseconds in std_msgs::Header::stamp to stamp.nsec in native mode resp. stamp.nanosec in ROS2
 
 #elif defined __ROS_VERSION && __ROS_VERSION == 2
 /*
@@ -388,22 +388,22 @@ namespace ROS
 
 namespace geometry_msgs
 {
-  using namespace msg; // maps ROS2-namespace geometry_msgs::msg to ROS1-namespace geometry_msgs, f.e. geometry_msgs::Point works on both ROS1 and ROS2
+  using namespace msg; // maps ROS2-namespace geometry_msgs::msg to native mode-namespace geometry_msgs, f.e. geometry_msgs::Point works on both native mode and ROS2
 }
 
 namespace sensor_msgs
 {
-  using namespace msg; // maps ROS2-namespace sensor_msgs::msg to ROS1-namespace sensor_msgs, f.e. sensor_msgs::PointCloud2 works on both ROS1 and ROS2
+  using namespace msg; // maps ROS2-namespace sensor_msgs::msg to native mode-namespace sensor_msgs, f.e. sensor_msgs::PointCloud2 works on both native mode and ROS2
 }
 
 namespace nav_msgs
 {
-  using namespace msg; // maps ROS2-namespace nav_msgs::msg to ROS1-namespace nav_msgs, f.e. nav_msgs::Odometry works on both ROS1 and ROS2
+  using namespace msg; // maps ROS2-namespace nav_msgs::msg to native mode-namespace nav_msgs, f.e. nav_msgs::Odometry works on both native mode and ROS2
 }
 
 namespace std_msgs
 {
-  using namespace msg; // maps ROS2-namespace std_msgs::msg to ROS1-namespace std_msgs, f.e. std_msgs::Header works on both ROS1 and ROS2
+  using namespace msg; // maps ROS2-namespace std_msgs::msg to native mode-namespace std_msgs, f.e. std_msgs::Header works on both native mode and ROS2
 }
 
 namespace sick_scan_xd
@@ -536,7 +536,7 @@ namespace sick_scan_xd
 
 namespace ROS
 {
-  using namespace rclcpp; // map namespace ROS to ros in ROS1 and to rclcpp in ROS2, f.e. ROS::ok() to ros::ok() in ROS1 and rclcpp::ok() in ROS2
+  using namespace rclcpp; // map namespace ROS to ros in native mode and to rclcpp in ROS2, f.e. ROS::ok() to ros::ok() in native mode and rclcpp::ok() in ROS2
   typedef rclcpp::Node::SharedPtr NodePtr;
 
   template<typename T> bool param(ROS::NodePtr & node, const std::string & param_name, T& value, const T& default_value)
@@ -564,7 +564,7 @@ namespace ROS
     return false;
   }
 
-  /** ROS1-/ROS2-compatible shortcut for rclcpp::init(argc, argv); */
+  /** native mode-/ROS2-compatible shortcut for rclcpp::init(argc, argv); */
   void init(int argc, char** argv, const std::string nodename = "");
 
 } // namespace ROS
@@ -577,7 +577,7 @@ namespace ROS
 
 #define ROS_CREATE_SUBSCRIBER(nh,msgtype,topic,cbfunction,cbobject) nh->create_subscription<msgtype>(topic,10,std::bind(cbfunction,cbobject,std::placeholders::_1))
 
-#define NSEC nanosec // maps nanoseconds in std_msgs::Header::stamp to stamp.nsec in ROS1 resp. stamp.nanosec in ROS2
+#define NSEC nanosec // maps nanoseconds in std_msgs::Header::stamp to stamp.nsec in native mode resp. stamp.nanosec in ROS2
 
 #else
 #error __ROS_VERSION not defined, build with "--cmake-args -DROS_VERSION=1" or "--cmake-args -DROS_VERSION=2"
@@ -585,7 +585,7 @@ namespace ROS
 
 namespace ROS
 {
-  /** Creates a new ros node, shortcut for new ros::NodeHandle() on ROS1 resp. rclcpp::Node::make_shared(node_name) on ROS2 */
+  /** Creates a new ros node, shortcut for new ros::NodeHandle() on native mode resp. rclcpp::Node::make_shared(node_name) on ROS2 */
   ROS::NodePtr createNode(const std::string& node_name = "sick_scan_xd");
 
   /** Deletes a ros node */
@@ -594,7 +594,7 @@ namespace ROS
   /** Shortcut to replace ros::Duration(seconds).sleep() by std::thread */
   void sleep(double seconds);
 
-  /** Shortcut to return ros::Time::now() on ROS1 resp. rclcpp::Clock::now() on ROS2 */
+  /** Shortcut to return ros::Time::now() on native mode resp. rclcpp::Clock::now() on ROS2 */
   ROS::Time now(void);
 
   /** Splits a ROS::Duration into seconds and nanoseconds part */
@@ -603,28 +603,28 @@ namespace ROS
   /** Splits a ROS::Time into seconds and nanoseconds part */
   void splitTime(ROS::Time time, uint32_t& seconds, uint32_t& nanoseconds);
 
-  /** Shortcut to return ros::Time(msg_header->stamp.sec,msg_header->stamp.nsec) on ROS1 resp. rclcpp::Time(msg_header->stamp.sec,msg_header->stamp.nanosec) on ROS2 */
+  /** Shortcut to return ros::Time(msg_header->stamp.sec,msg_header->stamp.nsec) on native mode resp. rclcpp::Time(msg_header->stamp.sec,msg_header->stamp.nanosec) on ROS2 */
   ROS::Time timeFromHeader(const std_msgs::Header* msg_header);
 
-  /** Returns a time (type ros::Time on ROS1 resp. rclcpp::Time on ROS2) from a given amount of seconds.
+  /** Returns a time (type ros::Time on native mode resp. rclcpp::Time on ROS2) from a given amount of seconds.
    ** Note: ros::Time(1) initializes 1 second, while rclcpp::Time(1) initializes 1 nanosecond.
    ** Do not use the Time constructor with one parameter! Always use ROS::timeFromSec(seconds)
    ** or ROS::Time(int32_t seconds, uint32_t nanoseconds). */
   ROS::Time timeFromSec(double seconds);
 
-  /** Returns a duration (type ros::Duration on ROS1 resp. rclcpp::Duration on ROS2) from a given amount of seconds.
+  /** Returns a duration (type ros::Duration on native mode resp. rclcpp::Duration on ROS2) from a given amount of seconds.
    ** Note: ros::Duration(1) initializes 1 second, while rclcpp::Duration(1) initializes 1 nanosecond.
    ** Do not use the Duration constructor with one parameter! Always use ROS::durationFromSec(seconds)
    ** or ROS::Duration(int32_t seconds, uint32_t nanoseconds). */
   ROS::Duration durationFromSec(double seconds);
   
-  /** Shortcut to return ros::Duration::toSec() on ROS1 resp. rclcpp::Duration::seconds() on ROS2 */
+  /** Shortcut to return ros::Duration::toSec() on native mode resp. rclcpp::Duration::seconds() on ROS2 */
   double seconds(ROS::Duration duration);
 
   /** Shortcut to return the time in seconds since program start (first node started) */
   double secondsSinceStart(const ROS::Time& time);
 
-  /** Shortcut to return the timestamp in milliseconds from ROS1 resp. ROS2 time */
+  /** Shortcut to return the timestamp in milliseconds from native mode resp. ROS2 time */
   uint64_t timestampMilliseconds(const ROS::Time& time);
 
 } // namespace ROS

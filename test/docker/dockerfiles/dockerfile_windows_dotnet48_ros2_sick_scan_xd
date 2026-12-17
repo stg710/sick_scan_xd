@@ -1,7 +1,5 @@
-# Dockerfile for Windows docker images with .NET 4.8, nuget, buildtools (Visual Studio 2019 and 2022), chocolatey, cmake, python, ROS-2 (foxy/humble) and sick_scan_xd
+# Dockerfile for Windows docker images with .NET 4.8, nuget, buildtools (Visual Studio 2019 and 2022), chocolatey, cmake, python, ROS-2 (humble) and sick_scan_xd
 
-# FROM windows_dotnet48_ros2_develop
-# FROM windows_dotnet48_ros2_foxy
 FROM windows_dotnet48_ros2_humble
 
 # Restore the default Windows shell for correct batch processing.

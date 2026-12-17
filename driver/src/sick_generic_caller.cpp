@@ -76,9 +76,8 @@
 #endif
 #include "sick_scan/sick_generic_laser.h"
 #include "sick_scan/dataDumper.h"
-#include "sick_scan/helper/angle_compensator.h"
 
-#define MAX_NAME_LEN (1024)
+
 
 
 #include <algorithm> // for std::min
@@ -101,7 +100,6 @@ int main(int argc, char** argv)
 
     DataDumper::instance().writeToFileNameWhenBufferIsFull("/tmp/sickscan_debug.csv");
     char nameId[] = "__name:=";
-    char nameVal[MAX_NAME_LEN] = { 0 };
     char** argv_tmp; // argv_tmp[0][0] argv_tmp[0] identisch ist zu (*argv_tmp)
     int argc_tmp;
     std::string scannerName = "sick_scan";
@@ -117,7 +115,7 @@ int main(int argc, char** argv)
     char internalDebugTagVal[MAX_STR_LEN] = { 0 };
     char sensorEmulVal[MAX_STR_LEN] = { 0 };
 
-    if (argc == 1) // just for testing without calling by roslaunch
+    if (argc == 1)
     {
         strcpy(nameTagVal, "__name:=sick_tim_5xx");
         strcpy(logTagVal, "__log:=/tmp/tmp.log");
@@ -142,8 +140,7 @@ int main(int argc, char** argv)
     // Pass command line arguments to rclcpp.
     rclcpp::init(argc, argv);
 
-    // SICK-specific signal handling: uninstall default ROS handlers to let SICK SDK handle it
-    rclcpp::uninstall_signal_handlers();
+
 
     rclcpp::NodeOptions node_options;
     node_options.allow_undeclared_parameters(true);
@@ -187,24 +184,20 @@ int main(int argc, char** argv)
         RCLCPP_INFO(rclcpp::get_logger("sick_scan"), "-----------------------------------------------------------");
     }
 
-    // STANDARD PATH: Original logic for non-managed mode
+    rclcpp::uninstall_signal_handlers();
     rosNodePtr node = rclcpp::Node::make_shared("sick_scan", "", node_options);
 #else
   ros::init(argc, argv, scannerName, ros::init_options::NoSigintHandler);  // scannerName holds the node-name
-  // signal(SIGINT, rosSignalHandler);
   ros::NodeHandle nh("~");
   rosNodePtr node = &nh;
 #endif
-  signal(SIGINT, rosSignalHandler);  // SIGINT = 2, Ctrl-C or kill -2
-  signal(SIGTERM, rosSignalHandler); // SIGTERM = 15, default kill level
 
   ROS_INFO_STREAM(versionInfo);
   for (int i = 0; i < argc_tmp; i++)
   {
     if (strstr(argv_tmp[i], nameId) == argv_tmp[i])
     {
-      strcpy(nameVal, argv_tmp[i] + strlen(nameId));
-      scannerName = nameVal;
+      scannerName = argv_tmp[i] + strlen(nameId);
     }
     ROS_INFO_STREAM("Program argument " << (i+1) << ": " << argv_tmp[i]);
   }
@@ -213,24 +206,35 @@ int main(int argc, char** argv)
   int result = 0;
   try
   {
-    // result = mainGenericLaser(argc_tmp, argv_tmp, scannerName, node);
     if (!startGenericLaser(argc_tmp, argv_tmp, scannerName, node, &result))
     {
+      result = 1;
       ROS_ERROR_STREAM("## ERROR in sick_generic_caller::main(): startGenericLaser() failed, could not start generic laser event loop");
     }
     else
     {
-      rosSpin(node);
+      signal(SIGINT, rosSignalHandler);
+      signal(SIGTERM, rosSignalHandler);
+#if __ROS_VERSION == 2
+      rclcpp::executors::SingleThreadedExecutor executor;
+      executor.add_node(node);
+      while (rclcpp::ok() && !scannerWorkerFinished() && !shutdownSignalReceived())
+        executor.spin_once(std::chrono::milliseconds(100));
+      executor.remove_node(node);
+#endif
+      result = joinGenericLaser();
+      rosShutdown();
     }
-    stopScannerAndExit();
-    joinGenericLaser();
+
   }
   catch(const std::exception& e)
   {
+    result = 1;
     ROS_ERROR_STREAM("## ERROR in sick_generic_caller::main(): exception " << e.what());
   }
   catch(...)
   {
+    result = 1;
     ROS_ERROR_STREAM("## ERROR in sick_generic_caller::main(): unknown exception ");
   }
 

@@ -34,7 +34,6 @@ REM   windows_x64_develop:      windows_x64_buildtools + vcpkg + jsoncpp + cmake
 REM   windows_x64_sick_scan_xd: windows_x64_develop + sick_scan_xd
 REM   windows_dotnet48_buildtools: Windows core with .NET 4.8 (required by chocolatey and ROS2) + build tools incl. Visual Studio compiler (vs_buildtools)
 REM   windows_dotnet48_develop: windows_dotnet48_buildtools + chocolatey + cmake + python
-REM   windows_dotnet48_ros2_foxy: windows_dotnet48_develop + ROS2 foxy
 REM   windows_dotnet48_ros2_humble: windows_dotnet48_develop + ROS2 humble
 REM   windows_dotnet48_ros2_sick_scan_xd: windows_dotnet48_ros2_humble + sick_scan_xd
 REM
@@ -96,24 +95,6 @@ if not exist .\docker_images\windows_dotnet48_develop.tar (
 )
 docker inspect windows_dotnet48_develop
 if not %ERRORLEVEL%==0 ( echo "Load docker image windows_dotnet48_develop..." & docker image load -i ./docker_images/windows_dotnet48_develop.tar )
-
-REM Build resp. load docker image windows_dotnet48_ros2_develop (i.e. foxy), if not yet done
-REM if not exist .\docker_images\windows_dotnet48_ros2_develop.tar ( 
-REM     @echo "Building docker image windows_dotnet48_ros2_develop ..."
-REM     docker build -t windows_dotnet48_ros2_develop -f ./src/sick_scan_xd/test/docker/dockerfiles/dockerfile_windows_dotnet48_ros2_develop .
-REM     docker image save -o ./docker_images/windows_dotnet48_ros2_develop.tar windows_dotnet48_ros2_develop
-REM )
-REM docker inspect windows_dotnet48_ros2_develop
-REM if not %ERRORLEVEL%==0 ( echo "Load docker image windows_dotnet48_ros2_develop..." & docker image load -i ./docker_images/windows_dotnet48_ros2_develop.tar )
-
-REM Build resp. load docker image windows_dotnet48_ros2_foxy, if not yet done
-if not exist .\docker_images\windows_dotnet48_ros2_foxy.tar ( 
-    @echo "Building docker image windows_dotnet48_ros2_foxy ..."
-    docker build -t windows_dotnet48_ros2_foxy -f ./src/sick_scan_xd/test/docker/dockerfiles/dockerfile_windows_dotnet48_ros2_foxy .
-    docker image save -o ./docker_images/windows_dotnet48_ros2_foxy.tar windows_dotnet48_ros2_foxy
-)
-docker inspect windows_dotnet48_ros2_foxy
-if not %ERRORLEVEL%==0 ( echo "Load docker image windows_dotnet48_ros2_foxy..." & docker image load -i ./docker_images/windows_dotnet48_ros2_foxy.tar )
 
 REM Build resp. load docker image windows_dotnet48_ros2_humble, if not yet done
 if not exist .\docker_images\windows_dotnet48_ros2_humble.tar ( 

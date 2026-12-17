@@ -1,7 +1,5 @@
 # Definition of ROS service SickReportUserMessage for sick localization
 # Method to report messages to the localization system.
-# Example call (ROS1):
-# rosservice call SickReportUserMessage "{usermessage: test_message}"
 # Example call (ROS2):
 # ros2 service call SickReportUserMessage sick_scan/srv/SickReportUserMessageSrv "{usermessage: test_message}"
 # 

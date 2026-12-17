@@ -68,17 +68,10 @@
 #define SICK_SCANNER_TIM_7XXS_NAME "sick_tim_7xxS"
 #define SICK_SCANNER_LMS_5XX_NAME "sick_lms_5xx"
 #define SICK_SCANNER_LMS_1XX_NAME "sick_lms_1xx"
-#define SICK_SCANNER_MRS_6XXX_NAME "sick_mrs_6xxx"
 #define SICK_SCANNER_LMS_4XXX_NAME "sick_lms_4xxx"
 #define SICK_SCANNER_RMS_XXXX_NAME "sick_rms_xxxx" // supports RMS-1xxx and RMS-2xxx
-#define SICK_SCANNER_NAV_31X_NAME "sick_nav_31x"
-#define SICK_SCANNER_NAV_350_NAME "sick_nav_350"
-#define SICK_SCANNER_NAV_2XX_NAME "sick_nav_2xx"
 #define SICK_SCANNER_TIM_4XX_NAME "sick_tim_4xx"
 #define SICK_SCANNER_LRS_4XXX_NAME "sick_lrs_4xxx"
-#define SICK_SCANNER_LRS_36x0_NAME "sick_lrs_36x0"
-#define SICK_SCANNER_LRS_36x1_NAME "sick_lrs_36x1"
-#define SICK_SCANNER_OEM_15XX_NAME "sick_oem_15xx"
 #define SICK_SCANNER_SCANSEGMENT_XD_NAME "sick_multiscan" // "sick_scansegment_xd", multiScan136
 #define SICK_SCANNER_PICOSCAN_NAME "sick_picoscan" // picoScan150, part of sick_scansegment_xd family
 
@@ -149,7 +142,7 @@ namespace sick_scan_xd
     void setScanMirroredAndShifted(bool _scanMirroredAndShifted);
 
     bool getScanMirroredAndShifted();
-    void setScanAngleShift(double _scanAngleShift);//for NAV310 should be changed in only mirrord in comibantion with new scanangelshift param
+    void setScanAngleShift(double _scanAngleShift);
 
     double getScanAngleShift();
 

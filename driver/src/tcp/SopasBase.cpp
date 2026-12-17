@@ -1243,7 +1243,7 @@ void SopasBase::processFrame_CoLa_B(SopasEventMessage& frame)
 	// Other commands are copied to separate buffer
 	//
 	bool frameWasProcessed = false;
-	if (frame.getMessageType() == MSG_SEND_EVENT) // LDMRS: SI, LMS100: SN
+	if (frame.getMessageType() == MSG_SEND_EVENT) // registered event
 	{
 		if (frame.size() > 12)
 		{
@@ -1259,22 +1259,6 @@ void SopasBase::processFrame_CoLa_B(SopasEventMessage& frame)
 				pos = 11;
 				eventIndex = colab::getIntegerFromBuffer<UINT16>(m_receiveBuffer, pos);
 				eventName = m_indexToNameMap[eventIndex];
-
-				switch (eventIndex)
-				{
-					case 0x11: 	// SopasEventByIndex_LDMRS::index_event_ScanData:
-						eventName = EVENTNAME_SUBSCRIBE_SCANS;
-						scanDataDecoder(frame);
-						frameWasProcessed = true;
-						break;
-					case 0x29: 	// SopasEventByIndex_LDMRS::index_event_aEvalCaseResult:
-						eventName = EVENTNAME_SUBSCRIBE_EVALCASES;
-						evalCaseResultDecoder(frame);
-						frameWasProcessed = true;
-						break;
-					default:
-						;
-				}
 				break;
 				
 			default: // by name
@@ -1773,7 +1757,7 @@ bool SopasBase::readVariable(const std::string& variableName, SopasAnswer*& answ
 	}
 	else
 	{
-		// up to now only tested with LD-MRS
+
 		colab::addStringToBuffer(cmdBuffer, cmdBufferLen, COMMAND_Read_Variable_ByName);
 		cmdBuffer[cmdBufferLen++] = ' ';
 		colab::addStringToBuffer(cmdBuffer, cmdBufferLen, variableName);

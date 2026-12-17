@@ -455,13 +455,7 @@ int rossimu_settings(ros::NodeHandle& nhPriv)
 	{
 		tmphostname = "192.168.0.4";
 	}
-	if (scannerName.compare("sick_mrs_6xxx") == 0)
-	{
-		tmpintensity = true;
-		tmphostname = "192.168.0.24";
-	}
-
-	double tmpminang = -60 / 180.0 * M_PI;   // MRS6124-TEST with +/- 30�
+	double tmpminang = -60 / 180.0 * M_PI;
 	double tmpmaxang = +60 / 180.0 * M_PI;
 	std::string tmpport = "2112";
 	double tmprange_min = 0.01;

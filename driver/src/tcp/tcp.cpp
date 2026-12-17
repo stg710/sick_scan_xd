@@ -188,7 +188,7 @@ bool Tcp::open(std::string ipAddress, UINT16 port, bool enableVerboseDebugOutput
 	server = gethostbyname(ipAddress.c_str());
 	memset(&addr, 0, sizeof(addr));     		// Zero out structure
 	addr.sin_family = AF_INET;
-	if (server != 0 && server->h_addr != 0)
+	if (server != 0 && server->h_addr != 0 && server->h_addrtype == AF_INET && server->h_length == sizeof(addr.sin_addr.s_addr))
 	{
 #ifdef _MSC_VER
 		memcpy((char*)&addr.sin_addr.s_addr, (char*)server->h_addr, server->h_length);

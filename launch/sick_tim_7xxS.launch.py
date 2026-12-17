@@ -27,21 +27,12 @@ def generate_launch_description():
         if len(arg.split(":=")) == 2:
             node_arguments.append(arg)
     
-    ROS_DISTRO = os.environ.get('ROS_DISTRO') # i.e. 'eloquent', 'foxy', etc.
-    if ROS_DISTRO[0] <= "e": # ROS versions eloquent and earlier require "node_executable", ROS foxy and later use "executable"
-        node = Node(
-            package='sick_scan_xd',
-            node_executable='sick_generic_caller',
-            output='screen',
-            arguments=node_arguments
-        )
-    else: # ROS versions eloquent and earlier require "node_executable", ROS foxy and later use "executable"
-        node = Node(
-            package='sick_scan_xd',
-            executable='sick_generic_caller',
-            output='screen',
-            arguments=node_arguments
-        )
+    node = Node(
+        package='sick_scan_xd',
+        executable='sick_generic_caller',
+        output='screen',
+        arguments=node_arguments
+    )
     
     ld.add_action(node)
     return ld

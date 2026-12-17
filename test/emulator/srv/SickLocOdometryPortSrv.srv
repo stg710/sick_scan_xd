@@ -1,7 +1,5 @@
 # Definition of ROS service SickLocOdometryPort for sick localization
 # Returns the port of the UDP socket for odometry measurement input.
-# Example call (ROS1):
-# rosservice call SickLocOdometryPort "{}"
 # Example call (ROS2):
 # ros2 service call SickLocOdometryPort sick_scan/srv/SickLocOdometryPortSrv "{}"
 # 

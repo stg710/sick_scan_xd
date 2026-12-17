@@ -75,15 +75,12 @@
 #include <sick_scan/sick_scan_messages.h>
 #include <sick_scan/sick_generic_radar.h>
 #include <sick_scan/sick_generic_field_mon.h>
-#include <sick_scan/helper/angle_compensator.h>
 #include <sick_scan/sick_scan_config_internal.h>
 #include <sick_scan/sick_scan_parse_util.h>
 #include <sick_scan/sick_lmd_scandata_parser.h>
-#include <sick_scan/sick_nav_scandata_parser.h>
 
 #include "sick_scan/binScanf.hpp"
 #include "sick_scan/dataDumper.h"
-// if there is a missing RadarScan.h, try to run catkin_make in der workspace-root
 //#include <sick_scan/RadarScan.h>
 
 #include <cstdio>
@@ -470,11 +467,7 @@ namespace sick_scan_xd
     m_nh =nh;
 
 #ifdef USE_DIAGNOSTIC_UPDATER
-#if __ROS_VERSION == 1
-    if(s_diagnostics_ == 0)
-      s_diagnostics_ = std::make_shared<diagnostic_updater::Updater>(*nh);
-    diagnostics_ = s_diagnostics_;
-#elif __ROS_VERSION == 2
+#if __ROS_VERSION == 2
     if(s_diagnostics_ == 0)
       s_diagnostics_ = std::make_shared<diagnostic_updater::Updater>(nh);
     diagnostics_ = s_diagnostics_;
@@ -488,12 +481,7 @@ namespace sick_scan_xd
 
     setSensorIsRadar(false);
     init_cmdTables(nh);
-#if defined USE_DYNAMIC_RECONFIGURE && __ROS_VERSION == 1
-    dynamic_reconfigure::Server<sick_scan_xd::SickScanConfig>::CallbackType f;
-    // f = boost::bind(&sick_scan_xd::SickScanCommon::update_config, this, _1, _2);
-    f = std::bind(&sick_scan_xd::SickScanCommon::update_config, this, std::placeholders::_1, std::placeholders::_2);
-    dynamic_reconfigure_server_.setCallback(f);
-#elif defined USE_DYNAMIC_RECONFIGURE && __ROS_VERSION == 2
+#if defined USE_DYNAMIC_RECONFIGURE && __ROS_VERSION == 2
     rclcpp::node_interfaces::OnSetParametersCallbackHandle::SharedPtr parameter_cb_handle =
       nh->add_on_set_parameters_callback(std::bind(&sick_scan_xd::SickScanCommon::update_config_cb, this, std::placeholders::_1));
 #else
@@ -521,13 +509,6 @@ namespace sick_scan_xd
     std::string nodename = parser_->getCurrentParamPtr()->getScannerName();
     rosDeclareParam(nh, "nodename", nodename);
     rosGetParam(nh, "nodename", nodename);
-
-    if (parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_NAV_31X_NAME) == 0)
-    {
-      // NAV-310 only supports min/max angles of -PI to +PI (resp. 0 to 360 degree in sensor coordinates). To avoid unexpected results, min/max angles can not be set by configuration.
-      config_.min_ang = -M_PI;
-      config_.max_ang = +M_PI;
-    }
 
     // datagram publisher (only for debug)
     rosDeclareParam(nh, "publish_datagram", false);
@@ -597,44 +578,6 @@ namespace sick_scan_xd
 
     rosDeclareParam(nh, "read_timeout_millisec_startup", m_read_timeout_millisec_startup);
     rosGetParam(nh, "read_timeout_millisec_startup", m_read_timeout_millisec_startup);
-
-    if (parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_NAV_31X_NAME) == 0)
-    {
-      // NAV-310 only supports min/max angles of -PI to +PI (resp. 0 to 360 degree in sensor coordinates). To avoid unexpected results, min/max angles can not be set by configuration.
-      if(std::abs(config_.min_ang + M_PI) > FLT_EPSILON || std::abs(config_.max_ang - M_PI) > FLT_EPSILON)
-      {
-        ROS_WARN_STREAM("## WARNING: configured min/max_angle = " << config_.min_ang << "," << config_.max_ang << " not supported by NAV-3xx. min/max_angle = -PI,+PI will be used.");
-        config_.min_ang = -M_PI;
-        config_.max_ang = +M_PI;
-      }
-    }
-
-    publish_nav_pose_data_ = false;
-    publish_nav_landmark_data_ = false;
-    nav_tf_parent_frame_id_ = "map";
-    nav_tf_child_frame_id_ = "nav";
-    rosDeclareParam(nh, "nav_tf_parent_frame_id", nav_tf_parent_frame_id_);
-    rosGetParam(nh, "nav_tf_parent_frame_id", nav_tf_parent_frame_id_);
-    rosDeclareParam(nh, "nav_tf_child_frame_id", nav_tf_child_frame_id_);
-    rosGetParam(nh, "nav_tf_child_frame_id", nav_tf_child_frame_id_);
-
-    if (parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_NAV_350_NAME) == 0)
-    {
-      nav_pose_data_pub_ = rosAdvertise<sick_scan_msg::NAVPoseData>(nh, nodename + "/nav_pose", 100);
-      nav_landmark_data_pub_ = rosAdvertise<sick_scan_msg::NAVLandmarkData>(nh, nodename + "/nav_landmark", 100);
-      nav_reflector_pub_ = rosAdvertise<ros_visualization_msgs::MarkerArray>(nh, nodename + "/nav_reflectors", 100);
-      publish_nav_pose_data_ = true;
-      publish_nav_landmark_data_ = true;
-#if defined __ROS_VERSION && __ROS_VERSION == 1
-      nav_tf_broadcaster_ = new tf2_ros::TransformBroadcaster();
-      nav_odom_velocity_subscriber_ = nh->subscribe("nav_odom_velocity", 1, &sick_scan_xd::SickScanCommon::messageCbNavOdomVelocity, this);
-      ros_odom_subscriber_ = nh->subscribe("odom", 1, &sick_scan_xd::SickScanCommon::messageCbRosOdom, this);
-#elif defined __ROS_VERSION && __ROS_VERSION == 2
-      nav_tf_broadcaster_ = new tf2_ros::TransformBroadcaster(nh);
-      nav_odom_velocity_subscriber_ = nh->create_subscription<sick_scan_msg::NAVOdomVelocity>("nav_odom_velocity", 10, std::bind(&sick_scan_xd::SickScanCommon::messageCbNavOdomVelocityROS2, this, std::placeholders::_1));
-      ros_odom_subscriber_ = nh->create_subscription<ros_nav_msgs::Odometry>("odom", 10, std::bind(&sick_scan_xd::SickScanCommon::messageCbRosOdomROS2, this, std::placeholders::_1));
-#endif
-    }
 
     cloud_marker_ = 0;
     publish_lferec_ = false;
@@ -709,17 +652,7 @@ namespace sick_scan_xd
         num_active_layers = m_scan_layer_filter_cfg.num_active_layers;
       }
       double max_timestamp_delay = 1.3 * num_active_layers / expectedFrequency_ - config_.time_offset;
-#if __ROS_VERSION == 1
-      if(!diagnosticPub_ && diagnostics_)
-      {
-            diagnosticPub_ = new diagnostic_updater::DiagnosedPublisher<ros_sensor_msgs::LaserScan>(pub_, *diagnostics_,
-              // frequency should be target +- 10%.
-              diagnostic_updater::FrequencyStatusParam(&expectedFrequency_, &expectedFrequency_, expected_frequency_tolerance, 10),
-              // timestamp delta can be from 0.0 to 1.3x what it ideally is.
-              diagnostic_updater::TimeStampStatusParam(-1, max_timestamp_delay));
-            ROS_ASSERT(diagnosticPub_ != NULL);
-      }
-#elif __ROS_VERSION == 2
+#if __ROS_VERSION == 2
       if(!diagnosticPub_ && diagnostics_)
       {
 #ifndef _MSC_VER
@@ -743,7 +676,7 @@ namespace sick_scan_xd
     // It transforms a 3D point in cloud coordinates to 3D point in user defined world coordinates:
     // add_transform_xyz_rpy := T[world,cloud] with parent "world" and child "cloud", i.e. P_world = T[world,cloud] * P_cloud
     // The additional transform applies to cartesian lidar pointclouds and visualization marker (fields)
-    // It is NOT applied to polar pointclouds, radarscans, ldmrs objects or other messages
+    // It is NOT applied to polar pointclouds, radarscans or other messages
     m_add_transform_xyz_rpy = sick_scan_xd::SickCloudTransform(nh, false);
   }
 
@@ -778,13 +711,6 @@ namespace sick_scan_xd
     sopas_stop_scanner_cmd.push_back(cmdSetAccessMode3()); // "sMN SetAccessMode 3 F4724744"
     sopas_stop_scanner_cmd.push_back("\x02sMN LMCstopmeas\x03\0");
     // sopas_stop_scanner_cmd.push_back("\x02sMN Run\x03\0");
-    if (parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_NAV_350_NAME) == 0)
-    {
-      sopas_stop_scanner_cmd.clear();
-      sopas_stop_scanner_cmd.push_back(cmdSetAccessMode3()); // "sMN SetAccessMode 3 F4724744"
-      sopas_stop_scanner_cmd.push_back(sopasCmdVec[CMD_SET_NAV_OPERATIONAL_MODE_1]); // "sMN mNEVAChangeState 1", 1 = standby
-      sopas_stop_scanner_cmd.push_back(sopasCmdVec[CMD_SET_NAV_OPERATIONAL_MODE_0]); // "sMN mNEVAChangeState 0", 0 = power down
-    }
 
     setReadTimeOutInMs(1000);
     ROS_INFO_STREAM("sick_scan_common: stopping scanner ...");
@@ -1016,7 +942,7 @@ namespace sick_scan_xd
     {
       tmpStr = "\x2" + tmpStr;
     }
-    if (sscanf(tmpStr.c_str(), "\x2%s", firstToken) == 1)
+    if (sscanf(tmpStr.c_str(), "\x2%1023s", firstToken) == 1)
     {
       if (specialTokenLen.find(firstToken) != specialTokenLen.end())
       {
@@ -1427,101 +1353,6 @@ namespace sick_scan_xd
     return result;
   }
 
-  // NAV-350 data must be polled by sending sopas command "sMN mNPOSGetData wait mask"
-  int SickScanCommon::sendNAV350mNPOSGetData(void)
-  {
-    // "sMN mNPOSGetData wait mask" (Cola-A "sMN mNPOSGetData 1 2" or Cola-B "sMN mNPOSGetData 0102"): wait for next pose result and send pose+reflectors+scan
-    std::string sopas_cmd = "\x02sMN mNPOSGetData 1 2\x03"; // wait = 1 (wait for next pose result), mask = 2 (send pose+reflectors+scan)
-    std::vector<unsigned char> sopas_request;
-    this->convertAscii2BinaryCmd(sopas_cmd.c_str(), &sopas_request);
-    // Send "sMN mNPOSGetData 1 2"
-    ROS_DEBUG_STREAM("NAV350: Sending: " << stripControl(sopas_request, -1));
-    return sendSOPASCommand((const char*)sopas_request.data(), 0, sopas_request.size(), false);
-  }
-
-  // Parse NAV-350 pose and scan data and send next "sMN mNPOSGetData" request (NAV-350 polling)
-  bool SickScanCommon::handleNAV350BinaryPositionData(const uint8_t* receiveBuffer, int receiveBufferLength, short& elevAngleX200, double& elevationAngleInRad, rosTime & recvTimeStamp,
-      bool config_sw_pll_only_publish, double config_time_offset, SickGenericParser * parser_, int& numEchos, ros_sensor_msgs::LaserScan & msg, NAV350mNPOSData & navdata)
-  {
-    // Parse NAV-350 pose and scan data and convert to LaserScan message
-    sick_scan_msg::NAVPoseData nav_pose_msg;
-    sick_scan_msg::NAVLandmarkData nav_landmark_msg;
-	  if (!parseNAV350BinaryPositionData(receiveBuffer, receiveBufferLength, elevAngleX200, elevationAngleInRad, recvTimeStamp, config_sw_pll_only_publish, config_time_offset, parser_, numEchos, msg, nav_pose_msg, nav_landmark_msg, navdata))
-		  ROS_ERROR_STREAM("## ERROR NAV350: Error parsing mNPOSGetData response");
-	  // Send next "sMN mNPOSGetData" request (NAV-350 polling)
-    int result = sendNAV350mNPOSGetData();
-    if (result != ExitSuccess)
-    {
-      ROS_ERROR_STREAM("## ERROR NAV350: Error sending sMN mNPOSGetData request, retrying ...");
-      return false;
-    }
-    // Publish pose and landmark data
-    if (publish_nav_pose_data_ && navdata.poseDataValid > 0)
-    {
-      rosPublish(nav_pose_data_pub_, nav_pose_msg);
-#if __ROS_VERSION > 0
-      if (nav_tf_broadcaster_)
-      {
-        ros_geometry_msgs::TransformStamped nav_pose_transform = convertNAVPoseDataToTransform(navdata.poseData, recvTimeStamp, config_time_offset, nav_tf_parent_frame_id_, nav_tf_child_frame_id_, parser_);
-        nav_tf_broadcaster_->sendTransform(nav_pose_transform);
-      }
-#endif
-    }
-    if (publish_nav_landmark_data_ && navdata.landmarkDataValid > 0)
-    {
-      rosPublish(nav_landmark_data_pub_, nav_landmark_msg);
-#if __ROS_VERSION > 0
-      if (navdata.landmarkData.reflectors.size() > 0)
-      {
-        ros_visualization_msgs::MarkerArray nav_reflector_marker_msg = convertNAVLandmarkDataToMarker(navdata.landmarkData.reflectors, msg.header, parser_);
-        rosPublish(nav_reflector_pub_, nav_reflector_marker_msg);
-      }
-#endif
-    }
-    if (navdata.poseDataValid > 0 || navdata.landmarkDataValid > 0)
-    {
-      notifyNavPoseLandmarkListener(m_nh, &navdata);
-    }
-
-    return true;
-  }
-
-  void SickScanCommon::messageCbNavOdomVelocity(const sick_scan_msg::NAVOdomVelocity& msg)
-  {
-    ROS_DEBUG_STREAM("SickScanCommon::messageCbNavOdomVelocity(): vel_x=" << msg.vel_x << " m/s, vel_y=" << msg.vel_y << " m/s, omega=" << msg.omega << " rad/s, timestamp=" << msg.timestamp << ", coordbase=" << (int)msg.coordbase);
-    std::vector<unsigned char> sopas_response;
-    std::vector<uint8_t> setNAVSpeedRequestPayload = createNAV350BinarySetSpeedRequest(msg); // "sMN mNPOSSetSpeed X Y Phi timestamp coordBase"
-    std::vector<uint8_t> setNAVSpeedRequest = { 0x02, 0x02, 0x02, 0x02, 0, 0, 0, 0 };
-    setNAVSpeedRequest.insert(setNAVSpeedRequest.end(), setNAVSpeedRequestPayload.begin(), setNAVSpeedRequestPayload.end());
-    setLengthAndCRCinBinarySopasRequest(&setNAVSpeedRequest);
-    if (sendSopasAndCheckAnswer(setNAVSpeedRequest, &sopas_response) != 0)
-      ROS_ERROR_STREAM("SickScanCommon::messageCbNavOdomVelocity(): sendSopasAndCheckAnswer() failed");
-  }
-
-#if __ROS_VERSION > 0
-  void SickScanCommon::messageCbRosOdom(const ros_nav_msgs::Odometry& msg)
-  {
-    sick_scan_msg::NAVOdomVelocity nav_odom_vel_msg;
-    nav_odom_vel_msg.vel_x = static_cast<float>(msg.twist.twist.linear.x);
-    nav_odom_vel_msg.vel_y = static_cast<float>(msg.twist.twist.linear.y);
-    double angle_shift = -1.0 * parser_->getCurrentParamPtr()->getScanAngleShift();
-    rotateXYbyAngleOffset(nav_odom_vel_msg.vel_x, nav_odom_vel_msg.vel_y, angle_shift); // Convert to velocity in lidar coordinates in m/s
-    nav_odom_vel_msg.omega = static_cast<float>(msg.twist.twist.angular.z); // angular velocity of the NAV350 in radians/s, -2*PI ... +2*PI rad/s
-    nav_odom_vel_msg.coordbase = 0; // 0 = local coordinate system of the NAV350
-    nav_odom_vel_msg.timestamp = (uint32_t)(1000.0 * rosTimeToSeconds(msg.header.stamp)); // millisecond timestamp of the Velocity vector related to the NAV350 clock
-    if (SoftwarePLL::instance().IsInitialized())
-    {
-      SoftwarePLL::instance().convSystemtimeToLidarTimestamp(sec(msg.header.stamp), nsec(msg.header.stamp), nav_odom_vel_msg.timestamp);
-      messageCbNavOdomVelocity(nav_odom_vel_msg);
-    }
-    else
-    {
-      ROS_WARN_STREAM("## ERROR SickScanCommon::messageCbRosOdom(): SoftwarePLL not yet ready, timestamp can not be converted from system time to lidar time, odometry message ignored.");
-      ROS_WARN_STREAM("## ERROR SickScanCommon::messageCbRosOdom(): Send odometry messages after SoftwarePLL is ready (i.e. has finished initialization phase).");
-    }
-  }
-#endif
-
   /*!
   \brief set timeout in milliseconds
   \param timeOutInMs in milliseconds
@@ -1720,52 +1551,11 @@ namespace sick_scan_xd
     sopasCmdVec[CMD_SET_3_4_TO_ENCODER] = "\x02sWN DO3And4Fnc 1\x03";  // Input state: encoder (LMS5xx)
     sopasCmdVec[CMD_SET_ENOCDER_RES_1] = "\x02sWN LICencres 1\x03";    // LMS1xx, LMS5xx, LRS4000
 
-    sopasCmdVec[CMD_SET_SCANDATACONFIGNAV] = "\x02sMN mLMPsetscancfg +2000 +1 +7500 +3600000 0 +2500 0 0 +2500 0 0 +2500 0 0\x03";
-    /*
-     * Special configuration for NAV Scanner
-     * in hex
-     * sMN mLMPsetscancfg 0320 01 09C4 0 0036EE80 09C4 0 0 09C4 0 0 09C4 0 0
-     *                      |  |    |  |     |      |  | |  |   | |  |   | |
-     *                      |  |    |  |     |      |  | |  |   | |  |   | +->
-     *                      |  |    |  |     |      |  | |  |   | |  |   +---> 0x0      -->    0   -> 0° start ang for sector 4
-     *                      |  |    |  |     |      |  | |  |   | |  +-------> 0x09c4   --> 2500   -> 0.25° deg ang res for Sector 4
-     *                      |  |    |  |     |      |  | |  |   | +----------> 0x0      -->    0   -> 0° start ang for sector 4
-     *                      |  |    |  |     |      |  | |  |   +------------> 0x0      -->    0   -> 0° start ang for sector 3
-     *                      |  |    |  |     |      |  | |  +----------------> 0x09c4   --> 2500   -> 0.25° deg ang res for Sector 3
-     *                      |  |    |  |     |      |  | +-------------------> 0x0      -->    0   -> 0° start ang for sector 2
-     *                      |  |    |  |     |      |  +---------------------> 0x0      -->    0   -> 0° start ang for sector 2
-     *                      |  |    |  |     |      +------------------------> 0x09c4   --> 2500   -> 0.25° Deg ang res for Sector 2
-     *                      |  |    |  |     +-------------------------------> 0x36EE80h--> 3600000-> 360° stop ang for sector 1
-     *                      |  |    |  +-------------------------------------> 0x0      -->    0   -> 0° Start ang for sector 1
-     *                      |  |    +----------------------------------------> 0x09c4   --> 2500   -> 0.25° Deg ang res for Sector 1
-     *                      |  +---------------------------------------------> 0x01     -->   01   -> 1 Number of active sectors
-     *                      +------------------------------------------------> 0x0320   --> 0800   -> 8 Hz scanfreq
-    */
-    //                                                                   0320 01 09C4 0 0036EE80 09C4 0 0 09C4 0 0 09C4 0 0
-    sopasCmdVec[CMD_GET_SCANDATACONFIGNAV] = "\x02sRN LMPscancfg\x03";
-    sopasCmdVec[CMD_SEN_SCANDATACONFIGNAV] = "\x02sEN LMPscancfg 1\x03";
     sopasCmdVec[CMD_GET_LFEREC] = "\x02sRN LFErec\x03";           // TiM781, TiM781S: query LFErec messages, send "sRN LFErec"
     sopasCmdVec[CMD_SET_LFEREC_ACTIVE] = "\x02sEN LFErec 1\x03";  // TiM781S: activate LFErec messages, send "sEN LFErec 1"
     sopasCmdVec[CMD_SET_LID_OUTPUTSTATE_ACTIVE] = "\x02sEN LIDoutputstate 1\x03"; // TiM781S: activate LIDoutputstate messages, send "sEN LIDoutputstate 1"
     sopasCmdVec[CMD_SET_LID_INPUTSTATE_ACTIVE] = "\x02sEN LIDinputstate 1\x03"; // TiM781S: activate LIDinputstate messages, send "sEN LIDinputstate 1"
 
-    // NAV-350 commands
-    sopasCmdVec[CMD_SET_NAV_OPERATIONAL_MODE_0]   = "\x02sMN mNEVAChangeState 0\x03"; // 0 = power down
-    sopasCmdVec[CMD_SET_NAV_OPERATIONAL_MODE_1]   = "\x02sMN mNEVAChangeState 1\x03"; // 1 = standby
-    sopasCmdVec[CMD_SET_NAV_OPERATIONAL_MODE_2]   = "\x02sMN mNEVAChangeState 2\x03"; // 2 = mapping
-    sopasCmdVec[CMD_SET_NAV_OPERATIONAL_MODE_3]   = "\x02sMN mNEVAChangeState 3\x03"; // 3 = landmark detection
-    sopasCmdVec[CMD_SET_NAV_OPERATIONAL_MODE_4]   = "\x02sMN mNEVAChangeState 4\x03"; // 4 = navigation
-    sopasCmdVec[CMD_SET_NAV_CURR_LAYER]           = "\x02sWN NEVACurrLayer 0\x03";    // Set NAV curent layer
-    sopasCmdVec[CMD_SET_NAV_LANDMARK_DATA_FORMAT] = "\x02sWN NLMDLandmarkDataFormat 0 1 1\x03"; // Set NAV LandmarkDataFormat
-    sopasCmdVec[CMD_SET_NAV_SCAN_DATA_FORMAT]     = "\x02sWN NAVScanDataFormat 1 1\x03"; // Set NAV ScanDataFormat
-    sopasCmdVec[CMD_SET_NAV_POSE_DATA_FORMAT]     = "\x02sWN NPOSPoseDataFormat 1 1\x03"; // Set NAV PoseDataFormat
-    sopasCmdVec[CMD_SET_NAV_MAP_CFG]              = "\x02sWN NMAPMapCfg 50 0 0 0 0\x03";
-    sopasCmdVec[CMD_SET_NAV_REFL_SIZE]            = "\x02sWN NLMDReflSize 80\x03";
-    sopasCmdVec[CMD_SET_NAV_DO_MAPPING]           = "\x02sMN mNMAPDoMapping\x03";
-    sopasCmdVec[CMD_SET_NAV_ADD_LANDMARK]         = "\x02sMN mNLAYAddLandmark 0\x03";
-    sopasCmdVec[CMD_SET_NAV_ERASE_LAYOUT]         = "\x02sMN mNLAYEraseLayout 1\x03";
-    sopasCmdVec[CMD_SET_NAV_STORE_LAYOUT]         = "\x02sMN mNLAYStoreLayout\x03";
-    sopasCmdVec[CMD_SET_NAV_POSE]                 = "\x02sMN mNPOSSetPose 0 0 0\x03"; // Set NAV-350 start pose in navigation mode by "sMN mNPOSSetPose X Y Phi"
 
     // Supported by sick_generic_caller version 2.7.3 and above:
     sopasCmdVec[CMD_SET_LFPMEANFILTER] = "\x02sWN LFPmeanfilter 0 0 0\x03"; // MRS1xxx, LMS1xxx, LMS4xxx, LRS4xxx: "sWN LFPmeanfilter" + { 1 byte 0|1 active/inactive } + { 2 byte 0x02 ... 0x64 number of scans } + { 1 byte 0x00 }
@@ -1778,11 +1568,6 @@ namespace sick_scan_xd
     sopasCmdVec[CMD_SET_SCAN_LAYER_FILTER] = "\x02sWN ScanLayerFilter 4 1 1 1 1\x03"; // MRS-1000 scan layer activation mask, "sWN ScanLayerFilter <number of layers> <layer 1: on/off> … <layer N: on/off>"",  default: all layer activated: "sWN ScanLayerFilter 4 1 1 1 1"
 
 
-    /*
-     *  Angle Compensation Command
-     *
-     */
-    sopasCmdVec[CMD_GET_ANGLE_COMPENSATION_PARAM] = "\x02sRN MCAngleCompSin\x03";
     // defining cmd mask for cmds with variable input
     sopasCmdMaskVec[CMD_SET_PARTIAL_SCAN_CFG] = "\x02sMN mLMPsetscancfg %+d 1 %+d 0 0\x03";//scanfreq [1/100 Hz],angres [1/10000°],
     sopasCmdMaskVec[CMD_SET_PARTICLE_FILTER] = "\x02sWN LFPparticle %d %d\x03";
@@ -1791,7 +1576,6 @@ namespace sick_scan_xd
     sopasCmdMaskVec[CMD_SCAN_LAYER_FILTER] = "\x02sWN ScanLayerFilter %s\x03";
     sopasCmdMaskVec[CMD_APPLICATION_MODE] = "\x02sWN SetActiveApplications 1 %s %d\x03";
     sopasCmdMaskVec[CMD_SET_OUTPUT_RANGES] = "\x02sWN LMPoutputRange 1 %X %X %X\x03";
-    sopasCmdMaskVec[CMD_SET_OUTPUT_RANGES_NAV3] = "\x02sWN LMPoutputRange 1 %X %X %X %X %X %X %X %X %X %X %X %X\x03";
     sopasCmdMaskVec[CMD_SET_PARTIAL_SCANDATA_CFG] = "\x02sWN LMDscandatacfg %d 0 %d %d 0 %d 0 0 0 0 %d 1\x03"; // outputChannelFlagId, rssiFlag, rssiResolutionIs16Bit, EncoderSettings, timingflag // "\x02sWN LMDscandatacfg %02d 00 %d %d 0 0 %02d 0 0 0 %d 1\x03"
     /*
     * configuration in ASCII
@@ -1818,25 +1602,8 @@ namespace sick_scan_xd
     sopasCmdMaskVec[CMD_SET_NTP_SERVER_IP_ADDR] = "\x02sWN TSCTCSrvAddr %02X %02X %02X %02X\x03";
     sopasCmdMaskVec[CMD_SET_GATEWAY] = "\x02sWN EIgate %02X %02X %02X %02X\x03";
     sopasCmdMaskVec[CMD_SET_ENCODER_RES] = "\x02sWN LICencres %f\x03";
-    sopasCmdMaskVec[CMD_SET_SCAN_CFG_LIST] ="\x02sMN mCLsetscancfglist %d\x03";// set scan config from list for NAX310  LD-OEM15xx LD-LRS36xx
+    sopasCmdMaskVec[CMD_SET_SCAN_CFG_LIST] ="\x02sMN mCLsetscancfglist %d\x03";
 
-
-/*
- |Mode |Inter-laced |Scan freq. | Result. scan freq.| Reso-lution |Total Resol. | Field of view| Sector| LRS 3601 3611 |OEM 1501|NAV 310 |LRS 3600 3610 |OEM 1500|
-|---|---|-------|--------|--------|---------|-------|-----------------|---|---|---|---|---|
-|1  |0x |8 Hz   |8 Hz    |0.25°   |0.25°    |360°   |0 ...  360°      |x  |x  |x  |(x)|(x)|
-|2  |0x |15  Hz |15  Hz  |0.5°    |0.5°     |360°   |0 ...  360°      |x  |x  |x  |(x)|(x)|
-|3  |0x |10  Hz |10  Hz  |0.25°   |0.25°    |300°   |30  ... 330°     |x  |x  |x  |x  |x  |
-|4  |0x |5 Hz   |5 Hz    |0.125°  |0.125°   |300°   |30  ... 330°     |x  |x  |x  |x  |x  |
-|5  |0x |6 Hz   |6 Hz    |0.1875° |0.1875°  |360°   |0 ...  360°      |x  |x  |x  |(x)|(x)|
-|6  |0x |8 Hz   |8 Hz    |0.25°   |0.25°    |359.5° |0.25° ...359.25° |   |   |   |x  |X  |
-|8  |0x |15  Hz |15  Hz  |0.375°  |0.375°   |300°   |30...330°        |x  |X  |x  |x  |x  |
-|9  |0x |15  Hz |15  Hz  |0.5°    |0.5°     |359°   |0.5  ... 359.5°  |   |   |   |x  |x  |
-|21 |0x |20  Hz |20  Hz  |0.5°    |0.5°     |300°   |30  ... 330°     |   |X  |x  |   |x  |
-|22 |0x |20  Hz |20  Hz  |0.75°   |0.75°    |360°   |0 ...  360°      |   |x  |x  |   |(x)|
-|44 |4x |10  Hz |2.5  Hz |0.25°   |0.0625°  |300°   |30  ... 330°     |x  |x  |   |(x)|(x)|
-|46 |4x |16  Hz |4 Hz    |0.5°    |0.125°   |300°   |30  ... 330°     |   |x  |   |   |(x)|
- */
 
     //error Messages
     sopasCmdErrMsg[CMD_DEVICE_IDENT_LEGACY] = "Error reading device ident";
@@ -1873,32 +1640,12 @@ namespace sick_scan_xd
     sopasCmdErrMsg[CMD_SET_NTP_TIMEZONE] = "Error setting NTP timezone";
     sopasCmdErrMsg[CMD_SET_ENCODER_MODE] = "Error activating encoder in single incremnt mode";
     sopasCmdErrMsg[CMD_SET_INCREMENTSOURCE_ENC] = "Error seting encoder increment source to Encoder";
-    sopasCmdErrMsg[CMD_SET_SCANDATACONFIGNAV] = "Error setting scandata config";
-    sopasCmdErrMsg[CMD_GET_SCANDATACONFIGNAV] = "Error getting scandata config";
-    sopasCmdErrMsg[CMD_SEN_SCANDATACONFIGNAV] = "Error setting sEN LMPscancfg";
     sopasCmdErrMsg[CMD_GET_LFEREC] = "Error getting LFErec message";
     sopasCmdErrMsg[CMD_SET_LFEREC_ACTIVE] = "Error activating LFErec messages";
     sopasCmdErrMsg[CMD_SET_LID_OUTPUTSTATE_ACTIVE] = "Error activating LIDoutputstate messages";
     sopasCmdErrMsg[CMD_SET_LID_INPUTSTATE_ACTIVE] = "Error activating LIDinputstate messages";
     sopasCmdErrMsg[CMD_SET_SCAN_CFG_LIST] ="Error setting scan config from list";
 
-    // NAV-350 commands
-    sopasCmdErrMsg[CMD_SET_NAV_OPERATIONAL_MODE_0] = "Error setting operational mode power down \"sMN mNEVAChangeState 0\"";
-    sopasCmdErrMsg[CMD_SET_NAV_OPERATIONAL_MODE_1] = "Error setting operational mode standby \"sMN mNEVAChangeState 1\"";
-    sopasCmdErrMsg[CMD_SET_NAV_OPERATIONAL_MODE_2] = "Error setting operational mode mapping \"sMN mNEVAChangeState 2\"";
-    sopasCmdErrMsg[CMD_SET_NAV_OPERATIONAL_MODE_3] = "Error setting operational mode landmark detection \"sMN mNEVAChangeState 3\"";
-    sopasCmdErrMsg[CMD_SET_NAV_OPERATIONAL_MODE_4] = "Error setting operational mode navigation \"sMN mNEVAChangeState 4\"";
-    sopasCmdErrMsg[CMD_SET_NAV_CURR_LAYER] = "Error setting NAV current layer \"sWN NEVACurrLayer ...\"";
-    sopasCmdErrMsg[CMD_SET_NAV_LANDMARK_DATA_FORMAT] = "Error setting NAV landmark data format \"sWN NLMDLandmarkDataFormat ...\"";
-    sopasCmdErrMsg[CMD_SET_NAV_SCAN_DATA_FORMAT]     = "Error setting NAV scan data format \"sWN NAVScanDataFormat ...\"";
-    sopasCmdErrMsg[CMD_SET_NAV_POSE_DATA_FORMAT] = "Error setting NAV pose data format \"sWN NPOSPoseDataFormat ...\"";
-    sopasCmdErrMsg[CMD_SET_NAV_MAP_CFG] = "Error setting NAV mapping configuration \"sWN NMAPMapCfg ...\"";
-    sopasCmdErrMsg[CMD_SET_NAV_REFL_SIZE] = "Error setting NAV reflector size \"sWN NLMDReflSize ...\"";
-    sopasCmdErrMsg[CMD_SET_NAV_DO_MAPPING] = "Error setting NAV mapping \"sMN mNMAPDoMapping\"";
-    sopasCmdErrMsg[CMD_SET_NAV_ADD_LANDMARK] = "Error adding NAV landmark \"sMN mNLAYAddLandmark\"";
-    sopasCmdErrMsg[CMD_SET_NAV_ERASE_LAYOUT] = "Error erasing NAV layout \"sMN mNLAYEraseLayout\"";
-    sopasCmdErrMsg[CMD_SET_NAV_STORE_LAYOUT] = "Error storing NAV layout \"sMN mNLAYStoreLayout\"";
-    sopasCmdErrMsg[CMD_SET_NAV_POSE] = "Error setting start pose \"sMN mNPOSSetPose ...\"";
 
     // Supported by sick_generic_caller version 2.7.3 and above:
     sopasCmdErrMsg[CMD_SET_LFPMEANFILTER] = "Error setting sopas command \"sWN LFPmeanfilter ...\"";
@@ -1933,33 +1680,6 @@ namespace sick_scan_xd
         //for binary Mode Testing
         sopasCmdChain.push_back(CMD_SET_TO_COLA_A_PROTOCOL);
       }
-    }
-
-    //TODO add basicParam for this
-    if (parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_NAV_31X_NAME) == 0 ||
-        parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_LRS_36x0_NAME) == 0 ||
-        parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_LRS_36x1_NAME) == 0 ||
-        parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_OEM_15XX_NAME) == 0)
-    {
-      sopasCmdChain.push_back(CMD_STOP_MEASUREMENT);
-    }
-
-
-    /*
-     * NAV2xx supports angle compensation
-     */
-    bool isNav2xxOr3xx = false;
-    if (parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_NAV_2XX_NAME) == 0)
-    {
-      isNav2xxOr3xx = true;
-    }
-    if (parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_NAV_31X_NAME) == 0)
-    {
-      isNav2xxOr3xx = true;
-    }
-    if (isNav2xxOr3xx)
-    {
-      sopasCmdChain.push_back(CMD_GET_ANGLE_COMPENSATION_PARAM);
     }
 
     bool tryToStopMeasurement = true;
@@ -2000,12 +1720,6 @@ namespace sick_scan_xd
           sopasCmdChain.push_back(CMD_SERIAL_NUMBER);
 
           break;
-        case 24:
-          // just measuring - Application setting not supported
-          // "Old" device ident command "SRi 0" not supported
-          sopasCmdChain.push_back(CMD_DEVICE_IDENT);
-          break;
-
         default:
           sopasCmdChain.push_back(CMD_APPLICATION_MODE_FIELD_OFF);
           sopasCmdChain.push_back(CMD_APPLICATION_MODE_RANGING_ON);
@@ -2016,42 +1730,12 @@ namespace sick_scan_xd
       }
 
     }
-    if ((parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_LRS_36x0_NAME) == 0)
-    || (parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_LRS_36x1_NAME) == 0))
-    {
-        sopasCmdChain.push_back(CMD_DEVICE_IDENT);
-    }
-
     sopasCmdChain.push_back(CMD_FIRMWARE_VERSION);  // read firmware
     sopasCmdChain.push_back(CMD_DEVICE_STATE); // read device state
     sopasCmdChain.push_back(CMD_OPERATION_HOURS); // read operation hours
     sopasCmdChain.push_back(CMD_POWER_ON_COUNT); // read power on count
     sopasCmdChain.push_back(CMD_LOCATION_NAME); // read location name
 
-    // Support for "sRN LMPscancfg" and "sMN mLMPsetscancfg" for NAV_31X and LRS_36x1 since version 2.4.4
-    // TODO: apply and test for LRS_36x0 and OEM_15XX, too
-    // if (this->parser_->getCurrentParamPtr()->getUseScancfgList() == true) // true for SICK_SCANNER_LRS_36x0_NAME, SICK_SCANNER_LRS_36x1_NAME, SICK_SCANNER_NAV_31X_NAME, SICK_SCANNER_OEM_15XX_NAME
-    if (parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_LRS_36x1_NAME) == 0
-    || parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_NAV_31X_NAME) == 0)
-    {
-      sopasCmdChain.push_back(CMD_GET_SCANDATACONFIGNAV); // Read LMPscancfg by "sRN LMPscancfg"
-      sopasCmdChain.push_back(CMD_SET_SCAN_CFG_LIST); // "sMN mCLsetscancfglist 1", set scan config from list for NAX310  LD-OEM15xx LD-LRS36xx
-      sopasCmdChain.push_back(CMD_RUN); // Apply changes, note by manual: "the new values will be activated only after log out (from the user level), when re-entering the Run mode"
-      sopasCmdChain.push_back(CMD_SET_ACCESS_MODE_X); // re-enter authorized client level
-      sopasCmdChain.push_back(CMD_GET_SCANDATACONFIGNAV); // Read LMPscancfg by "sRN LMPscancfg"
-      sopasCmdChain.push_back(CMD_SET_SCANDATACONFIGNAV); // Set configured start/stop angle using "sMN mLMPsetscancfg"
-      sopasCmdChain.push_back(CMD_RUN); // Apply changes, note by manual: "the new values will be activated only after log out (from the user level), when re-entering the Run mode"
-      sopasCmdChain.push_back(CMD_SET_ACCESS_MODE_X); // re-enter authorized client level
-      sopasCmdChain.push_back(CMD_GET_SCANDATACONFIGNAV); // Read LMPscancfg by "sRN LMPscancfg"
-    }
-    /*
-    if (parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_NAV_31X_NAME) == 0)
-    {
-      sopasCmdChain.push_back(CMD_SET_ACCESS_MODE_3); // re-enter authorized client level
-      sopasCmdChain.push_back("\x02sWN LMDscandatacfg 01 00 1 0 0 0 00 0 0 0 1 1\x03");
-      sopasCmdChain.push_back(CMD_RUN); // Apply changes
-    }
-    */
     // Support for "sWN LFPmeanfilter" and "sWN LFPmedianfilter" (MRS1xxx, LMS1xxx, LMS4xxx, LRS4xxx)
     if (parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_MRS_1XXX_NAME) == 0
      || parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_LMS_1XXX_NAME) == 0
@@ -2302,19 +1986,6 @@ namespace sick_scan_xd
 
     bool restartDueToProcolChange = false;
 
-    /* NAV310 needs special handling */
-    /* The NAV310 does not support LMDscandatacfg and rotates clockwise. */
-    /* The X-axis shows backwards */
-
-    //TODO remove this and use getUseCfgList instead
-    bool NAV3xxOutputRangeSpecialHandling=false;
-    if (this->parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_NAV_31X_NAME) == 0 ||
-        this->parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_LRS_36x0_NAME) == 0 ||
-        this->parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_LRS_36x1_NAME) == 0)
-    {
-      NAV3xxOutputRangeSpecialHandling = true;
-    }
-
     // Check Cola-Configuration of the scanner:
     // * Send "sRN DeviceState" with configured cola-dialect (Cola-B = useBinaryCmd)
     // * If lidar does not answer:
@@ -2474,7 +2145,7 @@ namespace sick_scan_xd
           SERIAL_NUMBER: Device ident must be read before!
           */
 
-        case CMD_DEVICE_IDENT: // FOR MRS6xxx the Device Ident holds all specific information (used instead of CMD_SERIAL_NUMBER)
+        case CMD_DEVICE_IDENT:
         {
           std::string deviceIdent = "";
           int cmdLen = this->checkForBinaryAnswer(&replyDummy);
@@ -2690,10 +2361,9 @@ namespace sick_scan_xd
 
         case CMD_LOCATION_NAME:
         {
-          char szLocationName[MAX_STR_LEN] = {0};
+          std::string locationName = "unknown location";
           const char *strPtr = sopasReplyStrVec[CMD_LOCATION_NAME].c_str();
           const char *searchPattern = "sRA LocationName "; // Bug fix (leading space) Jan 2018
-          strcpy(szLocationName, "unknown location");
           if (useBinaryCmd)
           {
             int iRetVal = 0;
@@ -2708,10 +2378,8 @@ namespace sick_scan_xd
                                   &locationNameLen);
             if (iRetVal > 0)
             {
-              std::string s;
-              std::string locationNameStr = binScanfGetStringFromVec(&(sopasReplyBinVec[CMD_LOCATION_NAME]), prefixLen,
+              locationName = binScanfGetStringFromVec(&(sopasReplyBinVec[CMD_LOCATION_NAME]), prefixLen,
                                                                      locationNameLen);
-              strcpy(szLocationName, locationNameStr.c_str());
             }
           }
           else
@@ -2719,15 +2387,15 @@ namespace sick_scan_xd
             if (strstr(strPtr, searchPattern) == strPtr)
             {
               const char *ptr = strPtr + strlen(searchPattern);
-              strcpy(szLocationName, ptr);
+              locationName = ptr;
             }
             else
             {
               ROS_WARN("Location command not supported.\n");
             }
           }
-          rosDeclareParam(nh, "locationName", std::string(szLocationName));
-          rosSetParam(nh, "locationName", std::string(szLocationName));
+          rosDeclareParam(nh, "locationName", locationName);
+          rosSetParam(nh, "locationName", locationName);
         }
           break;
 
@@ -2738,97 +2406,6 @@ namespace sick_scan_xd
           ROS_INFO_STREAM("Config: " << sopasReplyStrVec[CMD_GET_PARTIAL_SCANDATA_CFG] << "\n");
         }
           break;
-
-        case CMD_GET_ANGLE_COMPENSATION_PARAM:
-          {
-            bool useNegSign = false;
-            if (NAV3xxOutputRangeSpecialHandling == 0)
-            {
-              useNegSign = true; // use negative phase compensation for NAV3xx
-            }
-
-            this->angleCompensator = new AngleCompensator(useNegSign);
-            std::string s = sopasReplyStrVec[CMD_GET_ANGLE_COMPENSATION_PARAM];
-            std::vector<unsigned char> tmpVec;
-
-            if (useBinaryCmd == false)
-            {
-              for (int j = 0; j < s.length(); j++)
-              {
-                tmpVec.push_back((unsigned char)s[j]);
-              }
-            }
-            else
-            {
-              tmpVec = sopasReplyBinVec[CMD_GET_ANGLE_COMPENSATION_PARAM];
-            }
-            angleCompensator->parseReply(useBinaryCmd, tmpVec);
-
-            ROS_INFO_STREAM("Angle Comp. Formula used: " << angleCompensator->getHumanReadableFormula());
-          }
-          break;
-          // if (parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_NAV_2XX_NAME) == 0)
-
-          // ML: add here reply handling
-
-        case CMD_GET_SCANDATACONFIGNAV:
-        {
-          // Here we get the reply to "sRN LMPscancfg". We use this reply to set the scan configuration (frequency, start and stop angle)
-          // for the following "sMN mCLsetscancfglist" and "sMN mLMPsetscancfg ..." commands
-          int cfgListEntry = 1;
-          rosDeclareParam(nh, "scan_cfg_list_entry", cfgListEntry);  // uncomment during proposal of github-PR #527
-          rosGetParam(nh, "scan_cfg_list_entry", cfgListEntry);
-          sopasCmdVec[CMD_SET_SCAN_CFG_LIST] = "\x02sMN mCLsetscancfglist " + std::to_string(cfgListEntry) + "\x03"; // set scan config from list for NAX310  LD - OEM15xx LD - LRS36xx
-          sopasCmdVec[CMD_SET_SCANDATACONFIGNAV] = ""; // set start and stop angle by LMPscancfgToSopas()
-          sick_scan_xd::SickScanParseUtil::LMPscancfg scancfg;
-          if (sick_scan_xd::SickScanParseUtil::SopasToLMPscancfg(sopasReplyStrVec[cmdId], scancfg))
-          {
-            // Overwrite start and stop angle with configured values
-            for (int sector_cnt = 0; sector_cnt < scancfg.sector_cfg.size() && sector_cnt < scancfg.active_sector_cnt; sector_cnt++)
-            {
-              // Compensate angle shift (min/max angle from config in ros-coordinate system)
-              double start_ang_rad = (scancfg.sector_cfg[sector_cnt].start_angle / 10000.0) * (M_PI / 180.0);
-              double stop_ang_rad = (scancfg.sector_cfg[sector_cnt].stop_angle / 10000.0) * (M_PI / 180.0);
-              if (parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_NAV_31X_NAME) == 0) // map ros start/stop angle to NAV-3xx logic
-              {
-                // NAV-310 only supports min/max angles 0 to 360 degree in sensor coordinates. To avoid unexpected results, min/max angles can not be set by configuration.
-                start_ang_rad = 0; // this->config_.min_ang;
-                stop_ang_rad = 2 * M_PI; // this->config_.max_ang;
-              }
-              else
-              {
-                // Compensate angle shift (min/max angle from config in ros-coordinate system)
-                double angle_offset_rad = this->parser_->getCurrentParamPtr()->getScanAngleShift();
-                start_ang_rad = this->config_.min_ang - angle_offset_rad;
-                stop_ang_rad = this->config_.max_ang - angle_offset_rad;
-              }
-              scancfg.sector_cfg[sector_cnt].start_angle = (int32_t)(std::round(10000.0 * rad2deg(start_ang_rad)));
-              scancfg.sector_cfg[sector_cnt].stop_angle = (int32_t)(std::round(10000.0 * rad2deg(stop_ang_rad)));
-              ROS_INFO_STREAM("Setting LMPscancfg start_angle: " << rad2deg(start_ang_rad) << " deg, stop_angle: " << rad2deg(stop_ang_rad) << " deg (lidar sector " << sector_cnt << ")");
-            }
-            ROS_INFO_STREAM("Setting LMPscancfg start_angle: " << rad2deg(this->config_.min_ang) << " deg, stop_angle: " << rad2deg(this->config_.max_ang) << " deg (ROS)");
-            if(sick_scan_xd::SickScanParseUtil::LMPscancfgToSopas(scancfg, sopasCmdVec[CMD_SET_SCANDATACONFIGNAV]))
-            {
-              ROS_INFO_STREAM("Setting LMPscancfg sopas command: \"" << sopasCmdVec[CMD_SET_SCANDATACONFIGNAV] << "\"");
-            }
-            else
-            {
-              ROS_WARN_STREAM("## ERROR in init_scanner(): SickScanParseUtil::LMPscancfgToSopas() failed, start/stop angle not set, default values will be used.");
-            }
-          }
-          else
-          {
-            ROS_WARN_STREAM("## ERROR in init_scanner(): SickScanParseUtil::SopasToLMPscancfg() failed, start/stop angle not set, default values will be used.");
-          }
-        }
-        break;
-
-        case CMD_SET_SCANDATACONFIGNAV: // Parse and print the reply to "sMN mLMPsetscancfg"
-        {
-            sick_scan_xd::SickScanParseUtil::LMPscancfg scancfg;
-            sick_scan_xd::SickScanParseUtil::SopasToLMPscancfg(sopasReplyStrVec[cmdId], scancfg);
-        }
-        break;
 
         case CMD_GET_PARTIAL_SCAN_CFG: // Parse and print the reply to "sRN LMPscancfg"
         {
@@ -2864,10 +2441,6 @@ namespace sick_scan_xd
       setNTPServerAndStart(NTPIpAdress, useBinaryCmd);
     }
 
-    /*
-     * The NAV310 and of course the radar does not support angular resolution handling
-     */
-
     if (initialize_scanner == 0) // skip initialization sequence (optional for TiM781S only)
     {
       ROS_INFO_STREAM("MIN_ANG from launchfile (initialize_scanner==0): " << config_.min_ang << " [rad] " << rad2deg(this->config_.min_ang) << " [deg]");
@@ -2901,18 +2474,9 @@ namespace sick_scan_xd
       std::vector<unsigned char> askOutputAngularRangeReply;
 
       // LMDscandatacfg corresponds to CMD_GET_OUTPUT_RANGES
-      // LMDscandatacfg is not supported by NAV310
 
       if (this->parser_->getCurrentParamPtr()->getUseScancfgList())
       {
-        if (parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_LRS_36x1_NAME) == 0
-        || parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_NAV_31X_NAME) == 0
-        || parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_NAV_350_NAME) == 0)
-        {
-          // scanconfig handling with list now done above via sopasCmdChain,
-          // deactivated here, otherwise the scan config will be (re-)set to default values
-        }
-        else // i.e. SICK_SCANNER_LRS_36x0_NAME, SICK_SCANNER_OEM_15XX_NAME
         {
           // scanconfig handling with list
           char requestsMNmCLsetscancfglist[MAX_STR_LEN];
@@ -2926,11 +2490,6 @@ namespace sick_scan_xd
           {
             std::vector<unsigned char> reqBinary;
             this->convertAscii2BinaryCmd(requestsMNmCLsetscancfglist, &reqBinary);
-            // FOR MRS6124 this should be
-            // like this:
-            // 0000  02 02 02 02 00 00 00 20 73 57 4e 20 4c 4d 44 73   .......sWN LMDs
-            // 0010  63 61 6e 64 61 74 61 63 66 67 20 1f 00 01 01 00   candatacfg .....
-            // 0020  00 00 00 00 00 00 00 01 5c
             result = sendSopasAndCheckAnswer(reqBinary, &sopasReplyBinVec[CMD_SET_SCAN_CFG_LIST]);
           }
           else
@@ -2997,7 +2556,7 @@ namespace sick_scan_xd
           }
           else
           {
-            numArgs = sscanf(askOutputAngularRangeStr.c_str(), "%s %s %d %X %X %X", dummy0, dummy1,
+            numArgs = sscanf(askOutputAngularRangeStr.c_str(), "%1023s %1023s %d %X %X %X", dummy0, dummy1,
                              &dummyInt,
                              &askTmpAngleRes10000th,
                              &askTmpAngleStart10000th,
@@ -3082,23 +2641,6 @@ namespace sick_scan_xd
 
         strcpy((char *) tmpBuffer, "WN LMPoutputRange ");
         unsigned short orgLen = strlen((char *) tmpBuffer);
-            if (NAV3xxOutputRangeSpecialHandling)
-            {
-          colab::addIntegerToBuffer<UINT16>(tmpBuffer, orgLen, iStatus);
-          colab::addIntegerToBuffer<UINT32>(tmpBuffer, orgLen, angleRes10000th);
-          colab::addIntegerToBuffer<UINT32>(tmpBuffer, orgLen, angleStart10000th);
-          colab::addIntegerToBuffer<UINT32>(tmpBuffer, orgLen, angleEnd10000th);
-          colab::addIntegerToBuffer<UINT32>(tmpBuffer, orgLen, angleRes10000th);
-          colab::addIntegerToBuffer<UINT32>(tmpBuffer, orgLen, angleStart10000th);
-          colab::addIntegerToBuffer<UINT32>(tmpBuffer, orgLen, angleEnd10000th);
-          colab::addIntegerToBuffer<UINT32>(tmpBuffer, orgLen, angleRes10000th);
-          colab::addIntegerToBuffer<UINT32>(tmpBuffer, orgLen, angleStart10000th);
-          colab::addIntegerToBuffer<UINT32>(tmpBuffer, orgLen, angleEnd10000th);
-          colab::addIntegerToBuffer<UINT32>(tmpBuffer, orgLen, angleRes10000th);
-          colab::addIntegerToBuffer<UINT32>(tmpBuffer, orgLen, angleStart10000th);
-          colab::addIntegerToBuffer<UINT32>(tmpBuffer, orgLen, angleEnd10000th);
-        }
-        else
         {
           colab::addIntegerToBuffer<UINT16>(tmpBuffer, orgLen, iStatus);
           colab::addIntegerToBuffer<UINT32>(tmpBuffer, orgLen, angleRes10000th);
@@ -3140,7 +2682,7 @@ namespace sick_scan_xd
       // see http://www.ros.org/reps/rep-0103.html#coordinate-frame-conventions for more details
       //-----------------------------------------------------------------
 
-      if (this->parser_->getCurrentParamPtr()->getUseScancfgList() && parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_NAV_350_NAME) != 0)
+      if (this->parser_->getCurrentParamPtr()->getUseScancfgList())
       {
       askOutputAngularRangeReply.clear();
 
@@ -3190,7 +2732,7 @@ namespace sick_scan_xd
           }
           else
           {
-            numArgs = sscanf(askOutputAngularRangeStr.c_str(), "%s %s %X %X %X %X %X",
+            numArgs = sscanf(askOutputAngularRangeStr.c_str(), "%1023s %1023s %X %X %X %X %X",
                              dummy0,
                              dummy1,
                              &scanFreq,
@@ -3311,7 +2853,7 @@ namespace sick_scan_xd
           }
           else
           {
-            numArgs = sscanf(askOutputAngularRangeStr.c_str(), "%s %s %d %X %X %X", dummy0, dummy1,
+            numArgs = sscanf(askOutputAngularRangeStr.c_str(), "%1023s %1023s %d %X %X %X", dummy0, dummy1,
                              &dummyInt,
                              &askAngleRes10000th,
                              &askAngleStart10000th,
@@ -3424,12 +2966,11 @@ namespace sick_scan_xd
       // set scanning angle for tim5xx and for mrs1104
       if ((this->parser_->getCurrentParamPtr()->getNumberOfLayers() == 1)
           || (this->parser_->getCurrentParamPtr()->getNumberOfLayers() == 4)
-          || (this->parser_->getCurrentParamPtr()->getNumberOfLayers() == 24)
           )
       {
         if (false==this->parser_->getCurrentParamPtr()->getUseScancfgList())
         {
-          // Timing flag LMDscandatacfg (LMS-1XX, LMS-1XXX, LMS-4XXX, LMS-5XX, MRS-1XXX, MRS-6XXX, NAV-2XX, TIM-240, TIM-4XX, TIM-5XX, TIM-7XX, TIM-7XXS):
+          // Timing flag LMDscandatacfg (LMS-1XX, LMS-1XXX, LMS-4XXX, LMS-5XX, MRS-1XXX, TIM-240, TIM-4XX, TIM-5XX, TIM-7XX, TIM-7XXS):
           // -1: use default (i.e. off for TiM-240, otherwise on), 0: do not send time information, 1: send time information
           int scandatacfg_timingflag = -1;
           rosDeclareParam(nh, "scandatacfg_timingflag", scandatacfg_timingflag);
@@ -3465,11 +3006,6 @@ namespace sick_scan_xd
           {
             std::vector<unsigned char> reqBinary;
             this->convertAscii2BinaryCmd(requestLMDscandatacfg, &reqBinary);
-            // FOR MRS6124 this should be
-            // like this:
-            // 0000  02 02 02 02 00 00 00 20 73 57 4e 20 4c 4d 44 73   .......sWN LMDs
-            // 0010  63 61 6e 64 61 74 61 63 66 67 20 1f 00 01 01 00   candatacfg .....
-            // 0020  00 00 00 00 00 00 00 01 5c
             result = sendSopasAndCheckAnswer(reqBinary, &sopasReplyBinVec[CMD_SET_PARTIAL_SCANDATA_CFG]);
             RETURN_ERROR_ON_RESPONSE_TIMEOUT(result, sopasReplyBinVec[CMD_SET_PARTIAL_SCANDATA_CFG]); // No response, non-recoverable connection error (return error and do not try other commands)
           }
@@ -3520,7 +3056,7 @@ namespace sick_scan_xd
         {
           if (this->parser_->getCurrentParamPtr()->getUseScancfgList() == true)
           {
-            ROS_INFO("variable ang_res and scan_freq setings for  OEM15xx NAV 3xx or LRD-36XX  has not been implemented");
+            ROS_INFO("Configure scan frequency and resolution with scan_cfg_list_entry");
           }
           else
           {
@@ -3707,7 +3243,7 @@ namespace sick_scan_xd
       }
       */
 
-      // CONFIG ECHO-Filter (only for MRS1xxx and MRS6xxx, not available for TiM5xx)
+      // CONFIG ECHO-Filter (only for MRS1xxx, not available for TiM5xx)
       //if (this->parser_->getCurrentParamPtr()->getNumberOfLayers() >= 4)
       if (this->parser_->getCurrentParamPtr()->getFREchoFilterAvailable())
       {
@@ -3886,10 +3422,6 @@ namespace sick_scan_xd
         // do nothing for a TiM240
         startProtocolSequence.push_back(CMD_RUN);  // leave user level
         startProtocolSequence.push_back(CMD_START_SCANDATA);
-      }
-      else if (this->parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_NAV_350_NAME) == 0)
-      {
-        // The NAV-350 does not support CMD_START_MEASUREMENT
       }
       else
       {
@@ -4083,195 +3615,6 @@ namespace sick_scan_xd
       }
     }
 
-    if (this->parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_NAV_350_NAME) == 0) // TODO: move to sick_nav_init.cpp...
-    {
-      if (!parseNAV350BinaryUnittest())
-        ROS_ERROR_STREAM("## ERROR NAV350: parseNAV350BinaryUnittest() failed.");
-      std::vector<unsigned char> sopas_response;
-      // NAV-350 initialization sequence
-      if (sendSopasAorBgetAnswer(sopasCmdVec[CMD_SET_ACCESS_MODE_X], &sopas_response, useBinaryCmd) != 0) // re-enter authorized client level
-        return ExitError;
-      if (sendSopasAorBgetAnswer(sopasCmdVec[CMD_SET_NAV_OPERATIONAL_MODE_1], &sopas_response, useBinaryCmd) != 0) // "sMN mNEVAChangeState 1", 1 = standby
-        return ExitError;
-      if (get2ndSopasResponse(sopas_response, "mNEVAChangeState") != ExitSuccess)
-        return ExitError;
-      // Set the current NAV Layer for Positioning and Mapping
-      int nav_curr_layer = 0;
-      rosDeclareParam(nh, "nav_curr_layer", nav_curr_layer);
-      rosGetParam(nh, "nav_curr_layer", nav_curr_layer);
-      sopasCmdVec[CMD_SET_NAV_CURR_LAYER] = std::string("\x02sWN NEVACurrLayer ") + std::to_string(nav_curr_layer) + "\x03"; // Set the current NAV Layer for Positioning and Mapping
-      if (sendSopasAorBgetAnswer(sopasCmdVec[CMD_SET_NAV_CURR_LAYER], &sopas_response, useBinaryCmd) != 0)
-        return ExitError;
-      // Set NAV LandmarkDataFormat, ScanDataFormat and PoseDataFormat
-      if (sendSopasAorBgetAnswer(sopasCmdVec[CMD_SET_NAV_LANDMARK_DATA_FORMAT], &sopas_response, useBinaryCmd) != 0)
-        return ExitError;
-      if (sendSopasAorBgetAnswer(sopasCmdVec[CMD_SET_NAV_SCAN_DATA_FORMAT], &sopas_response, useBinaryCmd) != 0)
-        return ExitError;
-      if (sendSopasAorBgetAnswer(sopasCmdVec[CMD_SET_NAV_POSE_DATA_FORMAT], &sopas_response, useBinaryCmd) != 0) // Set PoseDataFormat: "sWN NPOSPoseDataFormat 1 1"
-        return ExitError;
-      // Optionally do Mapping
-      bool nav_do_initial_mapping = false;
-      rosDeclareParam(nh, "nav_do_initial_mapping", nav_do_initial_mapping);
-      rosGetParam(nh, "nav_do_initial_mapping", nav_do_initial_mapping);
-      if (nav_do_initial_mapping)
-      {
-        if (sendSopasAorBgetAnswer(sopasCmdVec[CMD_SET_NAV_ERASE_LAYOUT], &sopas_response, useBinaryCmd) != 0) // Erase mapping layout: "sMN mNLAYEraseLayout 1"
-          return ExitError;
-        if (sendSopasAorBgetAnswer(sopasCmdVec[CMD_SET_NAV_OPERATIONAL_MODE_2], &sopas_response, useBinaryCmd) != 0) // set operational mode mapping
-          return ExitError;
-        if (get2ndSopasResponse(sopas_response, "mNEVAChangeState") != ExitSuccess)
-          return ExitError;
-        // Configure Mapping: "sWN NMAPMapCfg mean negative x y phi"
-        int nav_map_cfg_mean = 50, nav_map_cfg_neg = 0, nav_map_cfg_x = 0, nav_map_cfg_y = 0, nav_map_cfg_phi = 0, nav_map_cfg_reflector_size = 80;
-        rosDeclareParam(nh, "nav_map_cfg_mean", nav_map_cfg_mean);
-        rosGetParam(nh, "nav_map_cfg_mean", nav_map_cfg_mean);
-        rosDeclareParam(nh, "nav_map_cfg_neg", nav_map_cfg_neg);
-        rosGetParam(nh, "nav_map_cfg_neg", nav_map_cfg_neg);
-        rosDeclareParam(nh, "nav_map_cfg_x", nav_map_cfg_x);
-        rosGetParam(nh, "nav_map_cfg_x", nav_map_cfg_x);
-        rosDeclareParam(nh, "nav_map_cfg_y", nav_map_cfg_y);
-        rosGetParam(nh, "nav_map_cfg_y", nav_map_cfg_y);
-        rosDeclareParam(nh, "nav_map_cfg_phi", nav_map_cfg_phi);
-        rosGetParam(nh, "nav_map_cfg_phi", nav_map_cfg_phi);
-        rosDeclareParam(nh, "nav_map_cfg_reflector_size", nav_map_cfg_reflector_size);
-        rosGetParam(nh, "nav_map_cfg_reflector_size", nav_map_cfg_reflector_size);
-        sopasCmdVec[CMD_SET_NAV_MAP_CFG] = std::string("\x02sWN NMAPMapCfg ") + std::to_string(nav_map_cfg_mean) + " "  + std::to_string(nav_map_cfg_neg) + " "  + std::to_string(nav_map_cfg_x) + " "  + std::to_string(nav_map_cfg_y) + " "  + std::to_string(nav_map_cfg_phi) + " " + "\x03"; // Configure Mapping
-        if (sendSopasAorBgetAnswer(sopasCmdVec[CMD_SET_NAV_MAP_CFG], &sopas_response, useBinaryCmd) != 0)
-          return ExitError;
-        // Set reflector size: "sWN NLMDReflSize size"
-        sopasCmdVec[CMD_SET_NAV_REFL_SIZE] = std::string("\x02sWN NLMDReflSize ") + std::to_string(nav_map_cfg_reflector_size) + "\x03"; // Set reflector size
-        if (sendSopasAorBgetAnswer(sopasCmdVec[CMD_SET_NAV_REFL_SIZE], &sopas_response, useBinaryCmd) != 0)
-          return ExitError;
-        // Do Mapping: "sMN mNMAPDoMapping"
-        if (sendSopasAorBgetAnswer(sopasCmdVec[CMD_SET_NAV_DO_MAPPING], &sopas_response, useBinaryCmd) != 0)
-          return ExitError;
-        // Wait for response "sAN mNMAPDoMapping errorCode landmarkData[...]" (which is sent after the request acknowledge "sMA mNMAPDoMapping")
-        ROS_INFO_STREAM("1. response to mNMAPDoMapping request: " << stripControl(sopas_response, -1));
-        if (get2ndSopasResponse(sopas_response, "mNMAPDoMapping") != ExitSuccess)
-          return ExitError;
-        ROS_INFO_STREAM("2. response to mNMAPDoMapping request: " << stripControl(sopas_response, -1));
-        // Parse LandmarkData
-        sick_scan_xd::NAV350LandmarkDataDoMappingResponse landmarkData;
-        if (!parseNAV350BinaryLandmarkDataDoMappingResponse(sopas_response.data(), (int)sopas_response.size(), landmarkData))
-        {
-          ROS_WARN_STREAM("## ERROR parseNAV350BinaryLandmarkDataDoMappingResponse() failed");
-          return ExitError;
-        }
-        landmarkData.print();
-        // Add LandmarkData for mapping // "sMN mNLAYAddLandmark landmarkData {x y type subtype size layerID {ID}}"
-        if (landmarkData.landmarkDataValid > 0 && landmarkData.landmarkData.reflectors.size())
-        {
-          std::vector<uint8_t> addLandmarkRequestPayload = createNAV350BinaryAddLandmarkRequest(landmarkData.landmarkData, nav_curr_layer);
-          std::vector<uint8_t> addLandmarkRequest = { 0x02, 0x02, 0x02, 0x02, 0, 0, 0, 0 };
-          addLandmarkRequest.insert(addLandmarkRequest.end(), addLandmarkRequestPayload.begin(), addLandmarkRequestPayload.end());
-          setLengthAndCRCinBinarySopasRequest(&addLandmarkRequest);
-          if (sendSopasAndCheckAnswer(addLandmarkRequest, &sopas_response) != 0)
-            return ExitError;
-        }
-        else
-        {
-          ROS_ERROR_STREAM("## ERROR parseNAV350BinaryLandmarkDataDoMappingResponse(): Not enough landmarks detected for initial mapping.");
-          return ExitError;
-        }
-        // Store mapping layout: "sMN mNLAYStoreLayout"
-        if (sendSopasAorBgetAnswer(sopasCmdVec[CMD_SET_NAV_STORE_LAYOUT], &sopas_response, useBinaryCmd) != 0)
-          return ExitError;
-      }
-      // Optionally import landmark layout from imk file
-      std::string nav_set_landmark_layout_by_imk_file = "";
-      rosDeclareParam(nh, "nav_set_landmark_layout_by_imk_file", nav_set_landmark_layout_by_imk_file);
-      rosGetParam(nh, "nav_set_landmark_layout_by_imk_file", nav_set_landmark_layout_by_imk_file);
-      if (!nav_set_landmark_layout_by_imk_file.empty())
-      {
-        std::vector<sick_scan_xd::NAV350ImkLandmark> navImkLandmarks = readNAVIMKfile(nav_set_landmark_layout_by_imk_file);
-        if (navImkLandmarks.size() >= 3) // at least 3 reflectors required
-        {
-          if (sendSopasAorBgetAnswer(sopasCmdVec[CMD_SET_NAV_ERASE_LAYOUT], &sopas_response, useBinaryCmd) != 0) // Erase mapping layout: "sMN mNLAYEraseLayout 1"
-            return ExitError;
-          if (sendSopasAorBgetAnswer(sopasCmdVec[CMD_SET_NAV_OPERATIONAL_MODE_2], &sopas_response, useBinaryCmd) != 0) // set operational mode mapping
-            return ExitError;
-          if (get2ndSopasResponse(sopas_response, "mNEVAChangeState") != ExitSuccess)
-            return ExitError;
-          for (size_t i = 0; i < navImkLandmarks.size(); i += 50) // Upload chunks of max. 50 landmarks to NAV350
-          {            
-            size_t limit = std::min<size_t>(navImkLandmarks.size(), i + 50);
-            std::vector<uint8_t> addLandmarkRequestPayload = createNAV350BinaryAddLandmarkRequest({ navImkLandmarks.begin() + i, navImkLandmarks.begin() + limit });
-            std::vector<uint8_t> addLandmarkRequest = { 0x02, 0x02, 0x02, 0x02, 0, 0, 0, 0 };
-            addLandmarkRequest.insert(addLandmarkRequest.end(), addLandmarkRequestPayload.begin(), addLandmarkRequestPayload.end());
-            setLengthAndCRCinBinarySopasRequest(&addLandmarkRequest);
-            ROS_DEBUG_STREAM("Sending landmarks, " << addLandmarkRequest.size() << " byte sopas request (" << addLandmarkRequestPayload.size()
-              << " byte payload): \"" << DataDumper::binDataToAsciiString(addLandmarkRequest.data(), addLandmarkRequest.size()) << "\"");
-            if (sendSopasAndCheckAnswer(addLandmarkRequest, &sopas_response) != 0)
-              return ExitError;
-          }
-          // Store mapping layout: "sMN mNLAYStoreLayout"
-          if (sendSopasAorBgetAnswer(sopasCmdVec[CMD_SET_NAV_STORE_LAYOUT], &sopas_response, useBinaryCmd) != 0)
-            return ExitError;
-        }
-        else if (navImkLandmarks.size() > 0)
-        {
-          ROS_ERROR_STREAM("## ERROR readNAVIMKfile(): Less than 3 landmarks configured in \"" << nav_set_landmark_layout_by_imk_file << "\". At least 3 landmarks required.");
-          return ExitError;
-        }
-        else
-        {
-          ROS_ERROR_STREAM("## ERROR readNAVIMKfile(): Can't read or parse imk file \"" << nav_set_landmark_layout_by_imk_file << "\".");
-          return ExitError;
-        }
-      }
-      // Switch to final operation mode (navigation by default)
-      int nav_operation_mode = 4;
-      rosDeclareParam(nh, "nav_operation_mode", nav_operation_mode);
-      rosGetParam(nh, "nav_operation_mode", nav_operation_mode);
-      enum SOPAS_CMD sopas_op_mode_cmd = CMD_SET_NAV_OPERATIONAL_MODE_4;
-      switch(nav_operation_mode)
-      {
-      case 0:
-        sopas_op_mode_cmd = (CMD_SET_NAV_OPERATIONAL_MODE_0);
-        break;
-      case 1:
-        sopas_op_mode_cmd = (CMD_SET_NAV_OPERATIONAL_MODE_1);
-        break;
-      case 2:
-        sopas_op_mode_cmd = (CMD_SET_NAV_OPERATIONAL_MODE_2);
-        break;
-      case 3:
-        sopas_op_mode_cmd = (CMD_SET_NAV_OPERATIONAL_MODE_3);
-        break;
-      case 4:
-        sopas_op_mode_cmd = (CMD_SET_NAV_OPERATIONAL_MODE_4);
-        break;
-      default:
-        ROS_WARN_STREAM("Invalid parameter nav_operation_mode = " << nav_operation_mode << ", expected 0, 1, 2, 3 or 4, using default mode 4 (navigation)");
-        nav_operation_mode = 4;
-        sopas_op_mode_cmd = (CMD_SET_NAV_OPERATIONAL_MODE_4);
-        break;
-      }
-      if (sendSopasAorBgetAnswer(sopasCmdVec[sopas_op_mode_cmd], &sopas_response, useBinaryCmd) != 0)
-        return ExitError;
-      if (get2ndSopasResponse(sopas_response, "mNEVAChangeState") != ExitSuccess)
-        return ExitError;
-      // NAV-350 data must be polled by sending sopas command "sMN mNPOSGetData wait mask"
-      bool nav_start_polling = true;
-      rosDeclareParam(nh, "nav_start_polling", nav_start_polling);
-      rosGetParam(nh, "nav_start_polling", nav_start_polling);
-      if (!nav_start_polling)
-        ROS_WARN_STREAM("NAV350 Warning: start polling deactivated by configuration, no data will be received unless data polling started externally by sopas command \"sMN mNPOSGetData 1 2\"");
-      for (int retry_cnt = 0; nav_start_polling == true && retry_cnt < 10 && rosOk(); retry_cnt++)
-      {
-        ROS_INFO_STREAM("NAV350: Sending: \"sMN mNPOSGetData 1 2\"");
-        if (sendNAV350mNPOSGetData() != ExitSuccess)
-        {
-          ROS_ERROR_STREAM("## ERROR NAV350: Error sending sMN mNPOSGetData request, retrying ...");
-          rosSleep(1.0);
-        }
-        else
-        {
-          ROS_INFO_STREAM("NAV350: sMN mNPOSGetData request was sent");
-          break;
-        }
-      }
-    }
     return ExitSuccess;
   }
 
@@ -4424,25 +3767,12 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
     }
 
 
-    if (identStr.find("MRS6") !=
-        std::string::npos)  // received pattern contains 4 'x' but we check only for 3 'x' (MRS1104 should be MRS1xxx)
-    {
-      ROS_INFO_STREAM("Deviceinfo " << identStr << " found and supported by this driver.");
-      supported = true;
-    }
-
     if (identStr.find("RMS1") != std::string::npos || identStr.find("RMS2") != std::string::npos)
     {
       ROS_INFO_STREAM("Deviceinfo " << identStr << " found and supported by this driver.");
       supported = true;
     }
 
-
-    if (identStr.find("LD-LRSxx") !=    std::string::npos)
-    {
-      ROS_INFO_STREAM("Deviceinfo " << identStr << " found and supported by this driver.");
-      supported = true;
-    }
 
     if (supported == false)
     {
@@ -4559,8 +3889,8 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
         std::string scanner_name = this->parser_->getCurrentParamPtr()->getScannerName();
         radar->setNameOfRadar(scanner_name, this->parser_->getCurrentParamPtr()->getDeviceRadarType());
         int errorCode = ExitSuccess;
-        if ( (useBinaryProtocol && memcmp(&receiveBuffer[8], "sSN LIDoutputstate", strlen("sSN LIDoutputstate")) == 0)
-          || (!useBinaryProtocol && memcmp(&receiveBuffer[1], "sSN LIDoutputstate", strlen("sSN LIDoutputstate")) == 0))
+        if ( (useBinaryProtocol && (actual_length >= 8 + sizeof("sSN LIDoutputstate") - 1 && memcmp(&receiveBuffer[8], "sSN LIDoutputstate", sizeof("sSN LIDoutputstate") - 1) == 0))
+          || (!useBinaryProtocol && (actual_length >= 1 + sizeof("sSN LIDoutputstate") - 1 && memcmp(&receiveBuffer[1], "sSN LIDoutputstate", sizeof("sSN LIDoutputstate") - 1) == 0)))
         {
           // parse optional LIDoutputstate telegram
           sick_scan_msg::LIDoutputstateMsg outputstate_msg;
@@ -4603,7 +3933,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
         }
         return errorCode; // return success to continue looping
       }
-      else if(memcmp(&receiveBuffer[8], "sSN LIDoutputstate", strlen("sSN LIDoutputstate")) == 0)
+      else if((actual_length >= 8 + sizeof("sSN LIDoutputstate") - 1 && memcmp(&receiveBuffer[8], "sSN LIDoutputstate", sizeof("sSN LIDoutputstate") - 1) == 0))
       {
         int errorCode = ExitSuccess;
         ROS_DEBUG_STREAM("SickScanCommon: received " << actual_length << " byte LIDoutputstate " << DataDumper::binDataToAsciiString(&receiveBuffer[0], actual_length));
@@ -4630,7 +3960,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
         }
         return errorCode; // return success to continue looping
       }
-      else if(memcmp(&receiveBuffer[8], "sSN LIDinputstate", strlen("sSN LIDinputstate")) == 0)
+      else if((actual_length >= 8 + sizeof("sSN LIDinputstate") - 1 && memcmp(&receiveBuffer[8], "sSN LIDinputstate", sizeof("sSN LIDinputstate") - 1) == 0))
       {
         int errorCode = ExitSuccess;
         // Parse active_fieldsetfrom LIDinputstate message
@@ -4657,16 +3987,10 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
       {
         return ExitSuccess; // LFErec message evaluated, return success to continue looping
       }
-      else if(memcmp(&receiveBuffer[8], "sSN LMDscandatamon", strlen("sSN LMDscandatamon")) == 0)
+      else if((actual_length >= 8 + sizeof("sSN LMDscandatamon") - 1 && memcmp(&receiveBuffer[8], "sSN LMDscandatamon", sizeof("sSN LMDscandatamon") - 1) == 0))
       {
         int errorCode = ExitSuccess;
         ROS_DEBUG_STREAM("SickScanCommon: received " << actual_length << " byte LMDscandatamon (ignored) ..."); // << DataDumper::binDataToAsciiString(&receiveBuffer[0], actual_length));
-        return errorCode; // return success to continue looping
-      }
-      else if(memcmp(&receiveBuffer[8], "sMA mNPOSGetData", strlen("sMA mNPOSGetData")) == 0) // NAV-350: method acknowledge, indicates mNPOSGetData has started => wait for the "sAN mNPOSGetData" response
-      {
-        int errorCode = ExitSuccess;
-        ROS_DEBUG_STREAM("NAV350: received " << actual_length << " byte \"sMA mNPOSGetData\", waiting for \"sAN mNPOSGetData\" ...");
         return errorCode; // return success to continue looping
       }
       else
@@ -4683,7 +4007,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
         double elevationAngleInRad = 0.0;
         short elevAngleX200 = 0;  // signed short (F5 B2  -> Layer 24
         // F5B2h -> -2638/200= -13.19°
-        double elevAngleTelegramValToDeg = 1.0 / 200.0; // MRS-6000: elevation angle in deg := (layer angle value from lidar scan telegram) / 200
+        double elevAngleTelegramValToDeg = 1.0 / 200.0;
         if (parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_MRS_1XXX_NAME) == 0)
         {
           elevAngleTelegramValToDeg = 1.0 / 100.0; // MRS-1000: elevation angle in deg := (layer angle value from lidar scan telegram) / 100
@@ -4754,14 +4078,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
                 }
 #endif
                 // binary message
-                if (actual_length > 17 && memcmp(&receiveBuffer[8], "sAN mNPOSGetData ", 17) == 0) // NAV-350 pose and scan data
-                {
-                  NAV350mNPOSData navdata; // NAV-350 pose and scan data
-                  success = handleNAV350BinaryPositionData(receiveBuffer, actual_length, elevAngleX200, elevationAngleInRad, recvTimeStamp, config_.sw_pll_only_publish, config_.time_offset, parser_, numEchos, msg, navdata);
-                  if (!success)
-                    ROS_ERROR_STREAM("## ERROR SickScanCommon::loopOnce(): handleNAV350BinaryPositionData() failed");
-                }
-                else if (lenVal >= actual_length || actual_length < 64) // scan data message requires at least 64 byte, otherwise this can't be a scan data message
+                if (lenVal >= actual_length || actual_length < 64) // scan data message requires at least 64 byte, otherwise this can't be a scan data message
                 {
                   success = false;
                   // warn about unexpected message and ignore all non-scandata messages
@@ -4858,7 +4175,6 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
 
           if (success == ExitSuccess)
           {
-            bool elevationPreCalculated = false;
             double elevationAngleDegree = 0.0;
 
 
@@ -4897,17 +4213,6 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
                 elevationAngleDegree = this->parser_->getCurrentParamPtr()->getElevationDegreeResolution();
                 elevationAngleDegree = elevationAngleDegree / 180.0 * M_PI;
                 // 0.0436332 /*2.5 degrees*/;
-                break;
-              case 24: // Preparation for MRS6000
-                baseLayer = -1;
-                layer = (elevAngleX200 - (-2638)) / 125; // (msg.header.seq - (-2638)) / 125; // msg.header.seq := elevAngleX200
-                layer = (23 - layer) - 1;
-#if 0
-              elevationAngleDegree = this->parser_->getCurrentParamPtr()->getElevationDegreeResolution();
-              elevationAngleDegree = elevationAngleDegree / 180.0 * M_PI;
-#endif
-
-                elevationPreCalculated = true;
                 break;
               default:
                 assert(0);
@@ -5138,7 +4443,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
               sinAlphaTable.resize(rangeNum);
               float mirror_factor = 1.0;
               float angleShift=0;
-              if (this->parser_->getCurrentParamPtr()->getScanMirroredAndShifted()) // i.e. NAV3xx-series
+              if (this->parser_->getCurrentParamPtr()->getScanMirroredAndShifted())
               {
                 mirror_factor = -1.0;
               }
@@ -5194,20 +4499,13 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
                   float phi = angle; // azimuth angle
                   float alpha = 0.0;  // elevation angle
 
-                  if (vangPtr) // use elevation table for MRS6124
+                  if (vangPtr)
                   {
                     alpha = -vangPtr[rangeIdxScan] * deg2rad_const;
                   }
                   else
                   {
-                    if (elevationPreCalculated) // FOR MRS6124 without VANGL
-                    {
-                      alpha = (float)elevationAngleInRad;
-                    }
-                    else
-                    {
                       alpha = (float)(layer * elevationAngleDegree); // for MRS1104
-                    }
                   }
 
                   if (iEcho == 0)
@@ -5225,17 +4523,11 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
                   bool range_modified = false;
                   if (range_filter.apply(range_meter, range_modified)) // otherwise point dropped by range filter
                   {
-                    // ROS_DEBUG_STREAM("alpha:" << alpha << " elevPreCalc:" << std::to_string(elevationPreCalculated) << " layer:" << layer << " elevDeg:" << elevationAngleDegree
-                    //   << " numOfLayers:" << numOfLayers << " elevAngleX200:" << elevAngleX200);
 
                     // Thanks to Sebastian Pütz <spuetz@uos.de> for his hint
                     float rangeCos = range_meter * cosAlphaTablePtr[rangeIdxScan];
 
                     double phi_used = phi  + angleShift;
-                    if (this->angleCompensator != NULL)
-                    {
-                      phi_used = angleCompensator->compensateAngleInRadFromRos(phi_used);
-                    }
                     if (azimuthPtr)
                     {
                       // ROS_DEBUG_STREAM("azimuth[" << rangeIdxScan << "] = " << std::fixed << std::setprecision(3) << (azimuthPtr[rangeIdxScan] * 180 / M_PI) << ", angle diff = " << ((azimuthPtr[rangeIdxScan] - phi_used) * 180 / M_PI));
@@ -5279,7 +4571,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
               }
 
               bool shallIFire = false;
-              if ((elevAngleX200 == 0) || (elevAngleX200 == 237))
+              if (elevAngleX200 == 0)
               {
                 shallIFire = true;
               }
@@ -5342,7 +4634,6 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
                   //          Every 67 ms receiving of a new scan message
                   //          Scan message contains 367 measurements
                   //          angle increment is 0.75° (yields 274,5° covery -> OK)
-                  // MRS6124: Publish very 24th layer at the layer = 237 , MRS6124 contains no sequence with seq 0
                   //BBB
                   int numTotalShots = 360; //TODO where is this from ?
                   int numPartialShots = 40; //
@@ -5575,16 +4866,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
     std::string KeyWord16 = "sWN LMDscandatascalefactor"; // LRS4xxx: "sWN LMDscandatascalefactor" + { 4 byte float }, e.g. scalefactor 1.0f = 0x3f800000, scalefactor 2.0f = 0x40000000
     std::string KeyWord17 = "sWN GlareDetectionSens"; // LRS4xxx: "sWN GlareDetectionSens"  + { 1 byte sensitivity }  + { 2 byte 0x03 }
     std::string KeyWord18 = "sWN ScanLayerFilter"; // MRS-1000 scan layer activation mask, "sWN ScanLayerFilter <number of layers> <layer 1: on/off> … <layer N: on/off>",  default: all layer activated: "sWN ScanLayerFilter 4 1 1 1 1"
-    std::string KeyWord19 = "sMN mNPOSGetData"; // NAV-350 poll data: "sMN mNPOSGetData 1 2" (sopas arguments: wait = 1, i.e. wait for next pose result), mask = 2, i.e. send pose+reflectors+scan)
-    std::string KeyWord20 = "sMN mNPOSSetPose"; // Set NAV-350 start pose in navigation mode by "sMN mNPOSSetPose X Y Phi"
-    std::string KeyWord21 = "sWN NEVACurrLayer";
-    std::string KeyWord22 = "sWN NMAPMapCfg";
-    std::string KeyWord23 = "sWN NLMDReflSize";
-    std::string KeyWord24 = "sWN NPOSPoseDataFormat";
-    std::string KeyWord25 = "sWN NLMDLandmarkDataFormat";
-    std::string KeyWord26 = "sWN NAVScanDataFormat";
-    std::string KeyWord27 = "sMN mNLAYEraseLayout";
-    std::string KeyWord28 = "sWN ActiveFieldSet"; // "\x02sWN ActiveFieldSet %02d\x03"
+    std::string KeyWord19 = "sWN ActiveFieldSet"; // "\x02sWN ActiveFieldSet %02d\x03"
 
     //BBB
 
@@ -5767,8 +5049,6 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
             buffer[bufferLen] = (std::stoul(hex_str, nullptr, 16) & 0xFF);
         }
 #else
-      if (this->parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_NAV_31X_NAME) != 0)
-      {
         {
           bufferLen = 18;
           for (int i = 0; i < bufferLen; i++)
@@ -5801,40 +5081,6 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
           buffer[8] = (unsigned char) (0xFF & (dummy1 >> 8));
           buffer[9] = (unsigned char) (0xFF & (dummy1 >> 0));
         }
-      }
-      else
-      {
-        int keyWord7Len = keyWord7.length();
-        int dummyArr[14] = {0};
-        if (14 == sscanf(requestAscii + keyWord7Len + 1, " %d %d %d %d %d %d %d %d %d %d %d %d %d %d",
-                         &dummyArr[0], &dummyArr[1], &dummyArr[2],
-                         &dummyArr[3], &dummyArr[4], &dummyArr[5],
-                         &dummyArr[6], &dummyArr[7], &dummyArr[8],
-                         &dummyArr[9], &dummyArr[10], &dummyArr[11], &dummyArr[12], &dummyArr[13]))
-        {
-          for (int i = 0; i < 54; i++)
-          {
-            buffer[i] = 0x00;
-          }
-          int targetPosArr[] = {0, 4, 6, 10, 14, 18, 22, 26, 30, 34, 38, 42, 46, 50, 54};
-          int numElem = (sizeof(targetPosArr) / sizeof(targetPosArr[0])) - 1;
-          for (int i = 0; i < numElem; i++)
-          {
-            int lenOfBytesToRead = targetPosArr[i + 1] - targetPosArr[i];
-            int adrPos = targetPosArr[i];
-            unsigned char *destPtr = buffer + adrPos;
-            memcpy(destPtr, &(dummyArr[i]), lenOfBytesToRead);
-            swap_endian(destPtr, lenOfBytesToRead);
-          }
-          bufferLen = targetPosArr[numElem];
-          /*
-           * 00 00 03 20 00 01
-  00 00 09 C4 00 00 00 00 00 36 EE 80 00 00 09 C4 00 00 00 00 00 00 00 00 00 00 09 C4 00 00 00 00 00
-  00 00 00 00 00 09 C4 00 00 00 00 00 00 00 00 00 00 09 C4 00 00 00 00 00 00 00 00 E4
-           */
-
-        }
-      }
 #endif
 
     }
@@ -5957,98 +5203,10 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
           buffer[bufferLen++] = (unsigned char) (0xFF & (scan_filter_cfg.scan_layer_activated[n])); // 1 byte <layer on/off>
       }
     }
-    if (cmdAscii.find(KeyWord19) != std::string::npos && strlen(requestAscii) > KeyWord19.length() + 1)// NAV-350 poll data: "sMN mNPOSGetData 1 2" (sopas arguments: wait = 1, i.e. wait for next pose result), mask = 2, i.e. send pose+reflectors+scan)
-    {
-      // Convert ascii integer args to binary, e.g. "1 2" to 0x0102
-      int args[2] = { 0, 0 };
-      sscanf(requestAscii + KeyWord19.length() + 1, " %d %d", &(args[0]), &(args[1]));
-      buffer[0] = (unsigned char) (0xFF & args[0]);
-      buffer[1] = (unsigned char) (0xFF & args[1]);
-      bufferLen = 2;
-    }
-    if (cmdAscii.find(KeyWord20) != std::string::npos && strlen(requestAscii) > KeyWord20.length() + 1) // Set NAV-350 start pose in navigation mode by "sMN mNPOSSetPose X Y Phi", 3 arguments, each int32_t
-    {
-      int32_t args[3] = { 0, 0, 0 };
-      sscanf(requestAscii + KeyWord20.length() + 1, " %d %d %d", &(args[0]), &(args[1]), &(args[2]));
-      bufferLen = 0;
-      for(int arg_cnt = 0; arg_cnt < 3; arg_cnt++)
-      {
-        buffer[bufferLen + 0] = (unsigned char) (0xFF & (args[arg_cnt] >> 24));
-        buffer[bufferLen + 1] = (unsigned char) (0xFF & (args[arg_cnt] >> 16));
-        buffer[bufferLen + 2] = (unsigned char) (0xFF & (args[arg_cnt] >> 8));
-        buffer[bufferLen + 3] = (unsigned char) (0xFF & (args[arg_cnt] >> 0));
-        bufferLen += 4;
-      }
-    }
-    if (cmdAscii.find(KeyWord21) != std::string::npos && strlen(requestAscii) > KeyWord21.length() + 1) // "sWN NEVACurrLayer 0"
+    if (cmdAscii.find(KeyWord19) != std::string::npos && strlen(requestAscii) > KeyWord19.length() + 1) // "sWN ActiveFieldSet %02d"
     {
       int args[1] = { 0 };
-      sscanf(requestAscii + KeyWord21.length() + 1, " %d", &(args[0]));
-      buffer[0] = (unsigned char) (0xFF & (args[0] >> 8));
-      buffer[1] = (unsigned char) (0xFF & (args[0] >> 0));
-      bufferLen = 2;
-    }
-    if (cmdAscii.find(KeyWord22) != std::string::npos && strlen(requestAscii) > KeyWord22.length() + 1) // "sWN NMAPMapCfg 50 0 0 0 0";
-    {
-      int args[5] = { 0, 0, 0, 0, 0 };
-      sscanf(requestAscii + KeyWord22.length() + 1, " %d %d %d %d %d", &(args[0]), &(args[1]), &(args[2]), &(args[3]), &(args[4]));
-      buffer[0] = (unsigned char) (0xFF & args[0]);
-      buffer[1] = (unsigned char) (0xFF & args[1]);
-      bufferLen = 2;
-      for(int arg_cnt = 2; arg_cnt < 5; arg_cnt++)
-      {
-        buffer[bufferLen + 0] = (unsigned char) (0xFF & (args[arg_cnt] >> 24));
-        buffer[bufferLen + 1] = (unsigned char) (0xFF & (args[arg_cnt] >> 16));
-        buffer[bufferLen + 2] = (unsigned char) (0xFF & (args[arg_cnt] >> 8));
-        buffer[bufferLen + 3] = (unsigned char) (0xFF & (args[arg_cnt] >> 0));
-        bufferLen += 4;
-      }
-    }
-    if (cmdAscii.find(KeyWord23) != std::string::npos && strlen(requestAscii) > KeyWord23.length() + 1) // "sWN NLMDReflSize 80";
-    {
-       int args[1] = { 0 };
-      sscanf(requestAscii + KeyWord23.length() + 1, " %d", &(args[0]));
-      buffer[0] = (unsigned char) (0xFF & (args[0] >> 8));
-      buffer[1] = (unsigned char) (0xFF & (args[0] >> 0));
-      bufferLen = 2;
-    }
-    if (cmdAscii.find(KeyWord24) != std::string::npos && strlen(requestAscii) > KeyWord24.length() + 1) // "NPOSPoseDataFormat 1 1";
-    {
-      int args[2] = { 0, 0 };
-      sscanf(requestAscii + KeyWord24.length() + 1, " %d %d", &(args[0]), &(args[1]));
-      buffer[0] = (unsigned char) (0xFF & (args[0]));
-      buffer[1] = (unsigned char) (0xFF & (args[1]));
-      bufferLen = 2;
-    }
-
-    if (cmdAscii.find(KeyWord25) != std::string::npos && strlen(requestAscii) > KeyWord25.length() + 1) // "sWN NLMDLandmarkDataFormat 0 1 1"
-    {
-      int args[3] = { 0, 0, 0 };
-      sscanf(requestAscii + KeyWord25.length() + 1, " %d %d %d", &(args[0]), &(args[1]), &(args[2]));
-      buffer[0] = (unsigned char) (0xFF & (args[0]));
-      buffer[1] = (unsigned char) (0xFF & (args[1]));
-      buffer[2] = (unsigned char) (0xFF & (args[2]));
-      bufferLen = 3;
-    }
-    if (cmdAscii.find(KeyWord26) != std::string::npos && strlen(requestAscii) > KeyWord26.length() + 1) // "sWN NAVScanDataFormat 1 1"
-    {
-      int args[2] = { 0, 0 };
-      sscanf(requestAscii + KeyWord26.length() + 1, " %d %d", &(args[0]), &(args[1]));
-      buffer[0] = (unsigned char) (0xFF & (args[0]));
-      buffer[1] = (unsigned char) (0xFF & (args[1]));
-      bufferLen = 2;
-    }
-    if (cmdAscii.find(KeyWord27) != std::string::npos && strlen(requestAscii) > KeyWord27.length() + 1) // "sMN mNLAYEraseLayout 1"
-    {
-      int args[1] = { 0 };
-      sscanf(requestAscii + KeyWord27.length() + 1, " %d", &(args[0]));
-      buffer[0] = (unsigned char) (0xFF & (args[0]));
-      bufferLen = 1;
-    }
-    if (cmdAscii.find(KeyWord28) != std::string::npos && strlen(requestAscii) > KeyWord28.length() + 1) // "sWN ActiveFieldSet %02d"
-    {
-      int args[1] = { 0 };
-      sscanf(requestAscii + KeyWord28.length() + 1, " %d", &(args[0]));
+      sscanf(requestAscii + KeyWord19.length() + 1, " %d", &(args[0]));
       buffer[0] = (unsigned char) (0xFF & (args[0] >> 8));
       buffer[1] = (unsigned char) (0xFF & (args[0] >> 0));
       bufferLen = 2;
@@ -6472,7 +5630,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
 
   bool SickScanCommon::evaluateLFErecMessage(uint8_t* receiveBuffer, int receiveBufferLength, bool useBinaryProtocol, const rosTime& recvTimeStamp)
   {
-    if(memcmp(&receiveBuffer[8], "sSN LFErec", strlen("sSN LFErec")) == 0 || memcmp(&receiveBuffer[8], "sRA LFErec", strlen("sRA LFErec")) == 0) // currently only Cola binary supported, todo: support Cola Ascii if required for some reason
+    if((receiveBufferLength >= 8 + sizeof("sSN LFErec") - 1 && memcmp(&receiveBuffer[8], "sSN LFErec", sizeof("sSN LFErec") - 1) == 0) || (receiveBufferLength >= 8 + sizeof("sRA LFErec") - 1 && memcmp(&receiveBuffer[8], "sRA LFErec", sizeof("sRA LFErec") - 1) == 0)) // currently only Cola binary supported, todo: support Cola Ascii if required for some reason
     {
       ROS_DEBUG_STREAM("SickScanCommon: received " << receiveBufferLength << " byte LFErec message \"" << DataDumper::binDataToAsciiString(&receiveBuffer[0], receiveBufferLength) << "\"");
       // Parse and convert LFErec message

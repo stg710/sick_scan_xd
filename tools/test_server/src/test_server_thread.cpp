@@ -71,12 +71,11 @@
 #include "sick_scan/binPrintf.hpp"
 #include "sick_scan/test_server/test_server_thread.h"
 #include "sick_scan/test_server/test_server_cola_msg.h"
-#include "sick_scan/test_server/test_server_ldmrs_msg.h"
 
 /*!
  * Constructor. The server thread does not start automatically, call start() and stop() to start and stop the server.
  * @param[in] nh ros node handle
- * @param[in] scanner_name scanner type, f.e. "sick_ldmrs"
+ * @param[in] scanner_name scanner type, f.e. "sick_lms_5xx"
  * @param[in] ip_port ip port for tcp connections, default: 2112
  */
 sick_scan_xd::test::TestServerThread::TestServerThread(rosNodePtr nh, const std::string & scanner_name, int ip_port)
@@ -162,9 +161,6 @@ bool sick_scan_xd::test::TestServerThread::run(void)
 
   // Create device specific message handler
   sick_scan_xd::test::TestServerLidarMsg* msg_handler = 0;
-  if(m_scanner_name == "sick_ldmrs")
-    msg_handler = new sick_scan_xd::test::TestServerLDMRSMsg(m_nh, send_scan_data_rate, scan_data_payload);
-  else
     msg_handler = new sick_scan_xd::test::TestServerColaMsg(m_nh, send_scan_data_rate, scan_data_payload);
   assert(msg_handler);
 

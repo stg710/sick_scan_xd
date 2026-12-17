@@ -10,26 +10,15 @@ pushd ../../../..
 # BUILDTYPE=Debug
 BUILDTYPE=Release
 
-LDMRS_SUPPORT=1
-# Note: LDMRS currently not supported on ROS-2 lyrical, kilted, jazzy or humble. export QT_QPA_PLATFORM=xcb fixes rviz2 issues using wayland,
 # see https://github.com/ros-visualization/rviz/issues/1442#issuecomment-553900795 and https://blog.martin-graesslin.com/blog/2015/07/porting-qt-applications-to-wayland/
-if   [ -f /opt/ros/lyrical/setup.bash  ] ; then source /opt/ros/lyrical/setup.bash ; LDMRS_SUPPORT=0 ; export QT_QPA_PLATFORM=xcb
-elif [ -f /opt/ros/kilted/setup.bash   ] ; then source /opt/ros/kilted/setup.bash ; LDMRS_SUPPORT=0 ; export QT_QPA_PLATFORM=xcb
-elif [ -f /opt/ros/jazzy/setup.bash    ] ; then source /opt/ros/jazzy/setup.bash ; LDMRS_SUPPORT=0 ; export QT_QPA_PLATFORM=xcb
-elif [ -f /opt/ros/humble/setup.bash   ] ; then source /opt/ros/humble/setup.bash ; LDMRS_SUPPORT=0
-elif [ -f /opt/ros/foxy/setup.bash     ] ; then source /opt/ros/foxy/setup.bash
-elif [ -f /opt/ros/eloquent/setup.bash ] ; then source /opt/ros/eloquent/setup.bash
+if   [ -f /opt/ros/lyrical/setup.bash  ] ; then source /opt/ros/lyrical/setup.bash ; export QT_QPA_PLATFORM=xcb
+elif [ -f /opt/ros/jazzy/setup.bash    ] ; then source /opt/ros/jazzy/setup.bash ; export QT_QPA_PLATFORM=xcb
+elif [ -f /opt/ros/humble/setup.bash   ] ; then source /opt/ros/humble/setup.bash
 fi
-if [ -d /usr/lib/linux-firmware-raspi2 ] ; then LDMRS_SUPPORT=0 ; RASPBERRY_CMAKE_ARGS=" -DRASPBERRY=1" ; fi # LDMRS currently not supported on Raspberry
-if [ $LDMRS_SUPPORT -le 0 ] ; then ROS2_CMAKE_ARGS=" -DLDMRS=0" ; fi
 
 # colcon build --cmake-args " -DROS_VERSION=2" " -DCMAKE_BUILD_TYPE=$BUILDTYPE" --event-handlers console_direct+
-if [ $LDMRS_SUPPORT -gt 0 ] ; then
-  colcon build --packages-select libsick_ldmrs --cmake-args " -DCMAKE_BUILD_TYPE=$BUILDTYPE" --event-handlers console_direct+
-  source ./install/setup.bash
-fi
 # colcon build --packages-select msgpack11 --cmake-args " -DMSGPACK11_BUILD_TESTS=0" " -DCMAKE_BUILD_TYPE=$BUILDTYPE" --event-handlers console_direct+
-colcon build --packages-select sick_scan_xd --cmake-args " -DROS_VERSION=2" " -DCMAKE_ENABLE_EMULATOR=1" " -DCMAKE_BUILD_TYPE=$BUILDTYPE" $ROS2_CMAKE_ARGS --event-handlers console_direct+
+colcon build --packages-select sick_scan_xd --cmake-args " -DROS_VERSION=2" " -DCMAKE_ENABLE_EMULATOR=1" " -DCMAKE_BUILD_TYPE=$BUILDTYPE" --event-handlers console_direct+
 source ./install/setup.bash
 
 # Optional build ros2_example_application

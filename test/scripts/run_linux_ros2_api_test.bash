@@ -34,27 +34,7 @@ if [ -n "${ROSDISTRO:-}" ] && [ -f "/opt/ros/${ROSDISTRO}/setup.bash" ]; then
 else
     distro=""
 
-    # Probe installed ROS2 distributions, newest first.
-    #
-    # lyrical   - supported
-    # kilted    - supported
-    # jazzy     - LTS, supported
-    # iron      - EOL
-    # humble    - LTS, supported
-    # galactic  - EOL
-    # foxy      - EOL
-    # eloquent  - EOL
-    # dashing   - EOL
-    for candidate in \
-        lyrical \
-        kilted \
-        jazzy \
-        iron \
-        humble \
-        galactic \
-        foxy \
-        eloquent \
-        dashing; do
+    for candidate in lyrical jazzy humble; do
 
         if [ -f "/opt/ros/${candidate}/setup.bash" ]; then
             distro="${candidate}"
