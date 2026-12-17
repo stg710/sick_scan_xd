@@ -118,6 +118,22 @@ static const int MAX_STR_LEN = 1024;
 static std::shared_ptr<diagnostic_updater::Updater> s_diagnostics_ = 0; // initialized once at start (avoid re-initialization due to ParameterAlreadyDeclaredException)
 #endif
 
+#if defined USE_DIAGNOSTIC_UPDATER && __ROS_VERSION == 2
+// Creates the diagnostic updater. It is destroyed by a non-virtual destructor call: on Windows, builds of
+// diagnostic_updater that export their symbols with CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS but construct the updater
+// inline (e.g. ROS 2 Humble from RoboStack) leave this executable without a usable vftable for the updater,
+// so a virtual destructor call crashes. The dynamic type is always diagnostic_updater::Updater.
+static std::shared_ptr<diagnostic_updater::Updater> createDiagnosticUpdater(rosNodePtr nh)
+{
+  return std::shared_ptr<diagnostic_updater::Updater>(new diagnostic_updater::Updater(nh),
+    [](diagnostic_updater::Updater* updater)
+    {
+      updater->diagnostic_updater::Updater::~Updater();
+      ::operator delete(updater);
+    });
+}
+#endif
+
 // The updater holds the ROS 2 node. It must be released before rclcpp::shutdown(), not by static destructors
 // at process exit, when the middleware has already been torn down.
 void releaseDiagnosticUpdater(void)
@@ -478,7 +494,7 @@ namespace sick_scan_xd
 #ifdef USE_DIAGNOSTIC_UPDATER
 #if __ROS_VERSION == 2
     if(s_diagnostics_ == 0)
-      s_diagnostics_ = std::make_shared<diagnostic_updater::Updater>(nh);
+      s_diagnostics_ = createDiagnosticUpdater(nh);
     diagnostics_ = s_diagnostics_;
 #else
     diagnostics_ = 0;

@@ -137,7 +137,7 @@ jobs:
           if %errorlevel% neq 0 exit /b 1
           colcon test-result --verbose
       - name: Print crash stacks
-        # Diagnostics only: rerun two tests with Windows Error Reporting dumps enabled and print the stacks.
+        # Diagnostics only: rerun the tests with Windows Error Reporting dumps enabled and print the crash stacks.
         # The runner's error mode (inherited by child processes) suppresses WER, so it is reset first.
         if: failure()
         timeout-minutes: 15
@@ -153,8 +153,8 @@ jobs:
           sc config WerSvc start= demand
           net start WerSvc
           call install\setup.bat
-          python -u -c "import ctypes, runpy, sys; k = ctypes.windll.kernel32; print('error mode', k.GetErrorMode()); k.SetErrorMode(0); sys.argv = ['ros2_regression', 'Ros2Regression.test_lms1xx_replay']; runpy.run_path(r'src\sick_scan_xd\test\python\ros2_regression.py', run_name='__main__')"
+          python -u -c "import ctypes, runpy, sys; k = ctypes.windll.kernel32; print('error mode', k.GetErrorMode()); k.SetErrorMode(0); sys.argv = ['ros2_regression']; runpy.run_path(r'src\sick_scan_xd\test\python\ros2_regression.py', run_name='__main__')"
           timeout /t 10 /nobreak > nul
           dir "%DUMPS%"
-          for %%f in ("%DUMPS%\*.dmp") do "%ProgramFiles(x86)%\Windows Kits\10\Debuggers\x64\cdb.exe" -z "%%f" -lines -y "srv*%RUNNER_TEMP%\sym*https://msdl.microsoft.com/download/symbols;%GITHUB_WORKSPACE%\build\sick_scan_xd" -c ".ecxr; kn 12; ln @rax; dps @rbx-0x80 L60; dt -r1 sick_generic_caller!diagnostic_updater::Updater @rcx; lmf; q"
+          for %%f in ("%DUMPS%\*.dmp") do "%ProgramFiles(x86)%\Windows Kits\10\Debuggers\x64\cdb.exe" -z "%%f" -lines -y "srv*%RUNNER_TEMP%\sym*https://msdl.microsoft.com/download/symbols;%GITHUB_WORKSPACE%\build\sick_scan_xd" -c ".ecxr; kn 40; q"
           exit /b 0
