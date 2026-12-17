@@ -38,7 +38,7 @@ namespace
     }
   }
 
-  bool near(double value, double expected, double tolerance)
+  bool approxEqual(double value, double expected, double tolerance)
   {
     return std::fabs(value - expected) <= tolerance;
   }
@@ -79,12 +79,12 @@ namespace
         check(std::isfinite(point.x) && std::isfinite(point.y) && std::isfinite(point.z), where + ": finite coordinates");
         if (expected)
         {
-          double azimuth = (expected->theta_start_deg + (expected->theta_stop_deg - expected->theta_start_deg) * n / std::max(1, num_beams - 1)) * DEG;
+          double azimuth = (expected->theta_start_deg + (expected->theta_stop_deg - expected->theta_start_deg) * n / (std::max)(1, num_beams - 1)) * DEG;
           double azimuth_diff = std::remainder(point.azimuth - azimuth, 2 * M_PI);
-          check(near(point.range, expected->distance_m, distance_tolerance_m), where + ": range " + std::to_string(point.range) + ", expected " + std::to_string(expected->distance_m));
+          check(approxEqual(point.range, expected->distance_m, distance_tolerance_m), where + ": range " + std::to_string(point.range) + ", expected " + std::to_string(expected->distance_m));
           check(std::fabs(azimuth_diff) <= azimuth_tolerance_rad, where + ": azimuth " + std::to_string(point.azimuth / DEG) + " deg, expected " + std::to_string(azimuth / DEG) + " deg");
           double radius = std::sqrt(point.x * point.x + point.y * point.y + point.z * point.z);
-          check(near(radius, point.range, 1e-3 + 1e-5 * point.range), where + ": |(x,y,z)| " + std::to_string(radius) + " matches range " + std::to_string(point.range));
+          check(approxEqual(radius, point.range, 1e-3 + 1e-5 * point.range), where + ": |(x,y,z)| " + std::to_string(radius) + " matches range " + std::to_string(point.range));
         }
       }
     }
@@ -131,8 +131,8 @@ namespace
       check(meta.NumberOfLinesInModule == 1, name + ": 1 line");
       check(meta.NumberOfBeamsPerScan == 10, name + ": 10 beams");
       check(meta.NumberOfEchosPerBeam == 2, name + ": 2 echos");
-      check(meta.ThetaStart.size() == 1 && near(meta.ThetaStart[0], expected[m].theta_start_deg * DEG, 1e-4), name + ": theta start");
-      check(meta.ThetaStop.size() == 1 && near(meta.ThetaStop[0], expected[m].theta_stop_deg * DEG, 1e-4), name + ": theta stop");
+      check(meta.ThetaStart.size() == 1 && approxEqual(meta.ThetaStart[0], expected[m].theta_start_deg * DEG, 1e-4), name + ": theta start");
+      check(meta.ThetaStop.size() == 1 && approxEqual(meta.ThetaStop[0], expected[m].theta_stop_deg * DEG, 1e-4), name + ": theta stop");
       check(measurement.scandata.size() == 1, name + ": 1 scan group");
       if (measurement.scandata.size() == 1)
         checkScangroup(measurement.scandata[0], name, 10, 2, &expected[m], 1.0e-3, 0.1 * DEG); // compact stores distances as uint16 and azimuth angles scaled to uint16
