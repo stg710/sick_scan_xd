@@ -228,6 +228,8 @@ class Ros2Regression(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    if WINDOWS:
+        signal.signal(signal.SIGBREAK, signal.SIG_IGN)  # Ctrl+Break is meant for the driver only
     rclpy.init()
     try:
         result = unittest.main(verbosity=2, exit=False).result
