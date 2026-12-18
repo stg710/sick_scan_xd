@@ -3,6 +3,10 @@
 #define TEMPLATE_QUEUE_H
 
 #include <queue>
+#include <list>
+#include <vector>
+#include <string>
+#include <cstring>
 #include <thread>
 #include <thread>
 #include <iostream>
@@ -65,6 +69,14 @@ public:
     {
       std::unique_lock<std::mutex> mlock(mutex_);
       queue_.push_back(item);
+      // Bound the queue: datagrams nobody waits for (e.g. unexpected replies) must not accumulate.
+      // The oldest entries are dropped first.
+      while (queue_.size() > max_queue_size_)
+      {
+        queue_.pop_front();
+        if (dropped_count_++ % 1000 == 0)
+          std::cerr << "## WARNING Queue::push(): queue size exceeds " << max_queue_size_ << " entries, oldest entry dropped (" << dropped_count_ << " entries dropped in total)" << std::endl;
+      }
     }
     cond_.notify_all(); // cond_.notify_one();
   }
@@ -129,6 +141,8 @@ protected:
   }
 
   std::list<T> queue_;
+  size_t max_queue_size_ = 1000; // max. number of queued entries
+  size_t dropped_count_ = 0;     // number of entries dropped due to queue overflow
   std::mutex mutex_;
   std::condition_variable cond_;
 };

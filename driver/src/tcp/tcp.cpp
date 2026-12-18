@@ -12,12 +12,13 @@
 
 #ifdef _MSC_VER
 #include <WinSock2.h>
+#include <ws2tcpip.h>   // for getaddrinfo()
 #else
 #include <sys/socket.h> // for socket(), bind(), and connect()
 #include <arpa/inet.h>  // for sockaddr_in and inet_ntoa()
 #endif
 #include <string.h>     // for memset()
-#include <netdb.h>      // for hostent
+#include <netdb.h>      // for getaddrinfo()
 #include <iostream>     // for cout
 #ifndef _MSC_VER
 #include <sys/poll.h>
@@ -184,21 +185,28 @@ bool Tcp::open(std::string ipAddress, UINT16 port, bool enableVerboseDebugOutput
 	printInfoMessage("Tcp::open: Connecting. Target address is " + ipAddress + ":" + toString(port) + ".", m_beVerbose);
 	
 	struct sockaddr_in addr;
-	struct hostent *server = 0;
-	server = gethostbyname(ipAddress.c_str());
 	memset(&addr, 0, sizeof(addr));     		// Zero out structure
 	addr.sin_family = AF_INET;
-	if (server != 0 && server->h_addr != 0 && server->h_addrtype == AF_INET && server->h_length == sizeof(addr.sin_addr.s_addr))
+	// Resolve the IPv4 address (thread-safe, unlike gethostbyname)
+	struct addrinfo hints;
+	memset(&hints, 0, sizeof(hints));
+	hints.ai_family = AF_INET;
+	hints.ai_socktype = SOCK_STREAM;
+	struct addrinfo* resolved = 0;
+	if (getaddrinfo(ipAddress.c_str(), NULL, &hints, &resolved) == 0 && resolved != 0
+		&& resolved->ai_family == AF_INET && resolved->ai_addr != 0 && (size_t)resolved->ai_addrlen >= sizeof(struct sockaddr_in))
 	{
-#ifdef _MSC_VER
-		memcpy((char*)&addr.sin_addr.s_addr, (char*)server->h_addr, server->h_length);
-#else
-		bcopy((char*)server->h_addr, (char*)&addr.sin_addr.s_addr, server->h_length);
-#endif
+		struct sockaddr_in resolved_addr;
+		memcpy(&resolved_addr, resolved->ai_addr, sizeof(resolved_addr));
+		addr.sin_addr = resolved_addr.sin_addr;
 	}
 	else
 	{
 		addr.sin_addr.s_addr = inet_addr(ipAddress.c_str());
+	}
+	if (resolved != 0)
+	{
+		freeaddrinfo(resolved);
 	}
 	addr.sin_port = htons(port);				// Host-2-Network byte order
 #ifdef _MSC_VER

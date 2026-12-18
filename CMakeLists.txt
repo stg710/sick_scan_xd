@@ -187,6 +187,8 @@ if(${QUERY_GIT_INFO} OR QUERY_GIT_INFO EQUAL ON)
             ERROR_QUIET
         )
     endif()
+    # GITINFO ends up in a compile definition: drop characters that would break the compiler command line
+    string(REGEX REPLACE "[;\"\\\\`$]" " " GITINFO "${GITINFO}")
     message(STATUS "GITHASH: ${GITHASH}")
     message(STATUS "GITINFO: ${GITINFO}")
     add_compile_options(-DGITHASH="\\"${GITHASH}\\"")
@@ -533,6 +535,15 @@ elseif(${ENABLE_EMULATOR} OR ENABLE_EMULATOR EQUAL ON) # i.e. development
     set(BUILD_SICK_SCAN_XD_API_TEST 1)
 else()
     set(BUILD_SICK_SCAN_XD_API_TEST 0)
+endif()
+if(ROS_VERSION EQUAL 0) # parser test with the SICK ScanSegmentAPI sample files, see test/data/sick_scansegmentapi
+    add_executable(scansegment_sample_test test/src/sick_scansegment_xd/scansegment_sample_test.cpp)
+    if(NOT WIN32)
+        target_link_libraries(scansegment_sample_test PUBLIC ${PROJECT_NAME}_lib "pthread")
+        target_link_options(scansegment_sample_test PUBLIC "LINKER:--no-as-needed")
+    else()
+        target_link_libraries(scansegment_sample_test PUBLIC ${PROJECT_NAME}_lib)
+    endif()
 endif()
 if(BUILD_SICK_SCAN_XD_API_TEST EQUAL 1)
     add_executable(sick_scan_xd_api_test

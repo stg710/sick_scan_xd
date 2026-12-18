@@ -170,6 +170,8 @@ int main(int argc, char** argv)
 
         // Spin the lifecycle node interface
         rclcpp::spin(lc_node->get_node_base_interface());
+        lc_node.reset();
+        releaseDiagnosticUpdater();
         rclcpp::shutdown();
         return 0;
 #else
@@ -215,6 +217,9 @@ int main(int argc, char** argv)
     {
       signal(SIGINT, rosSignalHandler);
       signal(SIGTERM, rosSignalHandler);
+#ifdef SIGBREAK
+      signal(SIGBREAK, rosSignalHandler); // Windows: Ctrl+Break, e.g. GenerateConsoleCtrlEvent(CTRL_BREAK_EVENT)
+#endif
 #if __ROS_VERSION == 2
       rclcpp::executors::SingleThreadedExecutor executor;
       executor.add_node(node);
@@ -223,6 +228,10 @@ int main(int argc, char** argv)
       executor.remove_node(node);
 #endif
       result = joinGenericLaser();
+      releaseDiagnosticUpdater();
+#if __ROS_VERSION == 2
+      node.reset(); // destroy the node while the ROS 2 context is still valid
+#endif
       rosShutdown();
     }
 
@@ -237,6 +246,7 @@ int main(int argc, char** argv)
     result = 1;
     ROS_ERROR_STREAM("## ERROR in sick_generic_caller::main(): unknown exception ");
   }
+  releaseDiagnosticUpdater();
 
   return result;
 }

@@ -118,6 +118,31 @@ static const int MAX_STR_LEN = 1024;
 static std::shared_ptr<diagnostic_updater::Updater> s_diagnostics_ = 0; // initialized once at start (avoid re-initialization due to ParameterAlreadyDeclaredException)
 #endif
 
+#if defined USE_DIAGNOSTIC_UPDATER && __ROS_VERSION == 2
+// Creates the diagnostic updater. It is destroyed by a non-virtual destructor call: on Windows, builds of
+// diagnostic_updater that export their symbols with CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS but construct the updater
+// inline (e.g. ROS 2 Humble from RoboStack) leave this executable without a usable vftable for the updater,
+// so a virtual destructor call crashes. The dynamic type is always diagnostic_updater::Updater.
+static std::shared_ptr<diagnostic_updater::Updater> createDiagnosticUpdater(rosNodePtr nh)
+{
+  return std::shared_ptr<diagnostic_updater::Updater>(new diagnostic_updater::Updater(nh),
+    [](diagnostic_updater::Updater* updater)
+    {
+      updater->diagnostic_updater::Updater::~Updater();
+      ::operator delete(updater);
+    });
+}
+#endif
+
+// The updater holds the ROS 2 node. It must be released before rclcpp::shutdown(), not by static destructors
+// at process exit, when the middleware has already been torn down.
+void releaseDiagnosticUpdater(void)
+{
+#if defined USE_DIAGNOSTIC_UPDATER && __ROS_VERSION == 2
+  s_diagnostics_.reset();
+#endif
+}
+
 /*!
 \brief Universal swapping function
 \param ptr: Pointer to datablock
@@ -469,7 +494,7 @@ namespace sick_scan_xd
 #ifdef USE_DIAGNOSTIC_UPDATER
 #if __ROS_VERSION == 2
     if(s_diagnostics_ == 0)
-      s_diagnostics_ = std::make_shared<diagnostic_updater::Updater>(nh);
+      s_diagnostics_ = createDiagnosticUpdater(nh);
     diagnostics_ = s_diagnostics_;
 #else
     diagnostics_ = 0;
@@ -884,8 +909,19 @@ namespace sick_scan_xd
   SickScanCommon::~SickScanCommon()
   {
     delete cloud_marker_;
-    // delete diagnosticPub_; // do not delete to avoid ParameterAlreadyDeclaredException on reinitialisation
-    // diagnosticPub_ = 0;
+    delete scan_imu_;
+    scan_imu_ = 0;
+#if defined USE_DIAGNOSTIC_UPDATER && __ROS_VERSION == 2
+    // The diagnostic updater is shared by all instances and outlives this one. Its topic diagnostic refers to
+    // expectedFrequency_ of this instance, so remove it from the updater before this instance is destroyed.
+    if (diagnosticPub_)
+    {
+      if (diagnostics_)
+        diagnostics_->removeByName(diagnosticPub_->getName());
+      delete diagnosticPub_;
+      diagnosticPub_ = 0;
+    }
+#endif
     printf("SickScanCommon closed.\n");
   }
 
@@ -3797,7 +3833,8 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
 
 #endif
 
-    unsigned char receiveBuffer[65536];
+    std::vector<unsigned char> receiveBufferStorage(MAX_SOPAS_FRAME_SIZE + 1, 0); // +1: zero terminator for ascii parsing
+    unsigned char* receiveBuffer = receiveBufferStorage.data();
     int actual_length = 0;
     static unsigned int iteration_count = 0;
     bool useBinaryProtocol = this->parser_->getCurrentParamPtr()->getUseBinaryProtocol();
@@ -3843,7 +3880,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
         "LMDscandata", "LMDscandatamon", "mNPOSGetData",
         "LMDradardata", "InertialMeasurementUnit", "LIDoutputstate", "LIDinputstate", "LFErec" };
 
-      int result = get_datagram(nh, recvTimeStamp, receiveBuffer, 65536, &actual_length, useBinaryProtocol, &packetsInLoop, datagram_keywords);
+      int result = get_datagram(nh, recvTimeStamp, receiveBuffer, MAX_SOPAS_FRAME_SIZE, &actual_length, useBinaryProtocol, &packetsInLoop, datagram_keywords);
       numPacketsProcessed++;
 
       rosDuration dur = recvTimeStampPush - recvTimeStamp;
@@ -3861,6 +3898,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
       {
         return ExitSuccess;
       } // return success to continue looping
+      receiveBuffer[actual_length] = 0; // terminate datagram for ascii parsing (receiveBufferStorage has MAX_SOPAS_FRAME_SIZE + 1 bytes)
 
       // ----- if requested, skip frames
       if (iteration_count++ % (config_.skip + 1) != 0)
@@ -3916,7 +3954,9 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
         return errorCode; // return success to continue looping
       }
 
-      static SickScanImu scanImu(this, nh); // todo remove static
+      if (!scan_imu_)
+        scan_imu_ = new SickScanImu(this, nh);
+      SickScanImu& scanImu = *scan_imu_;
       if (scanImu.isImuDatagram((char *) receiveBuffer, actual_length))
       {
         int errorCode = ExitSuccess;
@@ -4490,7 +4530,11 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
                   long pointcloud_adroff = rangeNumPointcloudCurEcho * (numChannels * (int) sizeof(float));
                   pointcloud_adroff += (layer - baseLayer) * cloud_.row_step;
                   pointcloud_adroff += iEcho * cloud_.row_step * numTmpLayer;
-                  assert(pointcloud_adroff < cloud_.data.size()); // issue #49
+                  if (pointcloud_adroff < 0 || (size_t)pointcloud_adroff + cloud_.point_step > cloud_.data.size()) // issue #49
+                  {
+                    ROS_WARN_STREAM("SickScanCommon::loopOnce(): pointcloud offset " << pointcloud_adroff << " out of range (cloud size " << cloud_.data.size() << " bytes), point skipped");
+                    break;
+                  }
 
                   unsigned char *ptr = cloudDataPtr + pointcloud_adroff;
                   float *fptr = (float *) (cloudDataPtr + pointcloud_adroff);

@@ -96,6 +96,11 @@ void swap_endian(unsigned char *ptr, int numBytes);
 
 namespace sick_scan_xd
 {
+  class SickScanImu;
+
+  /** Maximum size of a SOPAS frame (CoLa-A or CoLa-B) in bytes accepted from the sensor. Larger frames are discarded. */
+  static const int MAX_SOPAS_FRAME_SIZE = 65536;
+
 
   class SickScanCommon
   {
@@ -457,6 +462,7 @@ namespace sick_scan_xd
     bool publish_lidinputstate_;
     bool publish_lidoutputstate_;
     SickScanMarker* cloud_marker_;
+    SickScanImu* scan_imu_ = 0; // IMU datagram parser of this instance, created on first use
 
     // Diagnostics
 #if defined USE_DIAGNOSTIC_UPDATER

@@ -7,6 +7,17 @@ Forthcoming
 * Remove LD-LRS, LD-OEM, LD-MRS, NAV2xx, NAV3xx and MRS6124 drivers and their dedicated interfaces.
 * Retire ROS 1 and obsolete platform targets. See doc/migration.md for breaking changes.
 * Bound SOPAS token parsing and replace fixed location-name buffers.
+* multiScan/picoScan: accept scan and IMU UDP datagrams only from the lidar's address by default. New parameter ``udp_accept_any_sender`` restores the previous behavior. See doc/migration.md.
+* Validate frame lengths, channel layouts and element counts in SOPAS, LMDscandata, msgpack and compact scan data before use. Bound the receive queue and the point cloud collector.
+* Replace ``gethostbyname`` with ``getaddrinfo``. Fix a dangling exit-code pointer in the API and lifecycle startup.
+* CI: add an ASan/UBSan regression job and pin ``actions/checkout`` by commit.
+* Fix unaligned reads in the compact scan data parser.
+* Tests: parse SICK's ScanSegmentAPI sample segments, replay recorded multiScan/picoScan UDP data and the samples through the driver, and check the UDP sender filter. The test UDP players send to 127.0.0.1 by default.
+* CI: run the native regression on Windows and for pull requests into any branch. ``sick_generic_caller`` stops cleanly on Ctrl+Break on Windows.
+* ROS 2: fix a crash at shutdown (static callback registries, the diagnostic updater and the IMU parser kept the node alive until after ``rclcpp::shutdown()``; the node is now destroyed before shutdown) and use-after-frees in the diagnostic updater and the IMU parser after a scanner reconnect. Wait one second between failed connection attempts.
+* ROS 2 on Windows: fix a crash at shutdown with diagnostic_updater builds that export all symbols but construct the updater inline (e.g. Humble from RoboStack). The updater is now destroyed without a virtual call.
+* Build: remove characters from the git commit subject that broke the compiler command line (e.g. ``;``).
+* Tests and CI: ROS 2 smoke tests (LMS1xx replay, multiScan SICK samples and recording with IMU, clean shutdown) on Linux, and a ROS 2 build and test job on Windows for Humble, Jazzy and Lyrical (RoboStack).
 
 3.10.0 (2026-10-20)
 -------------------

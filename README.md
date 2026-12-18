@@ -2477,7 +2477,7 @@ Performance problems can have very different reasons. Notes to help with the eli
         python3 multiscan_perftest_player.py --dst_ip=192.168.1.27 --udp_port=2115 --repeat=1000 --send_rate=0 --force_delay=3.0e-3 --verbose=0 --prompt=0
     ```
 
-    Replace the example IP address `192.168.1.27` with the IP address of your Raspberry Pi. The result should look like the following screenshot:
+    Replace the example IP address `192.168.1.27` with the IP address of your Raspberry Pi. Because the UDP data now comes from another host than the SOPAS test server (`hostname`), start sick_scan_xd with the additional option `udp_accept_any_sender:=True`. The result should look like the following screenshot:
 
     ![screenshot raspberry performance test](doc/screenshots/raspberry-perftest-02.png)
 

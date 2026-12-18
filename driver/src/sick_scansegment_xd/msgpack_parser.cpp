@@ -80,6 +80,8 @@
 #include <msgpack11.hpp>
 #include "sick_scan/softwarePLL.h"
 #include "sick_scansegment_xd/config.h"
+#include <cmath>
+#include <cstring>
 #include "sick_scansegment_xd/msgpack_parser.h"
 
 /** normalizes an angle to [ -PI , +PI ] */
@@ -292,17 +294,25 @@ public:
 	MsgPackElement() {}
 	MsgPackElement(const msgpack11::MsgPack::object& object_items)
 	{
-		data = &object_items.find(s_msgpack_keys.values[MsgpackKeyToInt_data])->second;
-		elemSz = &object_items.find(s_msgpack_keys.values[MsgpackKeyToInt_elemSz])->second;
-		endian = &object_items.find(s_msgpack_keys.values[MsgpackKeyToInt_endian])->second;
-		elemTypes = &object_items.find(s_msgpack_keys.values[MsgpackKeyToInt_elemTypes])->second;
-		if (elemTypes->is_array())
-			elemTypes = &elemTypes->array_items()[0];
+		data = findItem(object_items, MsgpackKeyToInt_data);
+		elemSz = findItem(object_items, MsgpackKeyToInt_elemSz);
+		endian = findItem(object_items, MsgpackKeyToInt_endian);
+		elemTypes = findItem(object_items, MsgpackKeyToInt_elemTypes);
+		if (elemTypes && elemTypes->is_array())
+			elemTypes = (elemTypes->array_items().empty() ? 0 : &elemTypes->array_items()[0]);
+		valid = (data && elemSz && endian && elemTypes && data->is_binary() && elemSz->is_number() && elemTypes->is_number());
 	}
-	const msgpack11::MsgPack* data;
-	const msgpack11::MsgPack* elemSz;
-	const msgpack11::MsgPack* elemTypes;
-	const msgpack11::MsgPack* endian;
+	const msgpack11::MsgPack* data = 0;
+	const msgpack11::MsgPack* elemSz = 0;
+	const msgpack11::MsgPack* elemTypes = 0;
+	const msgpack11::MsgPack* endian = 0;
+	bool valid = false; // true if data, elemSz, endian and elemTypes are available with the expected types
+protected:
+	static const msgpack11::MsgPack* findItem(const msgpack11::MsgPack::object& object_items, int key)
+	{
+		msgpack11::MsgPack::object::const_iterator iter = object_items.find(s_msgpack_keys.values[key]);
+		return (iter == object_items.end()) ? 0 : &iter->second;
+	}
 };
 
 /*
@@ -327,71 +337,62 @@ public:
 			uint16_t u16_bytes;
 		};
 
-		assert(msgpack.data && msgpack.elemSz && msgpack.elemTypes && msgpack.endian
-			&& msgpack.elemSz->is_number()
-			&& msgpack.data->binary_items().size() > 0
-			&& ((msgpack.data->binary_items().size()) % (msgpack.elemSz->int_value())) == 0);
-		assert((msgpack.elemSz->int_value() == 4 && msgpack.elemTypes->int_value() == MsgpackKeyToInt_float32)
-			|| (msgpack.elemSz->int_value() == 2 && msgpack.elemTypes->int_value() == MsgpackKeyToInt_uint16));
-
+		// Validate the element before decoding: element size 4 (float32) or 2 (uint16), binary data size must be a multiple of the element size
+		int elem_size = (msgpack.valid ? msgpack.elemSz->int_value() : 0);
+		int elem_type = (msgpack.valid ? msgpack.elemTypes->int_value() : 0);
+		bool is_float32 = (elem_size == 4 && elem_type == MsgpackKeyToInt_float32);
+		bool is_uint16 = (elem_size == 2 && elem_type == MsgpackKeyToInt_uint16);
+		if (!is_float32 && !is_uint16)
+		{
+			return; // invalid or unsupported element, m_valid remains false
+		}
 		bool srcIsBigEndian = (msgpack.endian->string_value() == "big");
 		const msgpack11::MsgPack::binary& binary_items = msgpack.data->binary_items();
-		int elem_size = msgpack.elemSz->int_value();
-		int binary_size = (int)(binary_items.size());
+		size_t binary_size = binary_items.size();
+		if (binary_size == 0 || (binary_size % elem_size) != 0)
+		{
+			return; // invalid element, m_valid remains false
+		}
 		m_data.reserve(binary_size / elem_size);
-		if (msgpack.elemSz->int_value() == 4 && msgpack.elemTypes->int_value() == MsgpackKeyToInt_float32) // Decode 4 bytes as float
+		if (is_float32) // Decode 4 bytes as float
 		{
 			FLOAT_4BYTE_UNION elem_buffer;
-			if (srcIsBigEndian == dstIsBigEndian) // src and dst have identical endianess: reinterprete 4 bytes as float
+			for (size_t n = 0; n + 4 <= binary_size; n += 4)
 			{
-				for (int n = 0; n < binary_size; n += 4)
+				if (srcIsBigEndian == dstIsBigEndian) // src and dst have identical endianess: reinterprete 4 bytes as float
 				{
-					elem_buffer.u32_bytes = *((uint32_t*)(&binary_items[n]));
-					m_data.push_back(elem_buffer.value);
+					memcpy(elem_buffer.u8_bytes, &binary_items[n], 4);
 				}
-			}
-			else // src and dst have different endianess: reorder 4 bytes and interprete as float
-			{
-				for (int n = 0; n < binary_size; n += 4)
+				else // src and dst have different endianess: reorder 4 bytes and interprete as float
 				{
 					elem_buffer.u8_bytes[3] = binary_items[n + 0];
 					elem_buffer.u8_bytes[2] = binary_items[n + 1];
 					elem_buffer.u8_bytes[1] = binary_items[n + 2];
 					elem_buffer.u8_bytes[0] = binary_items[n + 3];
-					m_data.push_back(elem_buffer.value);
 				}
+				m_data.push_back(elem_buffer.value);
 			}
 		}
-		else if (msgpack.elemSz->int_value() == 2 && msgpack.elemTypes->int_value() == MsgpackKeyToInt_uint16) // Decode 2 bytes as uint16 and convert to float
+		else // Decode 2 bytes as uint16 and convert to float
 		{
 			UINT_2BYTE_UNION elem_buffer;
-			if (srcIsBigEndian == dstIsBigEndian) // src and dst have identical endianess: reinterprete 2 bytes as uint16 and convert to float
+			for (size_t n = 0; n + 2 <= binary_size; n += 2)
 			{
-				for (int n = 0; n < binary_size; n += 2)
+				if (srcIsBigEndian == dstIsBigEndian) // src and dst have identical endianess: reinterprete 2 bytes as uint16 and convert to float
 				{
-					elem_buffer.u16_bytes = *((uint16_t*)(&binary_items[n]));
-					m_data.push_back((float)elem_buffer.u16_bytes);
+					memcpy(elem_buffer.u8_bytes, &binary_items[n], 2);
 				}
-			}
-			else // src and dst have different endianess: reorder 2 bytes (uint16) and convert to float
-			{
-				for (int n = 0; n < binary_size; n += 2)
+				else // src and dst have different endianess: reorder 2 bytes (uint16) and convert to float
 				{
 					elem_buffer.u8_bytes[1] = binary_items[n + 0];
 					elem_buffer.u8_bytes[0] = binary_items[n + 1];
-					m_data.push_back((float)elem_buffer.u16_bytes);
 				}
+				m_data.push_back((float)elem_buffer.u16_bytes);
 			}
 		}
-		else
-		{
-			std::cerr << "## ERROR MsgPackToFloat32VectorConverter: invalid or unsupported elemSz or elemTypes:" << std::endl
-				<< "    msgpack.data = " << (msgpack.data ? printMsgPack(*msgpack.data) : "NULL") << std::endl
-				<< "    msgpack.elemSz = " << (msgpack.elemSz ? printMsgPack(*msgpack.elemSz) : "NULL") << std::endl
-				<< "    msgpack.elemTypes = " << (msgpack.elemTypes ? printMsgPack(*msgpack.elemTypes) : "NULL") << std::endl
-				<< "    msgpack.endian = " << (msgpack.endian ? printMsgPack(*msgpack.endian) : "NULL") << std::endl;
-		}
+		m_valid = true;
 	}
+	bool valid(void) const { return m_valid; }
 	std::string print(void)
 	{
 		std::stringstream s;
@@ -421,6 +422,7 @@ public:
 	}
 protected:
 	std::vector<float> m_data;
+	bool m_valid = false;
 };
 
 /*
@@ -691,6 +693,11 @@ bool sick_scansegment_xd::MsgPackParser::Parse(std::istream& msgpack_istream, fi
 				for (int n = 0; n < propertiesMsg->second.array_items().size(); n++)
 				{
 					const MsgPackElement& propertyMsgPackElement = MsgPackElement(propertiesMsg->second.array_items()[n].object_items());
+					if (!propertyMsgPackElement.valid)
+					{
+						ROS_WARN_STREAM("## ERROR MsgPackParser::Parse(): invalid property array");
+						continue;
+					}
 					propertyValues[n] = std::vector<uint8_t>(propertyMsgPackElement.data->binary_items().size(), 0);
 					if (propertyMsgPackElement.elemSz->int_value() == 1 && propertyMsgPackElement.elemTypes->int_value() == MsgpackKeyToInt_uint8 && propertyMsgPackElement.data->binary_items().size() > 0)
 					{
@@ -716,10 +723,23 @@ bool sick_scansegment_xd::MsgPackParser::Parse(std::istream& msgpack_istream, fi
 				distValues[n] = MsgPackToFloat32VectorConverter(distValuesDataMsg[n], dstIsBigEndian);
 			for (int n = 0; n < rssiValuesDataMsg.size(); n++)
 				rssiValues[n] = MsgPackToFloat32VectorConverter(rssiValuesDataMsg[n], dstIsBigEndian);
-			assert(channelPhi.data().size() == 1 && channelTheta.data().size() > 0 && distValues.size() == iEchoCount && rssiValues.size() == iEchoCount);
+			// Validate the group before converting: one elevation, at least one azimuth, and per echo as many distance and rssi values as azimuth values
+			iEchoCount = std::max(0, std::min(iEchoCount, std::min((int)distValues.size(), (int)rssiValues.size())));
+			bool group_valid = channelPhi.valid() && channelTheta.valid() && channelPhi.data().size() == 1 && !channelTheta.data().empty()
+				&& std::isfinite(channelPhi.data()[0]);
+			for (int n = 0; group_valid && n < iEchoCount; n++)
+			{
+				group_valid = distValues[n].valid() && rssiValues[n].valid()
+					&& distValues[n].data().size() == channelTheta.data().size() && rssiValues[n].data().size() == channelTheta.data().size();
+			}
+			if (!group_valid)
+			{
+				ROS_WARN_STREAM("## ERROR MsgPackParser::Parse(): invalid ChannelPhi, ChannelTheta, DistValues or RssiValues in data segment, group " << groupIdx << " ignored");
+				continue;
+			}
 
       // Check optional propertyValues: if available, we expect as many properties as we have points
-			int numProperties = static_cast<int>(propertyValues.size());
+			int numProperties = std::min(static_cast<int>(propertyValues.size()), static_cast<int>(distValues.size()));
 			for (int n = 0; n < numProperties; n++)
 			{
 				// ROS_DEBUG_STREAM("MsgPackParser::Parse(): " << (distValues[n].data().size()) << " dist values, " << (rssiValues[n].data().size()) << " rssi values, " << (propertyValues[n].size()) << " property values (" << (n+1) << ". echo)");
@@ -737,8 +757,6 @@ bool sick_scansegment_xd::MsgPackParser::Parse(std::istream& msgpack_istream, fi
 			result.scandata.back().timestampStart_nsec = u32TimestampStart_nsec;
 			result.scandata.back().timestampStop_sec = u32TimestampStop_sec;
 			result.scandata.back().timestampStop_nsec = u32TimestampStop_nsec;
-			iEchoCount = std::min((int)distValuesDataMsg.size(), iEchoCount);
-			iEchoCount = std::min((int)rssiValuesDataMsg.size(), iEchoCount);
 			std::vector<sick_scansegment_xd::ScanSegmentParserOutput::Scanline>& groupData = result.scandata.back().scanlines;
 			groupData.reserve(iEchoCount);
 			int iPointCount = (int)channelTheta.data().size();
@@ -754,17 +772,16 @@ bool sick_scansegment_xd::MsgPackParser::Parse(std::istream& msgpack_istream, fi
 				float azimuth = channelTheta.data()[pointIdx] + add_transform_xyz_rpy.azimuthOffset();
 				cos_azimuth[pointIdx] = std::cos(azimuth);
 				sin_azimuth[pointIdx] = std::sin(azimuth);
-				lut_lidar_timestamp_microsec[pointIdx] = ((pointIdx * (u32TimestampStop - u32TimestampStart)) / (iPointCount - 1)) + u32TimestampStart;
+				lut_lidar_timestamp_microsec[pointIdx] = (iPointCount > 1) ? (((uint64_t)pointIdx * (u32TimestampStop - u32TimestampStart)) / (iPointCount - 1)) + u32TimestampStart : u32TimestampStart;
 				// if (pointIdx > 0)
 				//     SCANSEGMENT_XD_DEBUG_STREAM("azimuth[" << pointIdx << "] = " << (azimuth * 180 / M_PI) << " [deg], delta_azimuth = " << ((channelTheta.data[pointIdx] - channelTheta.data[pointIdx-1]) * 180 / M_PI) << " [deg]");
 			}                 
 			for (int echoIdx = 0; echoIdx < iEchoCount; echoIdx++)
 			{
-				assert(iPointCount == channelTheta.data().size() && iPointCount == distValues[echoIdx].data().size() && iPointCount == rssiValues[echoIdx].data().size());
 				groupData.push_back(sick_scansegment_xd::ScanSegmentParserOutput::Scanline());
 				sick_scansegment_xd::ScanSegmentParserOutput::Scanline& scanline = groupData.back();
 				scanline.points.reserve(iPointCount);
-				int numPropertiesForThisEcho = static_cast<int>(propertyValues[echoIdx].size());  // number of properties for this echo index
+				int numPropertiesForThisEcho = (echoIdx < (int)propertyValues.size()) ? static_cast<int>(propertyValues[echoIdx].size()) : 0;  // number of properties for this echo index
 				for (int pointIdx = 0; pointIdx < iPointCount; pointIdx++)
 				{
      			    

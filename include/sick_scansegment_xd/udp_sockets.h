@@ -30,6 +30,7 @@
 #define _WINSOCK_DEPRECATED_NO_WARNINGS
 #endif
 #include <winsock2.h>
+#include <ws2tcpip.h>
 #define UNLINK _unlink
 static std::string getErrorMessage(void)
 {
@@ -161,13 +162,36 @@ namespace sick_scansegment_xd
             }
         }
 
+        /*
+        ** @brief Restricts the receiver to datagrams from a given sender. Datagrams from other senders are dropped.
+        ** @param[in] sender_ip ip v4 address of the accepted sender (e.g. "192.168.0.1"), or "" to accept datagrams from any sender
+        ** @return true on success, false if sender_ip is not a valid ip v4 address (no sender filter is set in this case)
+        */
+        bool SetSenderFilter(const std::string& sender_ip)
+        {
+            m_sender_filter_enabled = false;
+            if (sender_ip.empty())
+                return true;
+            struct in_addr sender_addr;
+            if (inet_pton(AF_INET, sender_ip.c_str(), &sender_addr) != 1)
+                return false;
+            m_sender_filter_addr = sender_addr.s_addr;
+            m_sender_filter_enabled = true;
+            return true;
+        }
+
+        /** Returns the number of datagrams dropped by the sender filter */
+        size_t numDroppedBySenderFilter(void) const { return m_num_dropped_by_sender_filter; }
+
         /** Reads blocking until some data has been received successfully or an error occurs. Returns the number of bytes received. */
         size_t Receive(std::vector<uint8_t>& msg_payload)
         {
             int64_t bytes_received = 0;
             while (m_running && bytes_received <= 0)
             {
-              bytes_received = recv(m_udp_socket, (char*)msg_payload.data(), (int)msg_payload.size(), m_recv_flags);
+              bytes_received = receiveFromSender((char*)msg_payload.data(), msg_payload.size());
+              if (bytes_received == DATAGRAM_DROPPED)
+                continue;
               if (m_recv_blocking && bytes_received < 0)
                 return 0; // socket error
             }
@@ -186,7 +210,7 @@ namespace sick_scansegment_xd
             // Receive \x02\x02\x02\x02 | 4Bytes payloadlength incl. CRC | Payload | CRC32
             while (m_running && bytes_received < bytes_to_receive && (timeout < 0 || sick_scansegment_xd::Seconds(start_timestamp, chrono_system_clock::now()) < timeout))
             {
-                int64_t chunk_bytes_received = recv(m_udp_socket, (char*)msg_payload.data() + static_cast<int>(bytes_received), static_cast<int>(msg_payload.size() - bytes_received), m_recv_flags);
+                int64_t chunk_bytes_received = receiveFromSender((char*)msg_payload.data() + bytes_received, msg_payload.size() - bytes_received);
                 if (chunk_bytes_received <= 0)
                 {
                     std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -226,8 +250,39 @@ namespace sick_scansegment_xd
 
     protected:
 
+        static const int64_t DATAGRAM_DROPPED = -2; // returned by receiveFromSender if a datagram was dropped by the sender filter
+
+        /** Receives one datagram. Returns the number of bytes received, -1 on error or no data, or DATAGRAM_DROPPED if the datagram was not sent by the accepted sender. */
+        int64_t receiveFromSender(char* buffer, size_t buffer_size)
+        {
+            struct sockaddr_in sender_addr;
+            memset(&sender_addr, 0, sizeof(sender_addr));
+#           ifdef _MSC_VER
+            int sender_addr_len = sizeof(sender_addr);
+#           else
+            socklen_t sender_addr_len = sizeof(sender_addr);
+#           endif
+            int64_t bytes_received = recvfrom(m_udp_socket, buffer, static_cast<int>(buffer_size), m_recv_flags, (SOCKADDR*)&sender_addr, &sender_addr_len);
+            if (bytes_received >= 0 && m_sender_filter_enabled
+                && (sender_addr.sin_family != AF_INET || sender_addr.sin_addr.s_addr != m_sender_filter_addr))
+            {
+                if ((m_num_dropped_by_sender_filter++ % 1000) == 0)
+                {
+                    char sender_ip[INET_ADDRSTRLEN] = { 0 };
+                    inet_ntop(AF_INET, &sender_addr.sin_addr, sender_ip, sizeof(sender_ip));
+                    ROS_WARN_STREAM("## WARNING UdpReceiverSocketImpl: udp datagram from unexpected sender " << sender_ip << " on port " << m_udp_port << " dropped ("
+                        << m_num_dropped_by_sender_filter << " datagrams dropped in total). Set parameter udp_accept_any_sender to true to accept datagrams from any sender.");
+                }
+                return DATAGRAM_DROPPED;
+            }
+            return bytes_received;
+        }
+
         std::string m_udp_sender; // IP of udp sender
         int m_udp_port;           // udp port
+        bool m_sender_filter_enabled = false; // true: accept only datagrams from m_sender_filter_addr
+        uint32_t m_sender_filter_addr = 0;    // accepted sender address (network byte order)
+        size_t m_num_dropped_by_sender_filter = 0; // number of datagrams dropped by the sender filter
         SOCKET m_udp_socket;      // udp raw socket
         bool m_running;           // true: ready to receive, false: not initialized / stop receiving
         bool m_recv_blocking;     // option to recv blocking (true) or non-blocking (false)

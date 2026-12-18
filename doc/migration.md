@@ -33,6 +33,12 @@ Use a fresh build directory or workspace. Do not source an older overlay. Select
 
 Native mode is available independently of ROS on these 64-bit targets. Extended security maintenance does not extend this project's support window. CMake validates the ROS selector and the sourced distribution. The OS list describes support policy. It does not prevent other systems from compiling the native code.
 
+## multiScan and picoScan UDP sources
+
+The scan data and IMU receivers for multiScan and picoScan now accept UDP datagrams only from the lidar's `hostname` address. They drop datagrams from any other sender and log a warning. If the lidar's data reaches the host from a different source address, for example through NAT or a relay, set `udp_accept_any_sender:=True`. If `hostname` is not a numeric IPv4 address, the receivers accept any sender and log a warning. `udp_sender` remains the local address that the receivers bind to.
+
+The test players `multiscan_pcap_player.py` and `multiscan_perftest_player.py` now send to 127.0.0.1 by default instead of broadcasting, because broadcast datagrams carry the host's interface address as their source. To send to another host, pass `--dst_ip`, and start the driver there with `udp_accept_any_sender:=True`.
+
 ## Verification
 
 Run the following on Linux from the repository root with Python 3 and NumPy available.

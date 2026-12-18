@@ -103,7 +103,7 @@ sick_scansegment_xd::UdpReceiver::~UdpReceiver()
  * @param[in] export_udp_msg: true: export binary udp and msgpack data to file (*.udp and *.msg), default: false
  * @param[in] scandataformat ScanDataFormat: 1 for msgpack or 2 for compact scandata, default: 1
  */
-bool sick_scansegment_xd::UdpReceiver::Init(const std::string& udp_sender, int udp_port, int udp_input_fifolength, bool verbose, bool export_udp_msg, int scandataformat, PayloadFifo* fifo)
+bool sick_scansegment_xd::UdpReceiver::Init(const std::string& udp_sender, int udp_port, int udp_input_fifolength, bool verbose, bool export_udp_msg, int scandataformat, PayloadFifo* fifo, const std::string& udp_accepted_sender_ip)
 {
     if (m_socket_impl || m_fifo_impl || m_receiver_thread)
         Close();
@@ -140,6 +140,14 @@ bool sick_scansegment_xd::UdpReceiver::Init(const std::string& udp_sender, int u
     {
         ROS_ERROR_STREAM("## ERROR UdpReceiver::Init(): UdpReceiverSocketImpl::Init(" << udp_sender << "," << udp_port << ") failed.");
         return false;
+    }
+    if (!m_socket_impl->SetSenderFilter(udp_accepted_sender_ip))
+    {
+        ROS_WARN_STREAM("## WARNING UdpReceiver::Init(): \"" << udp_accepted_sender_ip << "\" is not an ip v4 address, udp datagrams from any sender accepted on port " << udp_port);
+    }
+    else if (!udp_accepted_sender_ip.empty())
+    {
+        ROS_INFO_STREAM("UdpReceiver::Init(): accepting udp datagrams on port " << udp_port << " from " << udp_accepted_sender_ip << " only");
     }
     return true;
 }

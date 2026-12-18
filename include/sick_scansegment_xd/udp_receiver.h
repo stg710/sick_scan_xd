@@ -66,8 +66,9 @@ namespace sick_scansegment_xd
          * @param[in] export_udp_msg: true: export binary udp and msgpack data to file (*.udp and *.msg), default: false
          * @param[in] scandataformat ScanDataFormat: 1 for msgpack or 2 for compact scandata, default: 1
          * @param[in] PayloadFifo* fifo: Fifo to handle payload data
+         * @param[in] udp_accepted_sender_ip ip v4 address of the lidar: udp datagrams from other senders are dropped (default: "", i.e. datagrams from any sender are accepted)
          */
-        bool Init(const std::string& udp_sender, int udp_port, int udp_input_fifolength = 20, bool verbose = false, bool export_udp_msg = false, int scandataformat = 1, PayloadFifo* fifo = 0);
+        bool Init(const std::string& udp_sender, int udp_port, int udp_input_fifolength = 20, bool verbose = false, bool export_udp_msg = false, int scandataformat = 1, PayloadFifo* fifo = 0, const std::string& udp_accepted_sender_ip = "");
 
         /*
          * @brief Starts receiving udp packages in a background thread and pops msgpack data packages to the fifo.
