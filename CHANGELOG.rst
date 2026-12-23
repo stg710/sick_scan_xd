@@ -15,7 +15,7 @@ Removed:
 
 Changed:
 
-* Documentation: README.md is a short overview with links to one page for each product family. doc/manual.md contains all pages in one file. Links to former sections of README.md have to be updated.
+* Documentation: README.md is a short overview with links to one page for each product family. Links to former sections of README.md have to be updated.
 * multiScan/picoScan: scan and IMU data are accepted only from the IP address of the lidar. The new parameter ``udp_accept_any_sender`` restores the previous behavior.
 * multiScan/picoScan: the driver requests a UDP receive buffer of 1 MiB.
 * Launch files with an invalid IP address, an invalid port or an unknown scanner type are rejected with an error message.

@@ -12,7 +12,7 @@ ROS 2 Driver and tools for SICK LiDAR and RADAR devices
 ![Language](https://img.shields.io/badge/Language-C++_/_Python-005aff)
 [![License](https://img.shields.io/badge/License-Apache_2.0-005aff)](LICENSE)
 
-[Getting started](#getting-started) · [Documentation](#documentation) · [Complete manual](doc/manual.md) · [FAQ](doc/faq.md) · [CHANGELOG](CHANGELOG.rst)
+[Getting started](#getting-started) · [Documentation](#documentation) · [FAQ](doc/faq.md) · [CHANGELOG](CHANGELOG.rst)
 
 </div>
 
@@ -25,9 +25,6 @@ Main features and characteristics:
 * SLAM support
 * Compatible with x64 and ARM64 architecture (incl. Raspberry Pi)
 * No dependencies to 3rd party libraries like boost
-
-> [!TIP]
-> **Search the documentation:** open the [complete manual](doc/manual.md) and press Ctrl+F. It contains all topics and products on one page.
 
 ## Supported SICK devices
 
@@ -90,7 +87,6 @@ Version 4 supports native builds and ROS 2. See the [migration guide](doc/migrat
 
 | Page | Content |
 | --- | --- |
-| [**Complete manual**](doc/manual.md) | All pages below in one file, for searching with Ctrl+F |
 | [Installation](doc/installation.md) | Binaries, build on Linux and Windows, with and without ROS 2 |
 | [Usage](doc/usage.md) | IP address, parameters, multiple devices, services, lifecycle nodes, timestamps, transforms, IMU, encoder, SLAM, Raspberry Pi, 3D models |
 | [API](doc/api.md) | C, C++ and Python API for applications without ROS |

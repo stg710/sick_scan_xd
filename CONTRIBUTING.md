@@ -100,11 +100,7 @@ If a check reports something that is correct, add an exception with its reason t
 
 ## Documentation
 
-`README.md` is a short overview. The details are in the pages in `doc`, with one page for each product family in `doc/products`. The file `doc/manual.md` contains all pages for the full-text search and is created by a script. Do not edit it, change the pages and run
-
-```sh
-python3 tools/build_manual.py
-```
+`README.md` is a short overview. The details are in the pages in `doc`, with one page for each product family in `doc/products`.
 
 ## Releases
 
