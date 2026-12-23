@@ -78,6 +78,20 @@ jobs:
         run: >
           git ls-files -z 'driver/src/*.cpp' ':!driver/src/tinyxml' ':!driver/src/sick_scansegment_xd/msgpack11' ':!driver/src/sick_scan_lifecycle_node.cpp'
           | xargs -0 -P "$(nproc)" -n 1 clang-tidy -p build --quiet
+  inventory:
+    name: Source inventory
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - name: Generate CycloneDX inventory
+        run: python3 tools/source_sbom.py > sick_scan_xd.cdx.json
+      - name: Upload inventory
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: source-inventory
+          path: sick_scan_xd.cdx.json
+          retention-days: 30
   sources:
     name: Launch files and Python syntax
     runs-on: ubuntu-24.04

@@ -1,21 +1,23 @@
 # Security
 
-This policy covers the ROS 2 and native builds of this `sick_scan_xd` fork
+This policy covers the ROS 2 and native builds of the `sick_scan_xd` driver
 for SICK LiDAR and radar sensors.
+
+## Supported Versions
+
+Security fixes are developed on the default branch and included in a later
+release. Use the latest release and check the [changelog](../CHANGELOG.rst)
+before updating.
 
 ## Reporting a Vulnerability
 
 > [!IMPORTANT]
 > Keep vulnerability details out of public GitHub issues and pull requests.
 
-For issues affecting upstream SICK software or devices, contact the
+Report issues in the driver, other SICK software or devices to the
 [SICK Product Security Incident Response Team](https://www.sick.com/psirt)
 at [psirt@sick.de](mailto:psirt@sick.de) in English or German.
 See [SICK's security.txt](https://www.sick.com/.well-known/security.txt) for encryption details.
-
-For issues specific to this fork, use GitHub's **Report a vulnerability**
-option if available. Otherwise, ask the fork maintainer for a private channel
-without disclosing details.
 
 Include the commit, build mode, sensor model if relevant, observed impact
 and safe reproduction steps. Remove credentials and personal data from logs
@@ -49,17 +51,17 @@ to what the application requires and follow applicable privacy rules.
 
 ## Dependency Review
 
-Run the source inventory from the repository root with Python 3.10+ and Grype.
+The `Source inventory` check creates an inventory of the bundled sources and
+dependencies. It does not search for vulnerabilities, because this requires
+internet access. To compare the inventory with published advisories, run the
+following commands from the repository root with Python 3.10+ and
+[Grype](https://github.com/anchore/grype), for example before a release.
 
 ```sh
 python3 tools/source_sbom.py > sick_scan_xd.cdx.json
 grype sbom:sick_scan_xd.cdx.json -o json > grype.json
 python3 tools/check_sbom.py grype.json
 ```
-
-The [workflow](workflows/dependency-review.yml) runs on pull requests and on pushes to `develop`.
-Weekly runs require the workflow on the default branch and Actions enabled in
-the fork. Download the `dependency-review` artifact for the raw results.
 
 The inventory covers bundled sources, ROS manifests, CMake packages, Python
 imports and selected Docker test dependencies. Review the bundled list and
