@@ -123,10 +123,10 @@ static bool setOptionalArgument(const std::map<std::string, std::string>& key_va
     return false;
 }
 
-/** Returns true, if endianess of the current system (destination target) is big endian, otherwise false. */
+/** Returns true, if endianness of the current system (destination target) is big endian, otherwise false. */
 bool sick_scansegment_xd::Config::SystemIsBigEndian(void)
 {
-	// Get endianess of the system (destination target) by comparing MSB and LSB of a int32 number
+	// Get endianness of the system (destination target) by comparing MSB and LSB of a int32 number
 	uint32_t u32_one = 1;
 	uint8_t* p_one = (uint8_t*)&u32_one;
 	uint8_t lsb = p_one[0];
@@ -154,7 +154,7 @@ sick_scansegment_xd::Config::Config()
     verbose_level = 1;                     // verbose_level <= 0: quiet mode, verbose_level == 1: print statistics, verbose_level == 2: print details incl. msgpack data, default: 1
     measure_timing = true;                 // measure_timing == true: duration and latency of msgpack conversion and export is measured, default: true
     export_csv = false;                    // export msgpack data to csv file, default: false
-    export_udp_msg = false;                // true : export binary udp and msgpack data to file(*.udp and* .msg), default: false
+    export_udp_msg = false;                // true : export binary udp and msgpack data to file (*.udp and *.msg), default: false
     logfolder = "";                        // output folder for logfiles, default: "" (no logging)
     hostname = "192.168.0.1";              // IP address of multiScan136 to post start and stop commands
     udp_receiver_ip = "";                  // UDP destination IP address (host ip used in setIpAddress posted)
@@ -238,7 +238,7 @@ void sick_scansegment_xd::Config::PrintHelp(void)
     ROS_INFO_STREAM("-verbose_level=[0-2] : verbose_level <= 0: quiet mode, verbose_level == 1: print statistics, verbose_level == 2: print details incl. msgpack data, default: " << verbose_level);
     ROS_INFO_STREAM("-measure_timing=0|1 : measure_timing == true: duration and latency of msgpack conversion and export is measured, default: " << measure_timing);
     ROS_INFO_STREAM("-export_csv=0|1 : export msgpack data to csv file, default: false");
-    ROS_INFO_STREAM("-export_udp_msg=0|1 : export binary udp and msgpack data to file(*.udp and* .msg), default: false");
+    ROS_INFO_STREAM("-export_udp_msg=0|1 : export binary udp and msgpack data to file (*.udp and *.msg), default: false");
     ROS_INFO_STREAM("-logfolder=<directory> : output folder for logfiles" );
     ROS_INFO_STREAM("-hostname=<ip-address> : ip address of multiScan136 to post start and stop commands default:" << hostname);
     ROS_INFO_STREAM("-udp_receiver_ip=<ip-address> : UDP destination IP address (ip address of udp receiver), default:\"" << udp_receiver_ip << "\"");
@@ -364,7 +364,7 @@ bool sick_scansegment_xd::Config::Init(rosNodePtr _node)
 
     if (imu_enable && scandataformat != 2)
     {
-      ROS_ERROR_STREAM("## ERROR sick_scansegment_xd::Config::Init(): IMU requieres scandataformat 2, IMU deactivated.");
+      ROS_ERROR_STREAM("## ERROR sick_scansegment_xd::Config::Init(): IMU requires scandataformat 2, IMU deactivated.");
       imu_enable = false;
     }
 
@@ -491,7 +491,7 @@ bool sick_scansegment_xd::Config::Init(int argc, char** argv)
 
     if (imu_enable && scandataformat != 2)
     {
-      ROS_ERROR_STREAM("## ERROR sick_scansegment_xd::Config::Init(): IMU requieres scandataformat 2, IMU deactivated.");
+      ROS_ERROR_STREAM("## ERROR sick_scansegment_xd::Config::Init(): IMU requires scandataformat 2, IMU deactivated.");
       imu_enable = false;
     }
 

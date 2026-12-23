@@ -38,9 +38,9 @@ ls -al ./src/sick_scan_xd/build_linux/libsick_scan_xd_shared_lib.so
 ls -al ./src/sick_scan_xd/build_linux/sick_scan_xd_api_test
 ldd -r ./src/sick_scan_xd/build_linux/libsick_scan_xd_shared_lib.so # print undefined symbols in libsick_scan_xd_shared_lib.so
 echo -e "exported symbols in libsick_scan_xd_shared_lib.so:"
-nm -C -D ./src/sick_scan_xd/build_linux/libsick_scan_xd_shared_lib.so | grep -i tixml # print exported symbos in libsick_scan_xd_shared_lib.so
-nm -C -D ./src/sick_scan_xd/build_linux/libsick_scan_xd_shared_lib.so | grep -i tinyxml # print exported symbos in libsick_scan_xd_shared_lib.so
-nm -C -D ./src/sick_scan_xd/build_linux/libsick_scan_xd_shared_lib.so | grep -i SickScanApi # print exported symbos in libsick_scan_xd_shared_lib.so
+nm -C -D ./src/sick_scan_xd/build_linux/libsick_scan_xd_shared_lib.so | grep -i tixml # print exported symbols in libsick_scan_xd_shared_lib.so
+nm -C -D ./src/sick_scan_xd/build_linux/libsick_scan_xd_shared_lib.so | grep -i tinyxml # print exported symbols in libsick_scan_xd_shared_lib.so
+nm -C -D ./src/sick_scan_xd/build_linux/libsick_scan_xd_shared_lib.so | grep -i SickScanApi # print exported symbols in libsick_scan_xd_shared_lib.so
 echo -e "sick_scan_xd_api_test (ROS2):"
 ls -al ./build/sick_scan_xd/sick_scan_xd_api_test
 ls -al ./install/sick_scan_xd/lib/sick_scan_xd/sick_scan_xd_api_test

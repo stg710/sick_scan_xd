@@ -104,7 +104,7 @@ std::vector<float> sick_scan_xd::parsePose(const std::string& pose_xyz_rpy_str)
     std::vector<float> config_values;
     while (getline(config_stream, config_arg, ','))
     {
-        // ROS-2 interpretes parameter values configured by "ros2 param set <node> <arg> <value>" as yaml content, 
+        // ROS-2 interprets parameter values configured by "ros2 param set <node> <arg> <value>" as yaml content, 
         // but does not remove yaml escape characters required for negative numbers. Any '\\' is removed here.
         std::string::size_type n = 0;
         while ((n = config_arg.find('\\', n)) != std::string::npos)

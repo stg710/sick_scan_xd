@@ -1972,7 +1972,7 @@ The API provides the following functions for diagnostics:
   * INIT=3 (initialization after startup or reconnection)
   * EXIT=4 (sick_scan_xd exiting)
 
-  The status message is descriptional C-string.
+  The status message is descriptive C-string.
 
   A typical sequence of the status code is:
   * INIT at startup, then
@@ -1982,7 +1982,7 @@ The API provides the following functions for diagnostics:
 
 * SickScanApiRegisterLogMsg and SickScanApiDeregisterLogMsg: Register resp. deregister a callback to receive log messages. This callback will receive all informational or error messages printed on console. The log messages contain a log level (Info=1, Warn=2, Error=3, Fatal=4) and the log message.
 
-* SickScanApiGetStatus queries the current status. This function returns the current status code (OK=0 i.e. normal operation, WARN=1, ERROR=2, INIT=3 i.e. initialization after startup or reconnection or EXIT=4) and the descriptional status message.
+* SickScanApiGetStatus queries the current status. This function returns the current status code (OK=0 i.e. normal operation, WARN=1, ERROR=2, INIT=3 i.e. initialization after startup or reconnection or EXIT=4) and the descriptive status message.
 
 * SickScanApiSendSOPAS sends a SOPAS command (Cola-A) to the lidar and returns the response from the device.
 
@@ -2264,7 +2264,7 @@ header:
 enc_count: 836
 ```
 
-![Encoderdata in SOPAS datagram](doc/Encoder_data.png "Encoderdata in SOPAS datagram")
+![Encoder data in SOPAS datagram](doc/Encoder_data.png "Encoder data in SOPAS datagram")
 
 ![Set encoder config](doc/set_encoder_settings.png "Set encoder config")
 
@@ -2465,7 +2465,7 @@ Performance problems can have very different reasons. Notes to help with the eli
         python3 ./src/sick_scan_xd/test/python/multiscan_perftest_player.py --udp_port=2115 --repeat=100 --send_rate=100 --verbose=0 --prompt=0
     ```
 
-    The result should look like the follwing screenshot:
+    The result should look like the following screenshot:
 
     ![screenshot raspberry performance test](doc/screenshots/raspberry-perftest-01.png)
 
@@ -2658,13 +2658,13 @@ ros2 service call /ColaMsg sick_scan_xd/srv/ColaMsgSrv "{request: 'sRN LFPlayerF
 The driver sends the following SOPAS start and stop sequence at program start resp. exit (example with default IP address 192.168.0.1):
 
 ```c++
-// Prerequirement: measurement is active, but no UDP data is sent
+// Prerequisite: measurement is active, but no UDP data is sent
 // Start sending scan data output
 sMN SetAccessMode 3 F4724744  // set authorization level for writing settings
 sWN ScanDataEthSettings 1 +192 +168 +0 +1 +2115  // configure destination scan data output destination to 192.168.0.52 port 2115
 sWN ScanDataFormat 1   // set scan data output format to MSGPACK
 sWN ScanDataPreformatting 1 // for multiScan100 only
-sWN ScanDataEnable 1   // enable scan data ouput
+sWN ScanDataEnable 1   // enable scan data output
 sMN LMCstartmeas       // start measurement
 sMN Run                // apply the settings and logout
 // ...
@@ -3431,7 +3431,7 @@ Most lidars have the default IP address 192.168.0.1. It is highly recommended to
 
 The IP address of the PC running sick_scan_xd and the lidar must not be identical!
 
-Use `ifconfig -a` on Linux resp. `ipconfig /all` on Windows to view network settings and lcoal IP addresses.
+Use `ifconfig -a` on Linux resp. `ipconfig /all` on Windows to view network settings and local IP addresses.
 
 1. Try to ping your device:
 

@@ -49,7 +49,7 @@ class PcapFilter:
         self.src_ip = src_ip  # optional filter pcap blocks by src ip: send a pcap block if its src ip is found in this list (or all if this list empty), default: empty
         self.dst_ip = dst_ip  # optional filter pcap blocks by dst ip: send a pcap block if its dst ip is found in this list (or all if this list empty), default: empty
         self.port = port      # optional filter pcap blocks by ip port: send a pcap block if its ip port is found in this list (or all if this list empty), default: empty
-        self.proto = proto    # optional filter pcap blocks by protocoll ("TCP", UDP. or "IP"): send a pcap block if its protocol name is found in this list (or all if this list empty), default: empty
+        self.proto = proto    # optional filter pcap blocks by protocol ("TCP", UDP. or "IP"): send a pcap block if its protocol name is found in this list (or all if this list empty), default: empty
 
 # Container for decoded pcap blocks, containing the payload, timestamp, ip port, src ip and dst ip
 class PcapDecodedBlock:
@@ -194,7 +194,7 @@ if __name__ == "__main__":
     elif json_filename != "":
         pcap_blocks = readJsonFile(json_filename, verbose)
     else:
-        print("## ERROR multiscan_pcap_player: neither pcapng of json file specified, use option --pcap_filename or --json_filename to configure inputfile with upd packets")
+        print("## ERROR multiscan_pcap_player: neither pcapng of json file specified, use option --pcap_filename or --json_filename to configure inputfile with udp packets")
     if len(pcap_blocks) == 0:
         print("## ERROR multiscan_pcap_player: no udp packets found, aborting.")
         sys.exit(-1)

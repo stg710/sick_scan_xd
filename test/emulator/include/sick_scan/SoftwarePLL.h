@@ -43,17 +43,17 @@ public:
 	/**
 	@brief Computes the timestamp of a measurement from sensor ticks
 	*
-	@param[out] sec: Estimated system Timetamp (seconds)
-	@param[out] nanoSec: Estimated system Timetamp (nanoseconds)
+	@param[out] sec: Estimated system Timestamp (seconds)
+	@param[out] nanoSec: Estimated system Timestamp (nanoseconds)
 	@param[in] tick sensor ticks
 	@return true if timestamp is computed, false otherwise (SoftwarePLL not initialized)
 	*/
   bool GetCorrectedTimeStamp(uint32_t& sec, uint32_t& nanoSec, uint32_t tick);
 
 	/**
-	@brief Updates PLL internale State should be called only with network send timestamps
+	@brief Updates PLL internal State should be called only with network send timestamps
 	*
-	@param[in] sec: System Timetamp from received network packed
+	@param[in] sec: System Timestamp from received network packed
 	@param[in] nanoSec: System Timestamp from received network packed
 	@param[in] curtick sensor ticks
 	@return PLL is in valid state (true)

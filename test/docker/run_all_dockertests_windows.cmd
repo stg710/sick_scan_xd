@@ -1,5 +1,5 @@
 REM
-REM Run dockertests on windows without envolving docker container
+REM Run dockertests on windows without involving docker container
 REM 
 
 REM

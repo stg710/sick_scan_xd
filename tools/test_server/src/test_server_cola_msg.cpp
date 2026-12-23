@@ -308,7 +308,7 @@ sick_scan_xd::test::TestServerColaMsg::TestServerColaMsg(rosNodePtr nh, double s
 /*
  * @brief Receives a cola telegram if data on a tcp socket are available.
  * Non-blocking function (i.e. it returns immediately) if no data available.
- * If data available, this function returns after a complete message has been received, or an error occured.
+ * If data available, this function returns after a complete message has been received, or an error occurred.
  * @param[in] tcp_client_socket socket to read from
  * @param[out] message cola telegram received from client (without the leading <STX> or trailing <ETX> bytes)
  * @param[out] is_binary true for binary telegrams

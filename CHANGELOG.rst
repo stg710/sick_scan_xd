@@ -112,13 +112,13 @@ Forthcoming
 3.4.0 (2024-04-18)
 ------------------
 * Release v3.4.0
-  * add: azimut angle table for MRS-1xxx and LMS-1xxx with firmware 2.2.0 oder newer
+  * add: azimuth angle table for MRS-1xxx and LMS-1xxx with firmware 2.2.0 or newer
   * add: dockertests for MRS-1xxx, multiScan and picoScan with ROS-2
-  * add: API-funktion SickScanApiSendSOPAS to send SOPAS commands (e.g. "sRN SCdevicestate" or "sRN ContaminationResult")
+  * add: API function SickScanApiSendSOPAS to send SOPAS commands (e.g. "sRN SCdevicestate" or "sRN ContaminationResult")
   * add: generation of TF messages
   * add: Option to deactivate initialization sequence for TiM-7xxS devices
   * add: Documented option "-b master"  to clone the release version
-  * fix: #316 API re-init nach close
+  * fix: #316 API re-init after close
 
 3.3.0 (2024-03-04)
 ------------------
@@ -188,7 +188,7 @@ Forthcoming
 * Merge feature/RMSxxxx into develop
 * chore: revert picoScan references
 * NAV350 support integrated
-* chore: change mrs100 occurences into multiScan
+* chore: change mrs100 occurrences into multiScan
 * Correct cmake option handling and adapt documentation
 * Merge branch 'master' into develop
   # Conflicts:
@@ -268,7 +268,7 @@ Forthcoming
 2.8.8 (2022-10-06 13:47)
 ------------------------
 * optimized ASCII rms1xxx support
-* galatic support added
+* galactic support added
 * Contributors: Michael Lehning
 
 2.8.7 (2022-10-06 12:10)
@@ -438,7 +438,7 @@ Forthcoming
   feat/MinorImprovements
 * Fixing logging for increments. Allowing nodename to be externally customized to allow multiple concurrent nodes.
 * Bugfix LMS1xx mLMPsetscancfg `#39 <https://github.com/SICKAG/sick_scan_xd/issues/39>`_
-  Bugfix for LMS1xx error at startup (settting mLMPsetscancfg, `#39 <https://github.com/SICKAG/sick_scan_xd/issues/39>`_)
+  Bugfix for LMS1xx error at startup (setting mLMPsetscancfg, `#39 <https://github.com/SICKAG/sick_scan_xd/issues/39>`_)
 * Merge pull request `#38 <https://github.com/SICKAG/sick_scan_xd/issues/38>`_ from SICKAG/feature/rms_support
   Update RMS support `#37 <https://github.com/SICKAG/sick_scan_xd/issues/37>`_ (configuration, documentation)
 * Update RMS support `#37 <https://github.com/SICKAG/sick_scan_xd/issues/37>`_ (configuration, documentation)
@@ -508,7 +508,7 @@ Forthcoming
 ------------------
 * V2.4.3: LMS111 support, switch Cola-A/Cola-B
   LMS111 support with 25+50 Hz `#13 <https://github.com/SICKAG/sick_scan_xd/issues/13>`_, optional switch Cola-A / Cola-B after startup `#11 <https://github.com/SICKAG/sick_scan_xd/issues/11>`_
-* Added faq howto run muliple sensors concurrently
+* Added faq howto run multiple sensors concurrently
 * Added faq hints about compiler errors
 * Contributors: rostest
 
@@ -537,7 +537,7 @@ Forthcoming
 * radar info. updated
 * added multi echo support for LMS 5xx
 * Merge remote-tracking branch 'origin/master' into devel
-* finshed LRS 36x0 and LRS 36x1 support
+* finished LRS 36x0 and LRS 36x1 support
 * Update README.md
   fixes `#7 <https://github.com/SICKAG/sick_scan_xd/issues/7>`_
 * Fix dynamic reconfig permissions

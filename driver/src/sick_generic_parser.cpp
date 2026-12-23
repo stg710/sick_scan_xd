@@ -197,7 +197,7 @@ namespace sick_scan_xd
 
   /*!
   \brief Set angular resolution in degrees
-  \param _res resolution in degress (NOT rad) between each shot
+  \param _res resolution in degrees (NOT rad) between each shot
   \sa getAngularDegreeResolution
   */
   void ScannerBasicParam::setAngularDegreeResolution(double _res)
@@ -206,9 +206,9 @@ namespace sick_scan_xd
   }
 
   /*!
-  \brief Get angular resolution in degress
+  \brief Get angular resolution in degrees
 
-  \return angle resolution in degress (NOT rad) between each shot
+  \return angle resolution in degrees (NOT rad) between each shot
   */
   double ScannerBasicParam::getAngularDegreeResolution(void)
   {

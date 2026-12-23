@@ -3,7 +3,7 @@
 # receives and encodes the answer from the controller.
 #
 # See Telegram-Listing-v1.1.0.241R.pdf and Technical_information_Telegram_Listing_NAV_LOC_en_IM0076556.pdf
-# for further details about Cola telgrams.
+# for further details about Cola telegrams.
 
 #
 # Request (input)

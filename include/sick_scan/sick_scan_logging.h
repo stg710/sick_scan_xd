@@ -70,9 +70,9 @@ std::string vargs_to_string(const char *const format, ...) __attribute__ ((forma
 // Common diagnostic status codes for API and ROS
 enum SICK_DIAGNOSTIC_STATUS
 {
-  OK = 0,    // Normal operation mode: lidar is initialized, sick_scan_xd receives scan data, poinclouds are published (equivalent to ros: diagnostic_msgs::DiagnosticStatus::OK)
+  OK = 0,    // Normal operation mode: lidar is initialized, sick_scan_xd receives scan data, pointclouds are published (equivalent to ros: diagnostic_msgs::DiagnosticStatus::OK)
   WARN = 1,  // non-fatal warning, operation continues  (equivalent to ros: diagnostic_msgs::DiagnosticStatus::WARN)
-  SICK_DIAG_ERROR = 2, // general error, should not occure (equivalent to ros: diagnostic_msgs::DiagnosticStatus::ERROR)
+  SICK_DIAG_ERROR = 2, // general error, should not occur (equivalent to ros: diagnostic_msgs::DiagnosticStatus::ERROR)
   INIT = 3,  // Initialization (startup) phase: establishing communication or initializing lidar after start or reconnect
   EXIT = 4   // sick_scan_xd exits
 };

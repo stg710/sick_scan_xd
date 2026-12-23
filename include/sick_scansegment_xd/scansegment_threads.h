@@ -1,7 +1,7 @@
 #include "sick_scan/sick_scan_base.h" /* Base definitions included in all header files, added by add_sick_scan_base_header.py. Do not edit this line. */
 /**
  * @file scansegment_threads.h
- * @brief scansegement_threads runs all threads to receive, convert and publish scan data for the sick 3D lidar multiScan136.
+ * @brief scansegment_threads runs all threads to receive, convert and publish scan data for the sick 3D lidar multiScan136.
  *
  * Copyright (C) 2022-2026, SICK AG, Waldkirch
  * Copyright (C) 2022-2026, Ing.-Buero Dr. Michael Lehning, Hildesheim
@@ -21,8 +21,8 @@
  * @date 2022 (original), September 2026 (updated)
  * @author Michael Lehning <michael.lehning@lehning.de>
  */
-#ifndef __SICK_SCANSEGEMENT_THREADS_H
-#define __SICK_SCANSEGEMENT_THREADS_H
+#ifndef __SICK_SCANSEGMENT_THREADS_H
+#define __SICK_SCANSEGMENT_THREADS_H
 
 namespace sick_scan_xd
 {
@@ -114,4 +114,4 @@ namespace sick_scansegment_xd
     sick_scan_xd::SickScanServices* sopasService();
 
 }   // namespace sick_scansegment_xd
-#endif // __SICK_SCANSEGEMENT_THREADS_H
+#endif // __SICK_SCANSEGMENT_THREADS_H

@@ -180,7 +180,7 @@ class TestServer:
         while True:
             # Receive a cola telegram
             received_telegram = self.receiveBinaryTelegram(receive_timeout)
-            if len(received_telegram) <= 0: # timeout (no message rececived)
+            if len(received_telegram) <= 0: # timeout (no message received)
                 if datetime.datetime.now() >= time_to_send_scandata: # send LMDscandata
                     scandata_str = scandata_generator.getNextScandata()
                     self.sendBinaryTelegram(hexStringToByteArray(scandata_str), 1)

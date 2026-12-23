@@ -158,7 +158,7 @@ struct Definition< ::sick_scan_xd::SickLocColaTelegramSrvRequest_<ContainerAlloc
 "# receives and encodes the answer from the controller.\n"
 "#\n"
 "# See Telegram-Listing-v1.1.0.241R.pdf and Technical_information_Telegram_Listing_NAV_LOC_en_IM0076556.pdf\n"
-"# for further details about Cola telgrams.\n"
+"# for further details about Cola telegrams.\n"
 "\n"
 "#\n"
 "# Request (input)\n"

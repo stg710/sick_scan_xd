@@ -169,7 +169,7 @@ struct Definition< ::sick_scan_xd::SickImu_<ContainerAllocator> >
     return "# This message contains the IMU data of a Sick laser scanner as an IMU message.\n"
 "# The ticks correspond to the internal time stamps of the laser scanner and increase linearly with time, the tickcounter overflows.\n"
 "# The quaternion_accuracy has the unit rad.\n"
-"# The accuracy measures for Lienar acceleration and angular velocity are abitre values, where higher values are better.\n"
+"# The accuracy measures for Linear acceleration and angular velocity are arbitrary values, where higher values are better.\n"
 "# \n"
 "#\n"
 "Header header\n"

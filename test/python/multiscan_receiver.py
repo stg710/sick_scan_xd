@@ -356,6 +356,6 @@ if __name__ == "__main__":
     elif mode == 'file':
         receiver.readFromMSGPACKFile("data\\recordFile_16.msgpack")
     else:
-        print("Error: Unkown mode")
+        print("Error: Unknown mode")
           
           

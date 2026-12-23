@@ -152,7 +152,7 @@ class SopasTestServer:
         while True:
             # Receive a cola telegram
             received_telegram = self.receiveTelegram(1)
-            if len(received_telegram) <= 0: # timeout (no message rececived)
+            if len(received_telegram) <= 0: # timeout (no message received)
                 continue
             # Lookup for keywords and send a response from predefined (mapped) responses
             request_key, response_str = response_map.findResponse(received_telegram)

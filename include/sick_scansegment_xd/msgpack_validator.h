@@ -174,12 +174,12 @@ namespace sick_scansegment_xd
          * @brief Default constructor, initializes full range validation (all echos, azimuth_start=-PI, azimuth_end=+PI,
          *        elevation_start=-PI/2, elevation_end=+PI/2, 12 segments)
          *
-         * @param[in] echos indizes of expected echos, default: all echos required
+         * @param[in] echos indices of expected echos, default: all echos required
          * @param[in] azimuth_start start azimuth in radians, default: -PI
          * @param[in] azimuth_end end azimuth in radians, default: +PI
          * @param[in] elevation_start start elevation in radians, default: -PI/2
          * @param[in] elevation_end end elevation in radians, default: +PI/2
-         * @param[in] segments indizes of expected segments, default: 12 segments
+         * @param[in] segments indices of expected segments, default: 12 segments
          * @param[in] layer_filter 0 (deactivated) or 1 (activated) for each layer, default: all 16 layers activated
          * @param[in] verbose 0: print error messages, 1: print error and informational messages, 2: print error and all messages
          */
@@ -231,14 +231,14 @@ namespace sick_scansegment_xd
           void printMissingHistogramData(const std::vector<std::string>& messages) const;
 
           /*
-          * Member data for msgpack validataion
+          * Member data for msgpack validation
           */
-          std::vector<int> m_echos_required;    // indizes of expected echos, default: all echos required
+          std::vector<int> m_echos_required;    // indices of expected echos, default: all echos required
           float m_azimuth_start;                // start azimuth in radians, default: -PI
           float m_azimuth_end;                  // azimuth in radians, default: +PI
           float m_elevation_start;              // start elevation in radians, default: -PI/2
           float m_elevation_end;                // end elevation in radians, default: +PI/2
-          std::vector<int> m_valid_segments;    // indizes of valid segments, default: all segments, index 0 to 11
+          std::vector<int> m_valid_segments;    // indices of valid segments, default: all segments, index 0 to 11
           std::vector<int> m_layer_filter;      // layer_filter, 0 (deactivated) or 1 (activated) for each layer, default: all 16 layers activated
           int m_verbose;                        // 0: print error messages, 1: print error and informational messages, 2: print error and all messages
 

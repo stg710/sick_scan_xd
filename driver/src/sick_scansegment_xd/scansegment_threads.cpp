@@ -1,5 +1,5 @@
 /*
- * @brief scansegement_threads runs all threads to receive, convert and publish scan data for the sick 3D lidar multiScan136.
+ * @brief scansegment_threads runs all threads to receive, convert and publish scan data for the sick 3D lidar multiScan136.
  *
  * Copyright (C) 2022 Ing.-Buero Dr. Michael Lehning, Hildesheim
  * Copyright (C) 2022 SICK AG, Waldkirch
@@ -194,7 +194,7 @@ bool sick_scansegment_xd::MsgPackThreads::stop(bool do_join)
 	setRunScansegmentThread(false);
     if(m_scansegment_thread)
     {
-        if (do_join && m_scansegment_thread->joinable()) // std::thread::joinable() is false if std::thread::join finished successfull before
+        if (do_join && m_scansegment_thread->joinable()) // std::thread::joinable() is false if std::thread::join finished successful before
             m_scansegment_thread->join();
         delete m_scansegment_thread;
         m_scansegment_thread = 0;

@@ -243,7 +243,7 @@ binVfscanf(FILE *fp, const char *fmt, va_list ap)
        In addition to standard sscanf a format identifier "y" is introduced to parse big endian
 \param bufOrg: Ptr. to original data
 \param s: format identifier
-\param ap: variable numer of arguments
+\param ap: variable number of arguments
 \param bufLen: length of buffer in bytes
 \return number of parsed arguments
 */

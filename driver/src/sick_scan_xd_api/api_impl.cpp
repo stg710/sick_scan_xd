@@ -1388,7 +1388,7 @@ int32_t SickScanApiWaitNextCartesianPointCloudMsg(SickScanApiHandle apiHandle, S
         }
         rosNodePtr node = castApiHandleToNode(apiHandle);
         if (!sick_scan_xd::isCartesianPointcloudListenerRegistered(node, sick_scan_xd::WaitForCartesianPointCloudMessageHandler::messageCallback))
-            sick_scan_xd::addCartesianPointcloudListener(node, sick_scan_xd::WaitForCartesianPointCloudMessageHandler::messageCallback); // registrate static SickWaitForMessageHandler callback once
+            sick_scan_xd::addCartesianPointcloudListener(node, sick_scan_xd::WaitForCartesianPointCloudMessageHandler::messageCallback); // register static SickWaitForMessageHandler callback once
         sick_scan_xd::WaitForCartesianPointCloudMessageHandler wait_message_handler;
         sick_scan_xd::WaitForCartesianPointCloudMessageHandler::addWaitForMessageHandlerHandler(&wait_message_handler);
         sick_scan_xd::PointCloud2withEcho ros_msg;
@@ -1438,7 +1438,7 @@ int32_t SickScanApiWaitNextPolarPointCloudMsg(SickScanApiHandle apiHandle, SickS
         }
         rosNodePtr node = castApiHandleToNode(apiHandle);
         if (!sick_scan_xd::isPolarPointcloudListenerRegistered(node, sick_scan_xd::WaitForPolarPointCloudMessageHandler::messageCallback))
-            sick_scan_xd::addPolarPointcloudListener(node, sick_scan_xd::WaitForPolarPointCloudMessageHandler::messageCallback); // registrate static SickWaitForMessageHandler callback once
+            sick_scan_xd::addPolarPointcloudListener(node, sick_scan_xd::WaitForPolarPointCloudMessageHandler::messageCallback); // register static SickWaitForMessageHandler callback once
         sick_scan_xd::WaitForPolarPointCloudMessageHandler wait_message_handler;
         sick_scan_xd::WaitForPolarPointCloudMessageHandler::addWaitForMessageHandlerHandler(&wait_message_handler);
         sick_scan_xd::PointCloud2withEcho ros_msg;

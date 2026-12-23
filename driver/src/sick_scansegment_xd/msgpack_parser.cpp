@@ -197,7 +197,7 @@ static std::string printMsgPack(const msgpack11::MsgPack& msg)
 
 /*
  * @brief class MsgPackElement is a quadruple of MsgPack
- * for data, size, type and endianess of a MsgPack element.
+ * for data, size, type and endianness of a MsgPack element.
  * Note: For performance reasons, the pointer to the objects
  * are stored. The caller has to insure objects are allocated
  * properly while accessing MsgPackElement members.
@@ -273,11 +273,11 @@ public:
 			FLOAT_4BYTE_UNION elem_buffer;
 			for (size_t n = 0; n + 4 <= binary_size; n += 4)
 			{
-				if (srcIsBigEndian == dstIsBigEndian) // src and dst have identical endianess: reinterprete 4 bytes as float
+				if (srcIsBigEndian == dstIsBigEndian) // src and dst have identical endianness: reinterpret 4 bytes as float
 				{
 					memcpy(elem_buffer.u8_bytes, &binary_items[n], 4);
 				}
-				else // src and dst have different endianess: reorder 4 bytes and interprete as float
+				else // src and dst have different endianness: reorder 4 bytes and interpret as float
 				{
 					elem_buffer.u8_bytes[3] = binary_items[n + 0];
 					elem_buffer.u8_bytes[2] = binary_items[n + 1];
@@ -292,11 +292,11 @@ public:
 			UINT_2BYTE_UNION elem_buffer;
 			for (size_t n = 0; n + 2 <= binary_size; n += 2)
 			{
-				if (srcIsBigEndian == dstIsBigEndian) // src and dst have identical endianess: reinterprete 2 bytes as uint16 and convert to float
+				if (srcIsBigEndian == dstIsBigEndian) // src and dst have identical endianness: reinterpret 2 bytes as uint16 and convert to float
 				{
 					memcpy(elem_buffer.u8_bytes, &binary_items[n], 2);
 				}
-				else // src and dst have different endianess: reorder 2 bytes (uint16) and convert to float
+				else // src and dst have different endianness: reorder 2 bytes (uint16) and convert to float
 				{
 					elem_buffer.u8_bytes[1] = binary_items[n + 0];
 					elem_buffer.u8_bytes[0] = binary_items[n + 1];
@@ -485,7 +485,7 @@ bool sick_scansegment_xd::MsgPackParser::Parse(std::istream& msgpack_istream, fi
 		return false;
 	}
 
-	// Get endianess of the system (destination target)
+	// Get endianness of the system (destination target)
 	bool dstIsBigEndian = sick_scansegment_xd::Config::SystemIsBigEndian();
 
 	// Parse the unpacked msgpack data,

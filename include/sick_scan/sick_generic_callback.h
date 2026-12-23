@@ -327,7 +327,7 @@ namespace sick_scan_xd
         {
             if (msg)
             {
-                ROS_INFO_STREAM("SickScanApiWaitEventHandler::message_callback(): message recceived");
+                ROS_INFO_STREAM("SickScanApiWaitEventHandler::message_callback(): message received");
                 std::unique_lock<std::mutex> lock(m_message_mutex);
                 if (m_running && rosOk())
                 {

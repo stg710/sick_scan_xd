@@ -236,10 +236,10 @@ namespace sick_scan_xd
 {
   /*!
   \brief calculate crc-code for last byte of binary message
-       XOR-calucation is done ONLY over message content (i.e. skipping the first 8 Bytes holding 0x02020202 <Length Information as 4-byte long>)
+       XOR-calculation is done ONLY over message content (i.e. skipping the first 8 Bytes holding 0x02020202 <Length Information as 4-byte long>)
   \param msgBlock: message content
   \param len: Length of message content in byte
-  \return XOR-calucation abount message content (msgBlock[0] ^ msgBlock[1] .... msgBlock[len-1]
+  \return XOR-calculation about message content (msgBlock[0] ^ msgBlock[1] .... msgBlock[len-1]
   */
   unsigned char sick_crc8(unsigned char *msgBlock, int len)
   {
@@ -978,7 +978,7 @@ namespace sick_scan_xd
   /*!
   \brief send command and check answer
   \param requestStr: Sopas-Command
-  \param *reply: Antwort-String
+  \param *reply: response string
   \param cmdId: Command index to derive the correct error message (optional)
   \return error code
   */
@@ -996,7 +996,7 @@ namespace sick_scan_xd
   /*!
   \brief send command and check answer
   \param requestStr: Sopas-Command given as byte-vector
-  \param *reply: Antwort-String
+  \param *reply: response string
   \param cmdId: Command index to derive the correct error message (optional)
   \return error code
   */
@@ -1110,7 +1110,7 @@ namespace sick_scan_xd
               ROS_WARN_STREAM("Sopas error code " << answerStr.substr(4) << " received from lidar");
               break;
             }
-            // Problably we received some scan data message. Ignore and try again...
+            // Probably we received some scan data message. Ignore and try again...
             std::vector<std::string> response_keywords = { sick_scan_xd::SickScanMessages::getSopasCmdKeyword((uint8_t*)requestStr.data(), requestStr.size()) };
             if(retry_answer_cnt < 100 && (rosNanosecTimestampNow() - retry_start_timestamp_nsec) / 1000000 < m_read_timeout_millisec_default)
             {
@@ -1268,7 +1268,7 @@ namespace sick_scan_xd
       {
         if (useBinaryCmd != useBinaryCmdCfg)
         {
-          ROS_INFO_STREAM("checkColaDialect sucessful using Cola-" << (useBinaryCmd ? "B" : "A") << ", switch to Cola-" << (useBinaryCmdCfg ? "B" : "A") << " (TiM-240)");
+          ROS_INFO_STREAM("checkColaDialect successful using Cola-" << (useBinaryCmd ? "B" : "A") << ", switch to Cola-" << (useBinaryCmdCfg ? "B" : "A") << " (TiM-240)");
           switchColaProtocol(useBinaryCmdCfg);
           tim240_binary_mode = useBinaryCmdCfg;
           return ExitError; // Restart after protocol switch required for TiM240
@@ -1500,7 +1500,7 @@ namespace sick_scan_xd
     sopasCmdVec[CMD_SET_ENCODER_MODE_FI] = "\x02sWN LICencset 4\x03";  // Encoder setting: fixed increment speed/ticks (LMS4000)
     sopasCmdVec[CMD_SET_INCREMENTSOURCE_ENC] = "\x02sWN LICsrc 1\x03"; // LMS1xx, LMS5xx, LRS4000
     sopasCmdVec[CMD_SET_3_4_TO_ENCODER] = "\x02sWN DO3And4Fnc 1\x03";  // Input state: encoder (LMS5xx)
-    sopasCmdVec[CMD_SET_ENOCDER_RES_1] = "\x02sWN LICencres 1\x03";    // LMS1xx, LMS5xx, LRS4000
+    sopasCmdVec[CMD_SET_ENCODER_RES_1] = "\x02sWN LICencres 1\x03";    // LMS1xx, LMS5xx, LRS4000
 
     sopasCmdVec[CMD_GET_LFEREC] = "\x02sRN LFErec\x03";           // TiM781, TiM781S: query LFErec messages, send "sRN LFErec"
     sopasCmdVec[CMD_SET_LFEREC_ACTIVE] = "\x02sEN LFErec 1\x03";  // TiM781S: activate LFErec messages, send "sEN LFErec 1"
@@ -1540,7 +1540,7 @@ namespace sick_scan_xd
     *                      +----------------------------------------------> Data channel      -> Param set by Mask
     */
     sopasCmdMaskVec[CMD_GET_PARTIAL_SCANDATA_CFG] = "\x02sRA LMPscancfg %02d 00 %d %d 0 0 %02d 0 0 0 1 1\x03";
-    sopasCmdMaskVec[CMD_GET_SAFTY_FIELD_CFG] = "\x02sRN field%03d\x03";
+    sopasCmdMaskVec[CMD_GET_SAFETY_FIELD_CFG] = "\x02sRN field%03d\x03";
     sopasCmdMaskVec[CMD_SET_ECHO_FILTER] = "\x02sWN FREchoFilter %d\x03";
     sopasCmdMaskVec[CMD_SET_NTP_UPDATETIME] = "\x02sWN TSCTCupdatetime %d\x03";
     sopasCmdMaskVec[CMD_SET_NTP_TIMEZONE] = "sWN TSCTCtimezone %d";
@@ -1560,8 +1560,8 @@ namespace sick_scan_xd
     sopasCmdErrMsg[CMD_OPERATION_HOURS] = "Error reading operation hours";
     sopasCmdErrMsg[CMD_POWER_ON_COUNT] = "Error reading operation power on counter";
     sopasCmdErrMsg[CMD_LOCATION_NAME] = "Error reading Locationname";
-    sopasCmdErrMsg[CMD_ACTIVATE_STANDBY] = "Error acticvating Standby";
-    sopasCmdErrMsg[CMD_SET_PARTICLE_FILTER] = "Error setting Particelefilter";
+    sopasCmdErrMsg[CMD_ACTIVATE_STANDBY] = "Error activating Standby";
+    sopasCmdErrMsg[CMD_SET_PARTICLE_FILTER] = "Error setting particle filter";
     sopasCmdErrMsg[CMD_SET_MEAN_FILTER] = "Error setting Meanfilter";
     // sopasCmdErrMsg[CMD_ALIGNMENT_MODE] = "Error setting Alignmentmode";
     sopasCmdErrMsg[CMD_SCAN_LAYER_FILTER] = "Error setting ScanLayerFilter";
@@ -1581,11 +1581,11 @@ namespace sick_scan_xd
     sopasCmdErrMsg[CMD_WRITE_EEPROM] = "Error writing data to EEPRom";
     sopasCmdErrMsg[CMD_ACTIVATE_NTP_CLIENT] = "Error activating NTP client";
     sopasCmdErrMsg[CMD_SET_NTP_INTERFACE_ETH] = "Error setting NTP interface to ETH";
-    sopasCmdErrMsg[CMD_SET_NTP_SERVER_IP_ADDR] = "Error setting NTP server Adress";
+    sopasCmdErrMsg[CMD_SET_NTP_SERVER_IP_ADDR] = "Error setting NTP server Address";
     sopasCmdErrMsg[CMD_SET_NTP_UPDATETIME] = "Error setting NTP update time";
     sopasCmdErrMsg[CMD_SET_NTP_TIMEZONE] = "Error setting NTP timezone";
-    sopasCmdErrMsg[CMD_SET_ENCODER_MODE] = "Error activating encoder in single incremnt mode";
-    sopasCmdErrMsg[CMD_SET_INCREMENTSOURCE_ENC] = "Error seting encoder increment source to Encoder";
+    sopasCmdErrMsg[CMD_SET_ENCODER_MODE] = "Error activating encoder in single increment mode";
+    sopasCmdErrMsg[CMD_SET_INCREMENTSOURCE_ENC] = "Error setting encoder increment source to Encoder";
     sopasCmdErrMsg[CMD_GET_LFEREC] = "Error getting LFErec message";
     sopasCmdErrMsg[CMD_SET_LFEREC_ACTIVE] = "Error activating LFErec messages";
     sopasCmdErrMsg[CMD_SET_LID_OUTPUTSTATE_ACTIVE] = "Error activating LIDoutputstate messages";
@@ -1601,7 +1601,7 @@ namespace sick_scan_xd
 
     sopasCmdErrMsg[CMD_SET_SCAN_LAYER_FILTER] = "Error setting sopas command \"sWN ScanLayerFilter ...\"";
 
-    // After definition of command, we specify the command sequence for scanner initalisation
+    // After definition of command, we specify the command sequence for scanner initialization
     if (parser_->getCurrentParamPtr()->getUseSafetyPasWD())
     {
       sopasCmdChain.push_back(CMD_SET_ACCESS_MODE_3_SAFETY_SCANNER);
@@ -1777,7 +1777,7 @@ namespace sick_scan_xd
     rosGetParam(nh, "intensity_resolution_16bit", rssiResolutionIs16Bit);
     // rosDeclareParam(nh, "min_intensity", m_min_intensity);
     rosGetParam(nh, "min_intensity", m_min_intensity); // Set range of LaserScan messages to infinity, if intensity < min_intensity (default: 0)
-    //check new ip address and add cmds to write ip to comand chain
+    //check new ip address and add cmds to write ip to command chain
     std::string sNewIPAddr = "";
     std::string ipNewIPAddr;
     bool setNewIPAddr = false;
@@ -1790,16 +1790,16 @@ namespace sick_scan_xd
       if (this->parser_->getCurrentParamPtr()->getUseSafetyPasWD()) // TIM_7xxS - 1 layer Safety Scanner
         sopasCmdChain.push_back(CMD_SET_ACCESS_MODE_3_SAFETY_SCANNER); // "\x02sMN SetAccessMode 3 6FD62C05\x03\0"
     }
-    std::string sNTPIpAdress = "";
-    std::string NTPIpAdress;
+    std::string sNTPIpAddress = "";
+    std::string NTPIpAddress;
     bool setUseNTP = false;
-    rosDeclareParam(nh, "ntp_server_address", sNTPIpAdress);
-    setUseNTP = rosGetParam(nh, "ntp_server_address", sNTPIpAdress);
-    if (sNTPIpAdress.empty())
+    rosDeclareParam(nh, "ntp_server_address", sNTPIpAddress);
+    setUseNTP = rosGetParam(nh, "ntp_server_address", sNTPIpAddress);
+    if (sNTPIpAddress.empty())
       setUseNTP = false;
     if (setUseNTP)
     {
-      NTPIpAdress = sNTPIpAdress;
+      NTPIpAddress = sNTPIpAddress;
     }
 
     this->parser_->getCurrentParamPtr()->setIntensityResolutionIs16Bit(rssiResolutionIs16Bit);
@@ -1873,7 +1873,7 @@ namespace sick_scan_xd
       }
       if (this->parser_->getCurrentParamPtr()->isOneOfScannerNames({SICK_SCANNER_LMS_1XX_NAME, SICK_SCANNER_LMS_5XX_NAME, SICK_SCANNER_LRS_4XXX_NAME})) // for LMS1xx, LMS5xx, LRS4000
       {
-        sopasCmdChain.push_back(CMD_SET_ENOCDER_RES_1);
+        sopasCmdChain.push_back(CMD_SET_ENCODER_RES_1);
       }
     }
     int result;
@@ -2360,14 +2360,14 @@ namespace sick_scan_xd
       setNewIpAddress(ipNewIPAddr, useBinaryCmd);
       ROS_INFO("IP address changed. Node restart required");
       ROS_INFO("Exiting node NOW.");
-      exit(0);//stopping node hard to avoide further IP-Communication
+      exit(0);//stopping node hard to avoid further IP-Communication
     }
 
 
     if (setUseNTP)
     {
 
-      setNTPServerAndStart(NTPIpAdress, useBinaryCmd);
+      setNTPServerAndStart(NTPIpAddress, useBinaryCmd);
     }
 
     if (initialize_scanner == 0) // skip initialization sequence (optional for TiM781S only)
@@ -2375,7 +2375,7 @@ namespace sick_scan_xd
       ROS_INFO_STREAM("MIN_ANG from launchfile (initialize_scanner==0): " << config_.min_ang << " [rad] " << rad2deg(this->config_.min_ang) << " [deg]");
       ROS_INFO_STREAM("MAX_ANG from launchfile (initialize_scanner==0): " << config_.max_ang << " [rad] " << rad2deg(this->config_.max_ang) << " [deg]");
       outputChannelFlagId = 0xFF; // enable output of all scan data on all channels
-      // SAFTY FIELD PARSING
+      // SAFETY FIELD PARSING
       result = readParseSafetyFields(useBinaryCmd);
       if (result != ExitSuccess)
       {
@@ -2863,7 +2863,7 @@ namespace sick_scan_xd
 
       }
 
-      // SAFTY FIELD PARSING
+      // SAFETY FIELD PARSING
       result = readParseSafetyFields(useBinaryCmd);
       if (result != ExitSuccess)
       {
@@ -3089,7 +3089,7 @@ namespace sick_scan_xd
         }
         else
         {
-          ROS_ERROR("ang_res and scan_freq have to be set, only one param is set skiping scan_fre/ang_res config");
+          ROS_ERROR("ang_res and scan_freq have to be set, only one param is set skipping scan_fre/ang_res config");
         }
       }
       // CONFIG ECHO-Filter (only for MRS1xxx, not available for TiM5xx)
@@ -3973,7 +3973,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
             }
             if ((dstart != NULL) && (dend != NULL))
             {
-              dataToProcess = true; // continue parasing
+              dataToProcess = true; // continue parsing
               dlength = dend - dstart;
               *dend = '\0';
               dstart++;
@@ -4233,7 +4233,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
               }
 
               cloud_.header.stamp = recvTimeStamp + rosDurationFromSec(config_.time_offset);
-              // ROS_DEBUG_STREAM("laser_scan timestamp: " << msg.header.stamp << ", pointclound timestamp: " << cloud_.header.stamp);
+              // ROS_DEBUG_STREAM("laser_scan timestamp: " << msg.header.stamp << ", pointcloud timestamp: " << cloud_.header.stamp);
               cloud_.header.frame_id = config_.frame_id;
               ROS_HEADER_SEQ(cloud_.header, 0);
               cloud_.height = numTmpLayer * numValidEchos; // due to multi echo multiplied by num. of layers
@@ -5370,7 +5370,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
 
   int SickScanCommon::readParseSafetyFields(bool useBinaryCmd)
   {
-      //SAFTY FIELD PARSING
+      //SAFETY FIELD PARSING
       int result = ExitSuccess;
       if (this->parser_->getCurrentParamPtr()->getUseEvalFields() == USE_EVAL_FIELD_TIM7XX_LOGIC)
       {
@@ -5406,7 +5406,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
         for(int fieldnum=0;fieldnum<maxFieldnum;fieldnum++)
         {
           char requestFieldcfg[MAX_STR_LEN];
-          const char *pcCmdMask = sopasCmdMaskVec[CMD_GET_SAFTY_FIELD_CFG].c_str();
+          const char *pcCmdMask = sopasCmdMaskVec[CMD_GET_SAFETY_FIELD_CFG].c_str();
           sprintf(requestFieldcfg, pcCmdMask, fieldnum);
           if (useBinaryCmd) {
             std::vector<unsigned char> reqBinary;

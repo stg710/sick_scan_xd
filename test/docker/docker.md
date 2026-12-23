@@ -138,7 +138,7 @@ docker cp $(docker ps -aqf "name=sick_scan_xd_container_picoscan_compact_test01"
 docker cp $(docker ps -aqf "name=sick_scan_xd_container_mrs1xxx_test01"):/workspace/log/sick_scan_xd_simu ./log
 ```
 
-After successfull test and data export, the sick_scan_xd container can be deleted by
+After successful test and data export, the sick_scan_xd container can be deleted by
 ```
 docker rm $(docker ps -aqf "name=sick_scan_xd_container_multiscan_compact_test01")
 docker rm $(docker ps -aqf "name=sick_scan_xd_container_picoscan_compact_test01")

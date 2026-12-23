@@ -121,7 +121,7 @@ namespace sick_scansegment_xd
         std::map<int8_t, bool> m_echo_enabled; // enabled echos (i.e. point inserted in pointcloud, if m_echo_enabled[echo_idx]==true)
         std::map<int8_t, bool> m_layer_enabled; // enabled layers (i.e. point inserted in pointcloud, if m_layer_enabled[layer_idx]==true)
         std::map<int8_t, bool> m_reflector_enabled; // enabled reflectors (i.e. point inserted in pointcloud, if m_reflector_enabled[reflector_bit]==true)
-        std::map<int8_t, bool> m_infringed_enabled; // enabled infringments (i.e. point inserted in pointcloud, if m_infringed_enabled[infringed_bit]==true)
+        std::map<int8_t, bool> m_infringed_enabled; // enabled infringements (i.e. point inserted in pointcloud, if m_infringed_enabled[infringed_bit]==true)
         PointCloud2MsgPublisher m_publisher; // ros publisher of customized pointcloud
     };
 
@@ -171,7 +171,7 @@ namespace sick_scansegment_xd
         virtual void HandleMsgPackData(const sick_scansegment_xd::ScanSegmentParserOutput& msgpack_data);
 
         /*
-         * Returns this instance explicitely as an implementation of interface MsgPackExportListenerIF.
+         * Returns this instance explicitly as an implementation of interface MsgPackExportListenerIF.
          */
         virtual sick_scansegment_xd::MsgPackExportListenerIF* ExportListener(void);
 

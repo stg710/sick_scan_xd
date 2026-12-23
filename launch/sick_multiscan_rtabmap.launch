@@ -40,7 +40,7 @@
         <param name="verbose_level" type="int" value="1" />                                  <!-- verbose_level <= 0: quiet mode, verbose_level == 1: print statistics, verbose_level == 2: print details incl. msgpack data, default: 1 -->
         <param name="measure_timing" type="bool" value="True" />                             <!-- measure_timing == true: duration and latency of msgpack conversion and export is measured, default: true -->
         <param name="export_csv" type="bool" value="False" />                                <!-- export msgpack data to csv file, default: false -->
-        <param name="export_udp_msg" type="bool" value="False" />                            <!-- true : export binary udpand msgpack data to file(*.udp and* .msg), default: false -->
+        <param name="export_udp_msg" type="bool" value="False" />                            <!-- true : export binary udp and msgpack data to file (*.udp and *.msg), default: false -->
         <param name="logfolder" type="string" value="" />                                    <!-- output folder for logfiles, default: "" (no logging) -->
         <param name="udp_timeout_ms" type="int" value="10000" />                            <!-- Timeout for udp messages in milliseconds, default: 10*1000 -->
         <param name="udp_timeout_ms_initial" type="int" value="60000" />                    <!-- Initial timeout for udp messages after start in milliseconds, default: 60*1000 -->

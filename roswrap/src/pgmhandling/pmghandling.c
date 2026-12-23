@@ -52,14 +52,14 @@ void PGMSetPixel(PGMData *data, int x0, int y0, unsigned char ucColor)
 {
 	if ((y0 < 0) || (x0 < 0))
 	{
-		printf("ACHTUNG!\n");
+		printf("WARNING!\n");
 	}
 	else
 	{
 
 		if ((x0 >= data->col) || (y0 >= data->row))
 	{
-		printf("ACHTUNG!\n");
+		printf("WARNING!\n");
 	}
 		else
 		{
@@ -288,14 +288,14 @@ void PGMEllipse(const PGMData *data, float xc, float yc, float *vecArr, unsigned
 	b = (float)halfminoraxissize;
 	float theta = (float)atan2(vecArr[2], vecArr[0]);
 	
-	int numStepsEsti = (int)(halfBiggestSize * 6.28); // Kreisumfang mal grob abschaetzen
+	int numStepsEsti = (int)(halfBiggestSize * 6.28); // rough estimate of the circumference
 
 	if (numStepsEsti < 1)
 	{
 		numStepsEsti = 1;
 	}
 	float stepWidth = (float)(2.0 * M_PI / numStepsEsti);
-	numStepsEsti++; // damit der Kreis geschlossen wird
+	numStepsEsti++; // to close the circle
 	int xpi = 0;
 	int ypi = 0;
 	for (int i = 0; i < numStepsEsti; i++)

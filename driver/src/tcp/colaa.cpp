@@ -138,12 +138,12 @@ UINT16 addUINT16ToBuffer(UINT8* buffer, UINT16 value)
  */
 UINT16 addINT8ToBuffer(UINT8* buffer, INT8 value)
 {
-	UINT16 stellenwert;
+	UINT16 placeValue;
 	UINT8 c;
 	UINT16 pos = 0;
 	bool firstZero = true;
 
-	// Vorzeichen
+	// sign
 	if (value < 0)
 	{
 		buffer[pos++] = '-';
@@ -155,12 +155,12 @@ UINT16 addINT8ToBuffer(UINT8* buffer, INT8 value)
 	}
 
 	// Decimal conversion
-	stellenwert = 100;
+	placeValue = 100;
 
-	while (stellenwert > 0)
+	while (placeValue > 0)
 	{
-		c = value / stellenwert;
-		if ((c != 0) || (firstZero == false) || (stellenwert == 1))
+		c = value / placeValue;
+		if ((c != 0) || (firstZero == false) || (placeValue == 1))
 		{
 			// Write the digit
 			buffer[pos++] = ('0' + c);
@@ -170,8 +170,8 @@ UINT16 addINT8ToBuffer(UINT8* buffer, INT8 value)
 			// Value != 0, i.e. write every 0 from now on
 			firstZero = false;
 		}
-		value -= c * stellenwert;
-		stellenwert /= 10;
+		value -= c * placeValue;
+		placeValue /= 10;
 	}
 
 	return pos;

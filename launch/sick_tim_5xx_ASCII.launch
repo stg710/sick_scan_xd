@@ -23,7 +23,7 @@
     <arg name="laserscan_topic" default="scan"/>
     <arg name="frame_id" default="cloud"/>
     <arg name="add_transform_xyz_rpy" default="0,0,0,0,0,0"/>
-    <arg name="add_transform_check_dynamic_updates" default="false"/> <!-- Note: dynamical updates of parameter add_transform_xyz_rpy can decrease the performance and is therefor deactivated by default -->
+    <arg name="add_transform_check_dynamic_updates" default="false"/> <!-- Note: dynamical updates of parameter add_transform_xyz_rpy can decrease the performance and is therefore deactivated by default -->
     <node name="sick_tim_5xx" pkg="sick_scan_xd" type="sick_generic_caller" respawn="false" output="screen" required="true">
         <!-- Default: min_angle = -135 degree, max_angle = 135 -->
         <!-- default values: -->

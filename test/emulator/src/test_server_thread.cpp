@@ -317,7 +317,7 @@ template<typename Callable>void sick_scan_xd::TestServerThread::runConnectionThr
     // normal mode: listen to tcp port, accept and connect to new tcp clients
     sick_scan_xd::ServerSocket* tcp_client_socket = new sick_scan_xd::ServerSocket();
     
-    // Accecpt tcp connection
+    // Accept tcp connection
     if(tcp_client_socket->open(ip_port_results))
     {
       ROS_INFO_STREAM("TestServerThread: listening to tcp connections on port " << ip_port_results);
@@ -329,7 +329,7 @@ template<typename Callable>void sick_scan_xd::TestServerThread::runConnectionThr
       ROS::sleep(0.1);
       continue; 
     }
-    if(m_error_simulation_flag.get() == DONT_ACCECPT) // error simulation: testserver does not does not accecpt tcp clients
+    if(m_error_simulation_flag.get() == DONT_ACCEPT) // error simulation: testserver does not does not accept tcp clients
     {
       ROS::sleep(0.1);
       continue;
@@ -392,7 +392,7 @@ void sick_scan_xd::TestServerThread::runWorkerThreadResultCb(socket_ptr p_socket
         ROS_DEBUG_STREAM("TestServerThread for result telegrams: send random data " << sick_scan_xd::Utils::toHexString(random_data));
       continue;
     }
-    // create testcase is a result port telegram with random based sythetical data
+    // create testcase is a result port telegram with random based synthetic data
     sick_scan_xd::SickLocResultPortTestcaseMsg testcase = sick_scan_xd::TestcaseGenerator::createRandomResultPortTestcase();
     if(m_demo_move_in_circles) // simulate a sensor moving in circles
     {
@@ -439,7 +439,7 @@ void sick_scan_xd::TestServerThread::runWorkerThreadResultCb(socket_ptr p_socket
 
 /*!
  * Worker thread callback, receives command requests from a tcp client
- * and sends a synthetical command response.
+ * and sends a synthetic command response.
  * There's one request worker thread for each tcp client.
  * @param[in] p_socket socket to receive command requests from the tcp client
  */
@@ -471,14 +471,14 @@ void sick_scan_xd::TestServerThread::runWorkerThreadColaCb(socket_ptr p_socket)
           ROS_DEBUG_STREAM("TestServerThread for command requests: send random data " << sick_scan_xd::Utils::toHexString(random_data));
         continue;
       }
-      // command requests received, generate and send a synthetical response
+      // command requests received, generate and send a synthetic response
       bool cola_binary = sick_scan_xd::ColaAsciiBinaryConverter::IsColaBinary(request.telegram_data);
       if(cola_binary)
         request.telegram_data = sick_scan_xd::ColaAsciiBinaryConverter::ColaBinaryToColaAscii(request.telegram_data);
       std::string ascii_telegram = sick_scan_xd::ColaAsciiBinaryConverter::ConvertColaAscii(request.telegram_data);
       ROS_INFO_STREAM("TestServerThread: received cola request " << ascii_telegram);
       sick_scan_xd::SickLocColaTelegramMsg telegram_msg = sick_scan_xd::ColaParser::decodeColaTelegram(ascii_telegram);
-      // Generate a synthetical response depending on the request
+      // Generate a synthetic response depending on the request
       sick_scan_xd::SickLocColaTelegramMsg telegram_answer = sick_scan_xd::TestcaseGenerator::createColaResponse(telegram_msg, m_scanner_type);
       if (m_error_simulation_flag.get() == SEND_INVALID_TELEGRAMS) // error simulation: testserver sends invalid telegrams (invalid data, false checksums, etc.)
       {
@@ -695,9 +695,9 @@ void sick_scan_xd::TestServerThread::runErrorSimulationThreadCb(void)
   else
     ROS_INFO_STREAM("TestServerThread: 2. error simulation testcase: received telegram message \"" << sick_scan_xd::Utils::flattenToString(telegram_msg) << "\", okay");
   
-  // Error simulation testcase: testserver does not accecpt tcp clients for 10 seconds, normal execution afterwards.
+  // Error simulation testcase: testserver does not accept tcp clients for 10 seconds, normal execution afterwards.
   number_testcases++;
-  m_error_simulation_flag.set(DONT_ACCECPT);
+  m_error_simulation_flag.set(DONT_ACCEPT);
   ROS_INFO_STREAM("TestServerThread: 3. error simulation testcase: server not responding, listening on port " << m_ip_port_results << ", but accepting no tcp clients");
   m_worker_thread_running = false;
   ROS::sleep(1.0 / m_result_telegram_rate);

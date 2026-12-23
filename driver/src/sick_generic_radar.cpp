@@ -215,7 +215,7 @@ namespace sick_scan_xd
 
   int getHexValue(std::string str)
   {
-    // Hexvalues < 0x8000 are always positiv (unsigned), but hexvalues >= 0x8000 are interpreted as signed values (two's complement)
+    // Hexvalues < 0x8000 are always positive (unsigned), but hexvalues >= 0x8000 are interpreted as signed values (two's complement)
     return getHexValue_32_16_signed(str);
     // return getHexValue_32_16_8_signed(str);
     // return getHexValue_32_signed(str);

@@ -46,12 +46,12 @@ class SickScanUint8Array(ctypes.Structure):
     size : ctypes.c_uint64
         Number of currently used elements in the buffer
     buffer : ctypes.POINTER(ctypes.c_uint8)
-        Memory, data in plain order and system endianess (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
+        Memory, data in plain order and system endianness (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
     """
     _fields_ = [
         ("capacity", ctypes.c_uint64),               # Number of allocated elements, i.e. max. number of elements in buffer, allocated buffer size is capacity * sizeof(SickScanPointFieldMsg)
         ("size", ctypes.c_uint64),                   # Number of currently used elements in the buffer
-        ("buffer", ctypes.POINTER(ctypes.c_uint8))   # Memory, data in plain order and system endianess (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
+        ("buffer", ctypes.POINTER(ctypes.c_uint8))   # Memory, data in plain order and system endianness (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
     ]
 
 class SickScanNativeDataType(Enum):
@@ -116,12 +116,12 @@ class SickScanPointFieldArray(ctypes.Structure):
     size : ctypes.c_uint64
         Number of currently used elements in the buffer
     buffer : ctypes.POINTER(SickScanPointFieldMsg)
-        Memory, data in plain order and system endianess (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
+        Memory, data in plain order and system endianness (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
     """
     _fields_ = [
         ("capacity", ctypes.c_uint64),                     # Number of allocated elements, i.e. max. number of elements in buffer, allocated buffer size is capacity * sizeof(SickScanPointFieldMsg)
         ("size", ctypes.c_uint64),                         # Number of currently used elements in the buffer
-        ("buffer", ctypes.POINTER(SickScanPointFieldMsg))  # Memory, data in plain order and system endianess (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
+        ("buffer", ctypes.POINTER(SickScanPointFieldMsg))  # Memory, data in plain order and system endianness (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
     ]
 
 class SickScanPointCloudMsg(ctypes.Structure):
@@ -217,12 +217,12 @@ class SickScanPointArray(ctypes.Structure):
     size : ctypes.c_uint64
         Number of currently used elements in the buffer
     buffer : ctypes.POINTER(SickScanVector3Msg)
-        Memory, data in plain order and system endianess (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
+        Memory, data in plain order and system endianness (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
     """
     _fields_ = [
         ("capacity", ctypes.c_uint64), # Number of allocated elements, i.e. max. number of elements in buffer, allocated buffer size is capacity * sizeof(SickScanVector3Msg)
         ("size", ctypes.c_uint64),     # Number of currently used elements in the buffer
-        ("buffer", ctypes.POINTER(SickScanVector3Msg))  # Memory, data in plain order and system endianess (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
+        ("buffer", ctypes.POINTER(SickScanVector3Msg))  # Memory, data in plain order and system endianness (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
     ]
 
 class SickScanImuMsg(ctypes.Structure):
@@ -512,12 +512,12 @@ class SickScanRadarObjectArray(ctypes.Structure):
     size : ctypes.c_uint64
         Number of currently used elements in the buffer
     buffer : ctypes.POINTER(SickScanRadarObject)
-        Memory, data in plain order and system endianess (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
+        Memory, data in plain order and system endianness (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
     """
     _fields_ = [
         ("capacity", ctypes.c_uint64),                  # Number of allocated elements, i.e. max. number of elements in buffer, allocated buffer size is capacity * sizeof(SickScanRadarObject)
         ("size", ctypes.c_uint64),                      # Number of currently used elements in the buffer
-        ("buffer", ctypes.POINTER(SickScanRadarObject)) # Memory, data in plain order and system endianess (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
+        ("buffer", ctypes.POINTER(SickScanRadarObject)) # Memory, data in plain order and system endianness (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
     ]
 
 class SickScanRadarScan(ctypes.Structure):
@@ -571,12 +571,12 @@ class SickScanColorRGBAArray(ctypes.Structure):
     size : ctypes.c_uint64
         Number of currently used elements in the buffer
     buffer : ctypes.POINTER(SickScanColorRGBA)
-        Memory, data in plain order and system endianess (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
+        Memory, data in plain order and system endianness (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
     """
     _fields_ = [
         ("capacity", ctypes.c_uint64),                   # Number of allocated elements, i.e. max. number of elements in buffer, allocated buffer size is capacity * sizeof(SickScanColorRGBA)
         ("size", ctypes.c_uint64),                       # Number of currently used elements in the buffer
-        ("buffer", ctypes.POINTER(SickScanColorRGBA))    # Memory, data in plain order and system endianess (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
+        ("buffer", ctypes.POINTER(SickScanColorRGBA))    # Memory, data in plain order and system endianness (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
     ]
 
 class SickScanVisualizationMarker(ctypes.Structure):
@@ -651,12 +651,12 @@ class SickScanVisualizationMarkerBuffer(ctypes.Structure):
     size : ctypes.c_uint64
         Number of currently used elements in the buffer
     buffer : ctypes.POINTER(SickScanVisualizationMarker)
-        Memory, data in plain order and system endianess (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
+        Memory, data in plain order and system endianness (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
     """
     _fields_ = [
         ("capacity", ctypes.c_uint64),                          # Number of allocated elements, i.e. max. number of elements in buffer, allocated buffer size is capacity * sizeof(SickScanVisualizationMarker)
         ("size", ctypes.c_uint64),                              # Number of currently used elements in the buffer
-        ("buffer", ctypes.POINTER(SickScanVisualizationMarker)) # Memory, data in plain order and system endianess (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
+        ("buffer", ctypes.POINTER(SickScanVisualizationMarker)) # Memory, data in plain order and system endianness (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
     ]
 
 class SickScanVisualizationMarkerMsg(ctypes.Structure):
@@ -686,7 +686,7 @@ class SickScanDiagnosticMsg(ctypes.Structure):
     general log message
     """
     _fields_ = [
-        ("status_code", ctypes.c_int32),    # status_code defined in SICK_DIAGNOSTIC_STATUS: OK=0 (normal operation), WARN=1 (warning), ERROR=2 (error, should not occure), INIT=3 (initialization after startup or reconnection), EXIT=4 (sick_scan_xd exiting)
+        ("status_code", ctypes.c_int32),    # status_code defined in SICK_DIAGNOSTIC_STATUS: OK=0 (normal operation), WARN=1 (warning), ERROR=2 (error, should not occur), INIT=3 (initialization after startup or reconnection), EXIT=4 (sick_scan_xd exiting)
         ("status_message", ctypes.c_char_p) # diagnostic message
     ]
 

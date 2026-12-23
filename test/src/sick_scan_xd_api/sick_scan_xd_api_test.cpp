@@ -87,9 +87,9 @@ T clamp(T val, T min_val, T max_val) {
  * and transitions through green to red for high intensities.
  *
  * @param[in] intensity  The intensity value to be mapped to a color (expected range: 0.0 to 65535.0).
- * @param[out] r         Reference to the red channel (0–255) to be set by the function.
- * @param[out] g         Reference to the green channel (0–255) to be set by the function.
- * @param[out] b         Reference to the blue channel (0–255) to be set by the function.
+ * @param[out] r         Reference to the red channel (0-255) to be set by the function.
+ * @param[out] g         Reference to the green channel (0-255) to be set by the function.
+ * @param[out] b         Reference to the blue channel (0-255) to be set by the function.
  *
  * @note This function clamps the normalized intensity to [0.0, 1.0] before processing.
  *       The resulting color is a visualization aid, not physically meaningful.

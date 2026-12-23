@@ -67,7 +67,7 @@ std::string Time::toString() const
 }
 
 //
-// Returns the time as a readble string, in local time. This includes
+// Returns the time as a readable string, in local time. This includes
 // the microseconds.
 // Example: "Tue Mar  4 10:47:37 2014 165751 us"
 //

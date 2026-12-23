@@ -156,7 +156,7 @@ namespace sick_scan_xd
       CMD_SET_ENCODER_MODE_FI,
       CMD_SET_INCREMENTSOURCE_ENC,
       CMD_SET_3_4_TO_ENCODER,
-      CMD_SET_ENOCDER_RES_1,
+      CMD_SET_ENCODER_RES_1,
       CMD_SET_ENCODER_RES,
 
       CMD_START_IMU_DATA, // start of IMU data
@@ -186,7 +186,7 @@ namespace sick_scan_xd
       CMD_SET_NTP_SERVER_IP_ADDR,
       CMD_SET_TO_COLA_A_PROTOCOL,  //		sWN EIHstCola 1  // Cola B 	sWN EIHstCola 0  // Cola A
       CMD_SET_TO_COLA_B_PROTOCOL,  //
-      CMD_GET_SAFTY_FIELD_CFG, // query the safety field configuration (TiM7xxS only)
+      CMD_GET_SAFETY_FIELD_CFG, // query the safety field configuration (TiM7xxS only)
 
       CMD_GET_LFEREC,              // query LFErec messages, send "sRN LFErec"
       CMD_SET_LFEREC_ACTIVE,       // activate LFErec messages, send "sEN LFErec 1"
@@ -250,7 +250,7 @@ namespace sick_scan_xd
     bool sendSopasRunSetAccessMode(bool useBinaryCmd);
 
 
-    int setAligmentMode(int _AligmentMode);
+    int setAlignmentMode(int _AlignmentMode);
 
     int setMeanFilter(bool _active, int _numberOfScans);
 
@@ -263,7 +263,7 @@ namespace sick_scan_xd
 
     bool testsetMeanFilter();
 
-    bool testsetAligmentMode();
+    bool testsetAlignmentMode();
 
     bool testsetActivateStandBy();
 
@@ -308,10 +308,10 @@ namespace sick_scan_xd
 
     /// Send a SOPAS command to the scanner that logs in the authorized client, changes the ip address and the reboots the scanner
     /**
-     * \param IpAdress new IP address
+     * \param IpAddress new IP address
      * \returns true if ip was changed and scanner is rebooting
      */
-    bool changeIPandreboot(const std::string& IpAdress);
+    bool changeIPandreboot(const std::string& IpAddress);
 
     SickScanCommonNw m_nw;
 

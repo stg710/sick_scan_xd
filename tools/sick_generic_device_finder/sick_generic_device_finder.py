@@ -100,7 +100,7 @@ def getIpFromXmlData(DataListInput):
                         DHCPClientEnabled=v
                     if (k=='FirmwareVersion'):
                         FirmwareVersion=v		   
-            print("Device type = "+DeviceType+" SN = "+SerialNumber+" IP = "+ipAddress+" IPMask = "+IPMask+" Gatway = "+IPGateway+" DHCPEnable = "+DHCPClientEnabled+"Firmwarevers.= "+FirmwareVersion)
+            print("Device type = "+DeviceType+" SN = "+SerialNumber+" IP = "+ipAddress+" IPMask = "+IPMask+" Gateway = "+IPGateway+" DHCPEnable = "+DHCPClientEnabled+"Firmwarevers.= "+FirmwareVersion)
 
 
 

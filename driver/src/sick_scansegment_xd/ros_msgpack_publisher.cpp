@@ -1243,6 +1243,6 @@ void sick_scansegment_xd::RosMsgpackPublisher::HandleMsgPackData(const sick_scan
 #endif
 }
 /*
- * Returns this instance explicitely as an implementation of interface MsgPackExportListenerIF.
+ * Returns this instance explicitly as an implementation of interface MsgPackExportListenerIF.
  */
 sick_scansegment_xd::MsgPackExportListenerIF* sick_scansegment_xd::RosMsgpackPublisher::ExportListener(void) { return this; }

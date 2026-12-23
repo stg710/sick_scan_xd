@@ -25,11 +25,11 @@ pushd %_cmake_build_dir%
 cmake -DROS_VERSION=0 -DCMAKE_ENABLE_EMULATOR=1 -G "%_cmake_string%" ..
 if %ERRORLEVEL% neq 0 ( @echo ERROR building %_cmake_string% sick_scan_xd with cmake & @pause )
 cmake --build . --clean-first --config Debug
-rem Run "cmake --build . --target install" with admin priviledges to install library and header in system folders
+rem Run "cmake --build . --target install" with admin privileges to install library and header in system folders
 rem cmake --build . --target install
 if %ERRORLEVEL% neq 0 ( @echo ERROR building %_cmake_string% sick_scan_xd debug with cmake & @pause )
 rem cmake --build . --clean-first --config Release
-rem Run "cmake --build . --target install" with admin priviledges to install library and header in system folders
+rem Run "cmake --build . --target install" with admin privileges to install library and header in system folders
 rem cmake --build . --target install
 rem if %ERRORLEVEL% neq 0 ( @echo ERROR building %_cmake_string% sick_scan_xd release with cmake & @pause )
 rem devenv sick_scan_xd.sln /clean     "Debug|x64"

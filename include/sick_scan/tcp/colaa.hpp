@@ -54,7 +54,7 @@ UINT32 decodeXByte(std::string* rxData, UINT16 len);
 std::string decodeString(std::string* rxData, UINT16 len = 0);
 std::string convertRxBufferToString(UINT8* buffer, UINT16 bufferLen);
 
-/// set of more efficient functions that do not copy strings (should be prefered in use together with the colaa::tokenizer)
+/// set of more efficient functions that do not copy strings (should be preferred in use together with the colaa::tokenizer)
 double decodeReal(const std::string& rxData);
 INT16 decodeINT16(const std::string& rxData);
 INT32 decodeINT32(const std::string& rxData);

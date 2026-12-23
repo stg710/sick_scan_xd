@@ -196,7 +196,7 @@ if compute_derivates:
 
     print(f"\nimu_delay_tester ({csv_filename}): min imu latency = {min_imu_latency_sec:.6} sec")
 
-    # Compute lidar acceleration, i.e. 2.nd derivate
+    # Compute lidar acceleration, i.e. 2nd derivative
     y_2nd_derivate = calc_2nd_derivate_from_xy(xaxis_azi_org, yaxis_azi_org)
 
 show_plot = True

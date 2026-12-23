@@ -884,7 +884,7 @@ bool SopasBase::receiveAnswer_CoLa_B(SopasCommand cmd, std::string name, UINT32 
 
 			else if (receivedCommand == CMD_UNKNOWN)
 			{
-				printInfoMessage("SopasBase::receiveAnswer_CoLa_B: Unkown Sopas command.", true);
+				printInfoMessage("SopasBase::receiveAnswer_CoLa_B: Unknown Sopas command.", true);
 				m_numberOfBytesInResponseBuffer = 0;
 				return false;
 			}
@@ -1248,7 +1248,6 @@ void SopasBase::processFrame_CoLa_B(SopasEventMessage& frame)
 		if (frame.size() > 12)
 		{
 			// "SN" or "SI" is a registered event, e.g. Scans or Eval case results.
-			//			printInfoMessage("SopasBase::SN empfangen, Laenge = " << frameLength << "Bytes ." << std::endl;
 			std::string eventName;
 			UINT32 eventIndex = 0;
 			UINT16 pos = 0;
@@ -1269,7 +1268,7 @@ void SopasBase::processFrame_CoLa_B(SopasEventMessage& frame)
 
 			if (frameWasProcessed == false)
 			{
-				// The incoming event was not handeled
+				// The incoming event was not handled
 				printWarning("SopasBase::processFrame_CoLa_B: Don't know how to process the incoming event with the short name <" +
 								eventName + "> and the index " + ::toString(eventIndex) + ", ignoring it!");
 			}
@@ -1527,7 +1526,7 @@ std::string SopasBase::sopasCommandToString(SopasCommand cmd)
  * Get scanner type and version string
  * Also used as connection check.
  *
- * true: Information was read, false if an error occured
+ * true: Information was read, false if an error occurred
  */
 bool SopasBase::action_getScannerTypeAndVersion()
 {

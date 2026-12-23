@@ -134,7 +134,7 @@ bool SoftwarePLL::UpdatePLL(uint32_t sec, uint32_t nanoSec, uint32_t curtick)
   else
   {
     return(false);
-    //this curtick has been updated allready
+    //this curtick has been updated already
   }
 
 }

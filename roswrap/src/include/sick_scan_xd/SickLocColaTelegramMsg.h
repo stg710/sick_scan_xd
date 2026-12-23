@@ -169,7 +169,7 @@ struct Definition< ::sick_scan_xd::SickLocColaTelegramMsg_<ContainerAllocator> >
     return "# Definition of ros message SickLocColaTelegramMsg.\n"
 "# SickLocColaTelegramMsg publishes Cola-ASCII telegrams for sick localization.\n"
 "# See Technical_information_Telegram_Listing_NAV_LOC_en_IM0076556.PDF for further details\n"
-"# about Cola telgrams\n"
+"# about Cola telegrams\n"
 "\n"
 "std_msgs/Header header        # ROS Header with sequence id, timestamp and frame id\n"
 "\n"

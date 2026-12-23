@@ -137,7 +137,7 @@ struct Definition< ::sick_scan_xd::SickLocRequestTimestampSrvRequest_<ContainerA
 "# by sending cola command LocRequestTimestamp (\"sMN LocRequestTimestamp\").\n"
 "#\n"
 "# The service receives and decodes the current timestamp (uint32 timestamp in milliseconds)\n"
-"# and calculates the time offset with the following formular:\n"
+"# and calculates the time offset with the following formula:\n"
 "#\n"
 "# delta_time_ms := mean_time_vehicle_ms - timestamp_lidar_ms\n"
 "# mean_time_vehicle_ms := (send_time_vehicle + receive_time_vehicle) / 2\n"

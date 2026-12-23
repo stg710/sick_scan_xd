@@ -1,9 +1,9 @@
 #include <stdio.h>
 #ifdef _MSC_VER
-#include <Windows.h> // requrired for Sleep()
+#include <Windows.h> // required for Sleep()
 #define sleep(x) Sleep(x*1000)
 #else
-#include <unistd.h> // requrired for sleep()
+#include <unistd.h> // required for sleep()
 #endif
 
 #include "sick_scan_xd_api/sick_scan_api.h"

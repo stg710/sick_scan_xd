@@ -166,7 +166,7 @@ namespace roswrap
 		LARGE_INTEGER delta_cpu_time;
 		delta_cpu_time.QuadPart = cur_time.QuadPart - init_cpu_time.QuadPart;
 		// todo: how to handle cpu clock drift. not sure it's a big deal for us.
-		// also, think about clock wraparound. seems extremely unlikey, but possible
+		// also, think about clock wraparound. seems extremely unlikely, but possible
 		double d_delta_cpu_time = delta_cpu_time.QuadPart / (double)cpu_freq.QuadPart;
 		uint32_t delta_sec = (uint32_t)floor(d_delta_cpu_time);
 		uint32_t delta_nsec = (uint32_t)std::round((d_delta_cpu_time - delta_sec) * 1e9);

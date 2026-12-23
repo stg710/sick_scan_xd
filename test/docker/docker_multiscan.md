@@ -116,7 +116,7 @@ Step-by-step instructions for creating a new Docker test for multiScan100 LiDARs
     At the end, the following output should appear:
     ```
     sick_scan_xd_simu finished, messages successfully verified, TEST PASSED
-    sick_scan_xd_monitor.verify_messages sucessful, TEST PASSED
+    sick_scan_xd_monitor.verify_messages successful, TEST PASSED
     sick_scan_xd_simu exit status: 0, success
     ```
 
@@ -164,7 +164,7 @@ Step-by-step instructions for creating a new Docker test for multiScan100 LiDARs
     At the end, the following output should appear again:
     ```
     sick_scan_xd_simu finished, messages successfully verified, TEST PASSED
-    sick_scan_xd_monitor.verify_messages sucessful, TEST PASSED
+    sick_scan_xd_monitor.verify_messages successful, TEST PASSED
     sick_scan_xd_simu exit status: 0, success
     ```
 

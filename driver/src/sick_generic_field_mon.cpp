@@ -65,20 +65,20 @@ namespace sick_scan_xd
 {
 
   /*
-  ** @brief Converts a point of a segmented field to carthesian coordinates
+  ** @brief Converts a point of a segmented field to cartesian coordinates
   ** @param[in] range range in meter
   ** @param[in] angle_rad angle in radians
   ** @param[out] x x in meter in ros coordinate system
   ** @param[out] y y in meter in ros coordinate system
   */
-  void SickScanMonFieldConverter::segmentedFieldPointToCarthesian(float range, float angle_rad, float& x, float& y)
+  void SickScanMonFieldConverter::segmentedFieldPointToCartesian(float range, float angle_rad, float& x, float& y)
   {
       y = -range * std::cos(angle_rad); // y_ros = -x_sick = -range * std::cos(angle_rad)
       x = range * std::sin(angle_rad);  // x_ros = +y_sick = +range * std::sin(angle_rad)
   }
 
   /*
-  ** @brief Converts a rectangular field to carthesian coordinates, i.e. to 4 corner points carthesian (ros) coordinates
+  ** @brief Converts a rectangular field to cartesian coordinates, i.e. to 4 corner points cartesian (ros) coordinates
   ** @param[in] distRefPointMeter range of ref point (rect center) in meter
   ** @param[in] angleRefPointRad angle of ref point (rect center) in radians
   ** @param[in] rotAngleRad rotation of rectangle in radians
@@ -87,7 +87,7 @@ namespace sick_scan_xd
   ** @param[out] points_x x of corner points in meter in ros coordinate system
   ** @param[out] points_y y of corner points in meter in ros coordinate system
   */
-  void SickScanMonFieldConverter::rectangularFieldToCarthesian(float distRefPointMeter, float angleRefPointRad, float rotAngleRad, float rectWidthMeter, float rectLengthMeter, float points_x[4], float points_y[4])
+  void SickScanMonFieldConverter::rectangularFieldToCartesian(float distRefPointMeter, float angleRefPointRad, float rotAngleRad, float rectWidthMeter, float rectLengthMeter, float points_x[4], float points_y[4])
   {
     // unrotated rectangle at base point, x_ros = +y_sick, y_ros = -x_sick
     // base point is the lower left corner of the rectangle
@@ -110,18 +110,18 @@ namespace sick_scan_xd
     }
     // move to refPoint
     float refPointX = 0, refPointY = 0;
-    segmentedFieldPointToCarthesian(distRefPointMeter, angleRefPointRad, refPointX, refPointY);
+    segmentedFieldPointToCartesian(distRefPointMeter, angleRefPointRad, refPointX, refPointY);
     for(int n = 0; n < 4; n++)
     {
       points_x[n] += refPointX;
       points_y[n] += refPointY;
     }
-    // ROS_DEBUG_STREAM("rectangularFieldToCarthesian: distRefPointMeter=" << distRefPointMeter << ", angleRefPoint=" << (angleRefPointRad * 180.0 / M_PI) << ", rotAngle=" << (rotAngleRad * 180.0 / M_PI) << ", rectWidthMeter=" << rectWidthMeter << ", rectLengthMeter=" << rectLengthMeter);
+    // ROS_DEBUG_STREAM("rectangularFieldToCartesian: distRefPointMeter=" << distRefPointMeter << ", angleRefPoint=" << (angleRefPointRad * 180.0 / M_PI) << ", rotAngle=" << (rotAngleRad * 180.0 / M_PI) << ", rectWidthMeter=" << rectWidthMeter << ", rectLengthMeter=" << rectLengthMeter);
   }
 
   /*
-  ** @brief Converts a dynamic field to carthesian coordinates. The dynamic field is just converted into 2 rectangular fields,
-  ** each rectangular field described by to 4 corner points carthesian (ros) coordinates.
+  ** @brief Converts a dynamic field to cartesian coordinates. The dynamic field is just converted into 2 rectangular fields,
+  ** each rectangular field described by to 4 corner points cartesian (ros) coordinates.
   ** The first rectangular field has size rectWidthMeter x maxLengthMeter, the second rectangular field has size rectWidthMeter x rectLengthMeter.
   ** The rectangular fields are returned by 4 corner points (points_x[n], points_y[n]) with 0 <= n < 4 for the first (big) rectangle and 4 <= n < 8 for the second (smaller) rectangle.
   ** @param[in] distRefPointMeter range of ref point (rect center) in meter
@@ -134,12 +134,12 @@ namespace sick_scan_xd
   ** @param[out] points_x x of corner points in meter in ros coordinate system
   ** @param[out] points_y y of corner points in meter in ros coordinate system
   */
-  void SickScanMonFieldConverter::dynamicFieldPointToCarthesian(float distRefPointMeter, float angleRefPointRad, float rotAngleRad, float rectWidthMeter, float rectLengthMeter, float maxSpeedMeterPerSec, float maxLengthMeter, float points_x[8], float points_y[8])
+  void SickScanMonFieldConverter::dynamicFieldPointToCartesian(float distRefPointMeter, float angleRefPointRad, float rotAngleRad, float rectWidthMeter, float rectLengthMeter, float maxSpeedMeterPerSec, float maxLengthMeter, float points_x[8], float points_y[8])
   {
-    // set 2 rectangular fields: 1. rectangular field with rectWidthMeter x maxLengthMeter, 2.nd rectangular field with rectWidthMeter x rectLengthMeter
+    // set 2 rectangular fields: 1. rectangular field with rectWidthMeter x maxLengthMeter, 2nd rectangular field with rectWidthMeter x rectLengthMeter
    float field1_points_x[4], field1_points_y[4], field2_points_x[4], field2_points_y[4];
-   rectangularFieldToCarthesian(distRefPointMeter, angleRefPointRad, rotAngleRad, rectWidthMeter, maxLengthMeter, field1_points_x, field1_points_y);
-   rectangularFieldToCarthesian(distRefPointMeter, angleRefPointRad, rotAngleRad, rectWidthMeter, rectLengthMeter, field2_points_x, field2_points_y);
+   rectangularFieldToCartesian(distRefPointMeter, angleRefPointRad, rotAngleRad, rectWidthMeter, maxLengthMeter, field1_points_x, field1_points_y);
+   rectangularFieldToCartesian(distRefPointMeter, angleRefPointRad, rotAngleRad, rectWidthMeter, rectLengthMeter, field2_points_x, field2_points_y);
    for(int n = 0; n < 4; n++)
    {
      points_x[n + 0] = field1_points_x[n];
@@ -169,7 +169,7 @@ namespace sick_scan_xd
 
    /*!
   \brief Parse binary LIDinputstate message and set active field set
-  \param datagramm: Pointer to datagram data
+  \param datagram: Pointer to datagram data
   \param datagram_length: Number of bytes in datagram
   */
   int SickScanFieldMonSingleton::parseAsciiLIDinputstateMsg(unsigned char* datagram, int datagram_length)
@@ -181,10 +181,10 @@ namespace sick_scan_xd
 
   /*!
   \brief Parse binary LIDinputstate message and set active field set
-  \param datagramm: Pointer to datagram data
+  \param datagram: Pointer to datagram data
   \param datagram_length: Number of bytes in datagram
   */
-  int SickScanFieldMonSingleton::parseBinaryLIDinputstateMsg(unsigned char* datagramm, int datagram_length, sick_scan_msg::LIDinputstateMsg& inputstate_msg)
+  int SickScanFieldMonSingleton::parseBinaryLIDinputstateMsg(unsigned char* datagram, int datagram_length, sick_scan_msg::LIDinputstateMsg& inputstate_msg)
   {
     int exitCode=ExitSuccess;
     if(datagram_length > 36)
@@ -195,11 +195,11 @@ namespace sick_scan_xd
       inputstate_msg.input_state.clear();
       inputstate_msg.input_state.reserve(number_of_input_states);
       int fieldset = 0;
-      for(int offset = 35; offset >= 32; offset--) // datagramm[32]=INT1, datagramm[33]=INT2, datagramm[34]=INT3, datagramm[35]=INT4 
+      for(int offset = 35; offset >= 32; offset--) // datagram[32]=INT1, datagram[33]=INT2, datagram[34]=INT3, datagram[35]=INT4 
       {
         fieldset = (fieldset << 1);
-        fieldset |= ((datagramm[offset] == 1) ? 1 : 0);
-        inputstate_msg.input_state.push_back(datagramm[offset]);
+        fieldset |= ((datagram[offset] == 1) ? 1 : 0);
+        inputstate_msg.input_state.push_back(datagram[offset]);
       }
       fieldset += 1; // FieldSet in range 1 to 16, i.e. 0x00000000 is fieldset 1, 0x00000001 is fieldset 2, ..., 0x01000000 is fieldset 9, ..., 0x01010101 is fieldset 16
       if (getFieldSelectionMethod() == 1) // ActiveFieldset from telegram
@@ -213,18 +213,18 @@ namespace sick_scan_xd
       inputstate_msg.active_fieldset = fieldset;
       // Read 2 byte version + 4 byte system counter
       int msg_start_idx = 26; // start after 4 byte STX + payload length + "... LIDinputstate "
-      datagramm += msg_start_idx;
+      datagram += msg_start_idx;
       datagram_length -= msg_start_idx;
-      if( !readBinaryBuffer(datagramm, datagram_length, inputstate_msg.version_number)
-        || !readBinaryBuffer(datagramm, datagram_length, inputstate_msg.system_counter))
+      if( !readBinaryBuffer(datagram, datagram_length, inputstate_msg.version_number)
+        || !readBinaryBuffer(datagram, datagram_length, inputstate_msg.system_counter))
       {
           ROS_ERROR_STREAM("## ERROR parseBinaryLIDinputstateMsg(): error parsing version_number and system_counter (" << __FILE__ << ":" << __LINE__ << ")");
           return ExitError;
       }
       // Read timestamp state
-      datagramm += 4;
+      datagram += 4;
       datagram_length -= 4;
-      if( !readBinaryBuffer(datagramm, datagram_length, inputstate_msg.time_state))
+      if( !readBinaryBuffer(datagram, datagram_length, inputstate_msg.time_state))
       {
           ROS_ERROR_STREAM("## ERROR parseBinaryLIDinputstateMsg(): error parsing time_state (" << __FILE__ << ":" << __LINE__ << ")");
           return ExitError;
@@ -232,13 +232,13 @@ namespace sick_scan_xd
       // Read optional timestamp
       if(inputstate_msg.time_state > 0)
       {
-        if(!readBinaryBuffer(datagramm, datagram_length, inputstate_msg.year)
-        || !readBinaryBuffer(datagramm, datagram_length, inputstate_msg.month)
-        || !readBinaryBuffer(datagramm, datagram_length, inputstate_msg.day)
-        || !readBinaryBuffer(datagramm, datagram_length, inputstate_msg.hour)
-        || !readBinaryBuffer(datagramm, datagram_length, inputstate_msg.minute)
-        || !readBinaryBuffer(datagramm, datagram_length, inputstate_msg.second)
-        || !readBinaryBuffer(datagramm, datagram_length, inputstate_msg.microsecond))
+        if(!readBinaryBuffer(datagram, datagram_length, inputstate_msg.year)
+        || !readBinaryBuffer(datagram, datagram_length, inputstate_msg.month)
+        || !readBinaryBuffer(datagram, datagram_length, inputstate_msg.day)
+        || !readBinaryBuffer(datagram, datagram_length, inputstate_msg.hour)
+        || !readBinaryBuffer(datagram, datagram_length, inputstate_msg.minute)
+        || !readBinaryBuffer(datagram, datagram_length, inputstate_msg.second)
+        || !readBinaryBuffer(datagram, datagram_length, inputstate_msg.microsecond))
         {
             ROS_ERROR_STREAM("## ERROR parseBinaryLIDinputstateMsg(): error parsing timestamp (" << __FILE__ << ":" << __LINE__ << ")");
             return ExitError;
@@ -254,7 +254,7 @@ namespace sick_scan_xd
 
   /*!
   \brief Parse binary ActiveFieldSet response "sRA ActiveFieldSet"
-  \param datagramm: Pointer to datagram data
+  \param datagram: Pointer to datagram data
   \param datagram_length: Number of bytes in datagram
   */
   void SickScanFieldMonSingleton::parseActiveFieldSetResponse(unsigned char* datagram, int datagram_length, uint16_t* active_field_set)
@@ -268,7 +268,7 @@ namespace sick_scan_xd
 
   /*!
   \brief Parse binary FieldSetSelectionMethod response "sRA FieldSetSelectionMethod"
-  \param datagramm: Pointer to datagram data
+  \param datagram: Pointer to datagram data
   \param datagram_length: Number of bytes in datagram
   */
   void SickScanFieldMonSingleton::parseFieldSetSelectionMethodResponse(unsigned char* datagram, int datagram_length, uint8_t* field_set_selection_method)
@@ -300,7 +300,7 @@ namespace sick_scan_xd
   \param datagram: Pointer to datagram data
   \param datagram_length: Number of bytes in datagram
   */
-  int SickScanFieldMonSingleton::parseAsciiDatagram(std::vector<unsigned char> datagramm, float rectFieldAngleRefPointOffsetRad)
+  int SickScanFieldMonSingleton::parseAsciiDatagram(std::vector<unsigned char> datagram, float rectFieldAngleRefPointOffsetRad)
   {
     ROS_ERROR("SickScanFieldMonSingleton::parseAsciiDatagram not implemented.");
     int exitCode=ExitSuccess;
@@ -352,7 +352,7 @@ namespace sick_scan_xd
       uint16_t startDist,stopDist;
       memcpy(&numOfFieldPoints, dataPtr  + 41, 2);
       swap_endian((unsigned char *) &numOfFieldPoints, 2);
-      monFields[fieldNumberFromCMD].pushFieldPointCarthesian(0, 0);
+      monFields[fieldNumberFromCMD].pushFieldPointCartesian(0, 0);
       for(uint16_t point=0;point<numOfFieldPoints;point++)
       {
         memcpy(&angIDX, dataPtr  + 43+point*6, 2);
@@ -364,8 +364,8 @@ namespace sick_scan_xd
         float angRad= (float)((angIDX*angScaleFactor/1e4+angScaleFactorOffset/1e4)*deg2rad);
         float distMeter=(stopDist*distScaleFactor+distScaleFactorOffset)/1000.0f;
         float point_x = 0, point_y = 0;
-        SickScanMonFieldConverter::segmentedFieldPointToCarthesian(distMeter, angRad, point_x, point_y);
-        monFields[fieldNumberFromCMD].pushFieldPointCarthesian(point_x, point_y);
+        SickScanMonFieldConverter::segmentedFieldPointToCartesian(distMeter, angRad, point_x, point_y);
+        monFields[fieldNumberFromCMD].pushFieldPointCartesian(point_x, point_y);
       }
       dataPtrOffset = 43 + numOfFieldPoints * 6;
     }
@@ -395,9 +395,9 @@ namespace sick_scan_xd
       float rectWidthMeter=(rectWidth)/1000.0f;
       float rectLengthMeter=(rectLength)/1000.0f;
       float points_x[4] = {0}, points_y[4] = {0};
-      SickScanMonFieldConverter::rectangularFieldToCarthesian(distRefPointMeter, angleRefPointRad, rotAngleRad, rectWidthMeter, rectLengthMeter, points_x, points_y);
+      SickScanMonFieldConverter::rectangularFieldToCartesian(distRefPointMeter, angleRefPointRad, rotAngleRad, rectWidthMeter, rectLengthMeter, points_x, points_y);
       for(int n = 0; n < 4; n++)
-        monFields[fieldNumberFromCMD].pushFieldPointCarthesian(points_x[n], points_y[n]);
+        monFields[fieldNumberFromCMD].pushFieldPointCartesian(points_x[n], points_y[n]);
     }
     dataPtrOffset += 2; // 2 byte radial field configured, always 0, currently not supported (not used in LMS5xx and TiM7xx)
     memcpy(&dynamicFieldConfigured, dataPtr + dataPtrOffset, 2);
@@ -434,9 +434,9 @@ namespace sick_scan_xd
       float maxSpeedMeterPerSec=(maxSpeed)/1000.0f;
       float maxLengthMeter=(maxLength)/1000.0f;
       float points_x[8] = {0}, points_y[8] = {0};
-      SickScanMonFieldConverter::dynamicFieldPointToCarthesian(distRefPointMeter, angleRefPointRad, rotAngleRad, rectWidthMeter, rectLengthMeter, maxSpeedMeterPerSec, maxLengthMeter, points_x, points_y);
+      SickScanMonFieldConverter::dynamicFieldPointToCartesian(distRefPointMeter, angleRefPointRad, rotAngleRad, rectWidthMeter, rectLengthMeter, maxSpeedMeterPerSec, maxLengthMeter, points_x, points_y);
       for(int n = 0; n < 8; n++)
-        monFields[fieldNumberFromCMD].pushFieldPointCarthesian(points_x[n], points_y[n]);
+        monFields[fieldNumberFromCMD].pushFieldPointCartesian(points_x[n], points_y[n]);
     }
 
     return (exitCode);

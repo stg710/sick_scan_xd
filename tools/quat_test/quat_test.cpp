@@ -54,7 +54,7 @@ int main(int argc, char *argv[])
   m.getRPY(roll, pitch, yaw);
 
 
-  printf("Rotationsmatrix\n");
+  printf("Rotation matrix\n");
 
   for (int i = 0; i < 3; i++)
   {

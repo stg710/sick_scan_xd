@@ -129,7 +129,7 @@ def simu_main():
     if len(proc_scandata_sender_logfile) > 0:
         report.append_file_links(SickScanXdMsgStatus.INFO, "sick_scan_xd_simu: udp scandata sender log in file ", [proc_scandata_sender_logfile])
     if verify_success:
-        report.append_message(SickScanXdMsgStatus.INFO, f"\nsick_scan_xd_monitor.verify_messages sucessful, TEST PASSED\n")
+        report.append_message(SickScanXdMsgStatus.INFO, f"\nsick_scan_xd_monitor.verify_messages successful, TEST PASSED\n")
     else:
         report.set_exit_status(SickScanXdStatus.TEST_ERROR)
         report.append_message(SickScanXdMsgStatus.ERROR, f"\n## ERROR in sick_scan_xd_simu: sick_scan_xd_monitor.verify_messages returned without success, TEST FAILED\n")

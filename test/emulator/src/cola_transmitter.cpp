@@ -283,9 +283,9 @@ bool sick_scan_xd::ColaTransmitter::stopReceiverThread(void)
 
 /*!
  * Returns a response telegram from the localization server.
- * This function waits with timout, until the receiver thread received a response telegram from the localization server.
+ * This function waits with timeout, until the receiver thread received a response telegram from the localization server.
  * Note: The receiver thread must have been started by startReceiverThread(), otherwise waitPopResponse() will fail
- * after timout.
+ * after timeout.
  * @param[out] telegram telegram received (Cola-Binary or Cola-Ascii)
  * @param[in] timeout timeout in seconds
  * @param[out] receive_timestamp receive timestamp in seconds (ros timestamp immediately after first response byte received)

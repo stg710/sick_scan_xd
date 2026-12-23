@@ -148,7 +148,7 @@ struct Definition< ::sick_scan_xd::SickLocSetOdometryRestrictYMotionSrvRequest_<
   static const char* value()
   {
     return "# Definition of ROS service SickLocSetOdometryRestrictYMotion for sick localization\n"
-"# Method to set the variable that Indicates that the vehicle will be able to move in Y-Direction or not. If true the mounting pose of the sensor matters. For omnidirektional vehicles this must be set to false.\n"
+"# Method to set the variable that Indicates that the vehicle will be able to move in Y-Direction or not. If true the mounting pose of the sensor matters. For omnidirectional vehicles this must be set to false.\n"
 "# Example call (ROS1):\n"
 "# rosservice call SickLocSetOdometryRestrictYMotion \"{active: 1}\"\n"
 "# Example call (ROS2):\n"

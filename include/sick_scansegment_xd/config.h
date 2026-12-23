@@ -53,7 +53,7 @@ namespace sick_scansegment_xd
     {
     public:
 
-        /** Returns true, if endianess of the current system (destination target) is big endian, otherwise false. */
+        /** Returns true, if endianness of the current system (destination target) is big endian, otherwise false. */
         static bool SystemIsBigEndian(void);
 
         /*
@@ -112,7 +112,7 @@ namespace sick_scansegment_xd
         int verbose_level;                          // = 1; // verbose_level <= 0: quiet mode, verbose_level == 1: print statistics, verbose_level == 2: print details incl. msgpack data, default: 1
         bool measure_timing;                        // = true; // measure_timing == true: duration and latency of msgpack conversion and export is measured, default: true
         bool export_csv;                            // = false; // export msgpack data to csv file, default: false
-        bool export_udp_msg;                        // = false; // true : export binary udpand msgpack data to file(*.udp and* .msg), default: false
+        bool export_udp_msg;                        // = false; // true : export binary udp and msgpack data to file (*.udp and *.msg), default: false
         std::string logfolder;                      // = "./logfiles"; // output folder for logfiles, default: "."
         std::string hostname;                       // IP address of multiScan136 to post start and stop commands
         std::string udp_receiver_ip;                // UDP destination IP address (ip address of udp receiver)
@@ -128,7 +128,7 @@ namespace sick_scansegment_xd
         // SOPAS settings
         std::string sopas_tcp_port;                 // TCP port for SOPAS commands, default port: 2111
         bool start_sopas_service;                   // True: sopas services for CoLa-commands are started (ROS only), default: true
-        bool send_sopas_start_stop_cmd;             // True: multiScan136 start and stop command sequece ("sWN ScanDataEnable 0/1" etc.) are sent after driver start and stop, default: true
+        bool send_sopas_start_stop_cmd;             // True: multiScan136 start and stop command sequence ("sWN ScanDataEnable 0/1" etc.) are sent after driver start and stop, default: true
         bool sopas_cola_binary;                     // False: SOPAS uses CoLa-A (ascii, default, recommended), CoLa-B (true, binary) currently experimental
         int sopas_timeout_ms;                       // Timeout for SOPAS response in milliseconds, default: 5000
         int user_level = 3;                         // Default User Level (for picoScan, multiScan: 4)
@@ -142,7 +142,7 @@ namespace sick_scansegment_xd
         bool host_set_LFPangleRangeFilter;         // False // If true, LFPangleRangeFilter is set at startup (default: false)
         std::string host_LFPlayerFilter;           // "0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1" (Multiscan136 only, not for picoscan) // Optionally set LFPlayerFilter to "<enabled> <layer0-enabled> <layer1-enabled> <layer2-enabled> ... <layer15-enabled>" with 1 for enabled and 0 for disabled
         bool host_set_LFPlayerFilter;              // False // If true (Multiscan136 only, always false for picoscan), LFPlayerFilter is set at startup (default: false)
-        std::string host_LFPintervalFilter;           // "0 0" (Multiscan136 only, not for picoscan) // OOptionally set LFPintervalFilter to "<enabled> <N>" with 1 for enabled and 0 for disabled and N to reduce output to every N-th scan
+        std::string host_LFPintervalFilter;           // "0 0" (Multiscan136 only, not for picoscan) // Optionally set LFPintervalFilter to "<enabled> <N>" with 1 for enabled and 0 for disabled and N to reduce output to every N-th scan
         bool host_set_LFPintervalFilter;              // False // If true (Multiscan136 only, always false for picoscan), LFPintervalFilter is set at startup (default: false)
         std::string host_SerializationFilter = "";    // Filter setting to control the embedded of RSSI data into the compact data stream. "0 0" disable RSSI values and properties values 
         bool host_set_SerializationFilter = false;    // controls the embedding of RSSI outputs in the compact data stream. If true (only picoScan), the compact RSSI filter setting is sent"
@@ -152,7 +152,7 @@ namespace sick_scansegment_xd
         bool msgpack_validator_discard_msgpacks_out_of_bounds; // true: msgpacks are discarded if scan data out of bounds detected, false: error message if a msgpack is not validated
         int msgpack_validator_check_missing_scandata_interval; // check msgpack for missing scandata after collecting N msgpacks, default: N = 12 segments. Increase this value to tolerate udp packet drops. Use 12 to check each full scan.
         MsgpackValidatorFilterConfig msgpack_validator_filter_settings; // required_echos, azimuth_start, azimuth_end. elevation_start, elevation_end, layer_filter
-        std::vector<int> msgpack_validator_valid_segments; // indices of valid segmentes, default for full scan: 12 segments, i.e. { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 }
+        std::vector<int> msgpack_validator_valid_segments; // indices of valid segments, default for full scan: 12 segments, i.e. { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 }
 
         // Apply an additional transform to the cartesian pointcloud, default: "0,0,0,0,0,0" (i.e. no transform)
         sick_scan_xd::SickCloudTransform add_transform_xyz_rpy;

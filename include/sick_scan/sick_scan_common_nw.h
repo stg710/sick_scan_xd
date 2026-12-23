@@ -76,7 +76,7 @@ private:
 
   void closeTcpConnection();
 
-  /// Function that will be called on incomming data via tcp.
+  /// Function that will be called on incoming data via tcp.
   static void readCallbackFunctionS(void *obj, UINT8 *buffer, UINT32 &numOfBytes);
 
   void readCallbackFunction(UINT8 *buffer, UINT32 &numOfBytes);

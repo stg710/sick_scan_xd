@@ -414,7 +414,7 @@ bool sick_scansegment_xd::UdpReceiver::Run(void)
                     if (m_verbose && do_print)
                     {
                         ROS_INFO_STREAM("UdpReceiver::Run(): " << bytes_received << " bytes received: " << ToPrintableString(udp_payload, bytes_received));
-                        ROS_INFO_STREAM("UdpReceiver::Run(): " << fifo_length << " messages currently in paylod buffer, totally received " << udp_recv_counter << " udp packages");
+                        ROS_INFO_STREAM("UdpReceiver::Run(): " << fifo_length << " messages currently in payload buffer, totally received " << udp_recv_counter << " udp packages");
                         timestamp_last_print = chrono_system_clock::now();
                     }
                 }

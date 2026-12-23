@@ -419,7 +419,7 @@ namespace sick_scan_xd
 
   void SickScanImu::quaternion2rpyTest()
   {
-    // Quaterions derived from https://quaternions.online/
+    // Quaternions derived from https://quaternions.online/
     double wxyz_test_vec[] = { 0.723,  0.440,  0.022, -0.532}; // corresponds to rpy 45,30,-60 in zyx-Order
     double rad2deg = 180.0/M_PI;
 
@@ -474,7 +474,7 @@ namespace sick_scan_xd
     double cosy_cosp = 1 - 2 * (q.y * q.y + q.z * q.z);
     angles.yaw = std::atan2(siny_cosp, cosy_cosp);
 
-    printf("Test result (should be similiar to the result above)\n");
+    printf("Test result (should be similar to the result above)\n");
     printf("Roll   45 [deg]: %8.3lf [deg]\n", angles.roll * rad2deg);
     printf("Pitch: 30 [deg]: %8.3lf [deg]\n", angles.pitch * rad2deg);
     printf("Yaw:  -60 [deg]: %8.3lf [deg]\n", angles.yaw * rad2deg);
@@ -506,7 +506,7 @@ namespace sick_scan_xd
         3 Acceleration = 12 Bytes
         3 AngularVelocity = 12
         Magnetic Field = 12 Bytes
-        Orientatoin = 16 Bytes
+        Orientation = 16 Bytes
         TimeStamp = 4
         Sum: 12 + 12 + 12 + 16 + 4 = 56 Bytes
 
@@ -579,7 +579,7 @@ namespace sick_scan_xd
     double roll, pitch, yaw;
 
 #if 0
-    // due to problems compile tf.h against the bloom server we implent a bare bone conversion from
+    // due to problems compile tf.h against the bloom server we implement a bare bone conversion from
     // quaternion to euler following https://en.wikipedia.org/wiki/Conversion_between_quaternions_and_Euler_angles
     // include tf.h for testing it.
     tf::Quaternion qOrientation(
@@ -589,7 +589,7 @@ namespace sick_scan_xd
         imuMsg_.orientation.w);
     tf::Matrix3x3 m(qOrientation);
     m.getRPY(roll, pitch, yaw); // convert to roll pitch yaw and try to derive Angular Velocity from these values
-#else // barebone implementation without include tf.h
+#else // bare-bone implementation without include tf.h
     {
       struct Quaternion {
         double w, x, y, z;

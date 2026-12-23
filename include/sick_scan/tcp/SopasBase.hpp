@@ -25,8 +25,8 @@ class SopasEventMessage;
 class SopasAnswer;
 
 /**
- * Class SopasBase encapsuls the communication to a sensor via SopasProtocol. It offers the functions:
- * 			- invokeMethode
+ * Class SopasBase encapsulates the communication to a sensor via SopasProtocol. It offers the functions:
+ * 			- invokeMethod
  * 			- readVariable
  * 			- writeVariable
  * 			- (un)registerEvent
@@ -117,7 +117,7 @@ public:
 	 * \brief
 	 * \param protocol
 	 * \param ipAddress IP-address of the Scanner
-	 * \param portNumber port for SOPAS comunication
+	 * \param portNumber port for SOPAS communication
 	 * \param weWantScanData
 	 * \param weWantFieldData
 	 * \param readOnlyMode
@@ -366,7 +366,7 @@ private:
 	bool openTcpConnection();
 	void closeTcpConnection();
 
-	/// Function that will be called on incomming data via tcp.
+	/// Function that will be called on incoming data via tcp.
 	static void readCallbackFunctionS(void* obj, UINT8* buffer, UINT32& numOfBytes);
 	void readCallbackFunction(UINT8* buffer, UINT32& numOfBytes);
 

@@ -80,7 +80,7 @@ private:
 	ReadFunction m_readFunction;		// Receive callback
 	void* m_readFunctionObjPtr;			// Object of the Receive callback
 	DisconnectFunction m_disconnectFunction;
-	void* m_disconnectFunctionObjPtr;	// Object of the Disconect callback
+	void* m_disconnectFunctionObjPtr;	// Object of the Disconnect callback
 
 	uint64_t m_last_tcp_msg_received_nsec; // timestamp in nanoseconds of the last received tcp message (or 0 if no message received)
 };

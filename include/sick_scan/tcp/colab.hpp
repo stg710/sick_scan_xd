@@ -22,7 +22,7 @@ namespace colab
  *  Stores the given stringValue to the given buffer. The string is inserted at position pos,
  *  and pos is increased by the number of bytes that were written.
  *  If the length of stringValue is longer than the remaining space of the buffer,
- *  than filling stopps at the end of buffer.
+ *  than filling stops at the end of buffer.
  *
  *  
  */
