@@ -34,12 +34,6 @@ endif()
 # Debug or Release build options
 option(BUILD_DEBUG_TARGET "Build debug target (ON) or release (OFF)" ON) # OFF (release) or ON (development)
 
-# set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall")
-# set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wpedantic")
-# if(NOT WIN32) # Note: compiler option -Wshadow generates lots of warnings in ros header files. Therefore it's deactivated by default, but can be useful for development and testing.
-#     add_compile_options(-Wall -Wshadow -Wno-reorder -Wno-sign-compare -Wno-unused-local-typedefs -Wno-unused-parameter -Wno-unused-function -Wno-unused-result -Wno-unused-variable -Wno-unused-but-set-variable)
-# endif()
-
 if(NOT WIN32)
     if(O EQUAL 0)
         add_compile_options(-g -O0)
@@ -69,8 +63,8 @@ if(NOT CMAKE_CXX_STANDARD)
 endif()
 
 if(${BUILD_DEBUG_TARGET} OR BUILD_DEBUG_TARGET EQUAL ON)
-        set(CMAKE_BUILD_TYPE Debug) #uncomment to activate debug mode for lib_sick as well
-        set(CMAKE_ENABLE_EXPORTS 1) #uncomment to activate debug mode for lib_sick as well
+        set(CMAKE_BUILD_TYPE Debug)
+        set(CMAKE_ENABLE_EXPORTS 1)
 endif()
 
 # Build sick_scan_xd library hiding all functions except for SickScanApi-functions, see https://gcc.gnu.org/wiki/Visibility for details
@@ -79,8 +73,14 @@ if(BUILD_LIB_HIDE_FUNCTIONS AND NOT WIN32)
     add_link_options(-fvisibility=hidden)
 endif()
 
-# Switch on, if you use c11-specific commands
-if(NOT WIN32 AND NOT APPLE)
+# Hardening: detect stack overwrites, reject format strings from variables, make relocations read-only.
+# Most distributions set _FORTIFY_SOURCE themselves.
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang" AND UNIX AND NOT APPLE)
+    add_compile_options(-fstack-protector-strong -Wformat -Werror=format-security)
+    add_link_options("LINKER:-z,relro,-z,now")
+endif()
+
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND NOT WIN32)
     set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-format-overflow -fno-var-tracking-assignments")
 endif()
 
@@ -220,15 +220,6 @@ function(check_header_exists headerfilepath headerfilename packagename)
         message(STATUS "See README.md for build instructions.")
     endif()
 endfunction()
-
-# By uncommenting the following lines you can list all variable names ...
-# --- CUT ---
-# get_cmake_property(_variableNames VARIABLES)
-# list (SORT _variableNames)
-# foreach (_variableName ${_variableNames})
-#   message(STATUS "${_variableName}=${${_variableName}}")
-# endforeach()
-# --- CUT ---
 
 # jsoncpp required for emulator and dockertests
 if(${ENABLE_EMULATOR} OR ENABLE_EMULATOR EQUAL ON)
@@ -536,14 +527,16 @@ elseif(${ENABLE_EMULATOR} OR ENABLE_EMULATOR EQUAL ON) # i.e. development
 else()
     set(BUILD_SICK_SCAN_XD_API_TEST 0)
 endif()
-if(ROS_VERSION EQUAL 0) # parser test with the SICK ScanSegmentAPI sample files, see test/data/sick_scansegmentapi
+if(ROS_VERSION EQUAL 0) # parser tests, started by test/python/native_regression.py
     add_executable(scansegment_sample_test test/src/sick_scansegment_xd/scansegment_sample_test.cpp)
-    if(NOT WIN32)
-        target_link_libraries(scansegment_sample_test PUBLIC ${PROJECT_NAME}_lib "pthread")
-        target_link_options(scansegment_sample_test PUBLIC "LINKER:--no-as-needed")
-    else()
-        target_link_libraries(scansegment_sample_test PUBLIC ${PROJECT_NAME}_lib)
-    endif()
+    add_executable(parser_robustness_test test/src/parser_robustness_test.cpp)
+    foreach(parser_test scansegment_sample_test parser_robustness_test)
+        target_link_libraries(${parser_test} PUBLIC ${PROJECT_NAME}_lib)
+        if(NOT WIN32)
+            target_link_libraries(${parser_test} PUBLIC "pthread")
+            target_link_options(${parser_test} PUBLIC "LINKER:--no-as-needed")
+        endif()
+    endforeach()
 endif()
 if(BUILD_SICK_SCAN_XD_API_TEST EQUAL 1)
     add_executable(sick_scan_xd_api_test

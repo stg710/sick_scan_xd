@@ -26,8 +26,9 @@ import threading
 class SopasTestServer:
 
     # Constructor
-    def __init__(self, tcp_port = 2112, json_tcp_payloads = [], verbosity = 0):
+    def __init__(self, tcp_port = 2112, json_tcp_payloads = [], verbosity = 0, host = "127.0.0.1"):
         self.tcp_port = tcp_port
+        self.host = host
         self.json_tcp_payloads = json_tcp_payloads
         self.verbosity = verbosity
         self.run_message_loop = False
@@ -36,7 +37,7 @@ class SopasTestServer:
     def connect(self):
         self.serversocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.serversocket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        self.serversocket.bind(("", self.tcp_port))
+        self.serversocket.bind((self.host, self.tcp_port))
         print("SopasTestServer: listening on tcp port {}".format(self.tcp_port))
         self.serversocket.listen(1)
         (clientsocket, clientaddress) = self.serversocket.accept()
@@ -159,6 +160,7 @@ if __name__ == "__main__":
     # Overwrite with command line arguments
     arg_parser = argparse.ArgumentParser()
     arg_parser.add_argument("--tcp_port", help="tcp port to listen for tcp connections", default=tcp_port, type=int)
+    arg_parser.add_argument("--host", help="address to listen on, use 0.0.0.0 to accept connections from other computers", default="127.0.0.1", type=str)
     arg_parser.add_argument("--json_file", help="input jsonfile with sopas requests, responses and telegrams", default=json_file, type=str)
     arg_parser.add_argument("--scandata_id", help="sopas id of scandata telegrams, e.g. \"sSN LMDradardata\"", default="", type=str)
     arg_parser.add_argument("--send_rate", help="send rate in telegrams per second", default=send_rate, type=float)
@@ -204,7 +206,7 @@ if __name__ == "__main__":
 
     # Run sopas test server
     print("sopas_json_test_server: running event loop ...")
-    server = SopasTestServer(tcp_port, json_tcp_payloads, verbosity)
+    server = SopasTestServer(tcp_port, json_tcp_payloads, verbosity, cli_args.host)
     server.connect()
     server.start()
 

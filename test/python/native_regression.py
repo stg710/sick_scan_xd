@@ -5,6 +5,7 @@ import contextlib
 import json
 import os
 import pathlib
+import re
 import signal
 import socket
 import subprocess
@@ -35,6 +36,7 @@ def build_file(name):
 CALLER = build_file("sick_generic_caller.exe" if WINDOWS else "sick_generic_caller")
 LIBRARY = build_file("sick_scan_xd_shared_lib.dll" if WINDOWS else "libsick_scan_xd_shared_lib.so")
 SAMPLE_TEST = build_file("scansegment_sample_test.exe" if WINDOWS else "scansegment_sample_test")
+ROBUSTNESS_TEST = build_file("parser_robustness_test.exe" if WINDOWS else "parser_robustness_test")
 SICK_SAMPLES = ROOT / "test/data/sick_scansegmentapi"
 MODEL = os.environ.get("REPLAY_MODEL", "lms1xx")
 LAUNCH = ROOT / "launch" / {
@@ -138,6 +140,35 @@ def udp_check(launch, *packets, src_ip="127.0.0.1", seconds=20.0, full_duration=
         raise AssertionError(f"scansegment_udp_check.py failed with exit code {proc.returncode}:\n"
                              f"{proc.stdout[-3000:]}\n{proc.stderr[-3000:]}")
     return json.loads(lines[-1])
+
+
+def write_recorded_telegrams(path):
+    """Writes one telegram of each type and scanner from the recordings in data.zip, each preceded by its length."""
+    keywords = (b"sSN LMDscandata ", b"sSN LMDradardata ", b"sSN InertialMeasurementUnit ", b"sSN LFErec ",
+                b"sSN LIDoutputstate ", b"sSN LIDinputstate ", b"sRA field")
+    with zipfile.ZipFile(ROOT / "test/docker/data.zip") as archive, open(path, "wb") as output:
+        for name in sorted(name for name in archive.namelist() if name.endswith("_tcp_data.json")):
+            found = {}
+            for payload in re.findall(rb'"tcp\.payload": *"([0-9a-f:]+)"', archive.read(name)):
+                telegram = bytes.fromhex(payload.replace(b":", b"").decode())
+                start = 8 if telegram.startswith(b"\2\2\2\2") else 1
+                for keyword in keywords:
+                    if telegram.startswith(keyword, start) and len(telegram) > len(found.get(keyword, b"")):
+                        found[keyword] = telegram
+            for telegram in found.values():
+                output.write(len(telegram).to_bytes(4, "little") + telegram)
+
+
+class ParserRobustness(unittest.TestCase):
+    """Parsers of the driver with truncated and modified telegrams. Memory errors are detected in the sanitizer build."""
+
+    def test_modified_telegrams(self):
+        with tempfile.TemporaryDirectory() as folder:
+            telegrams = pathlib.Path(folder) / "telegrams.bin"
+            write_recorded_telegrams(telegrams)
+            proc = subprocess.run([ROBUSTNESS_TEST, telegrams, SICK_SAMPLES], capture_output=True, text=True,
+                                  errors="replace", timeout=240)
+        self.assertEqual(proc.returncode, 0, proc.stdout[-1000:] + proc.stderr[-6000:])
 
 
 class ScanSegmentRegression(unittest.TestCase):
