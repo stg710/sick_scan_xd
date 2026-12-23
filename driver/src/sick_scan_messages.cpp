@@ -76,7 +76,7 @@ static char* readNextAsciiHexValue(char* msg_ptr, uint32_t* value)
         if(1 != sscanf(msg_ptr, "%x", value))
             return 0; // read error
         msg_ptr = strchr(msg_ptr, ' ');
-        while (msg_ptr && isspace(*msg_ptr))
+        while (msg_ptr && isspace((unsigned char)*msg_ptr))
             msg_ptr++;
     }
     return msg_ptr;
@@ -129,7 +129,7 @@ bool sick_scan_xd::SickScanMessages::parseLIDoutputstateMsg(const rosTime& timeS
         {
             timestamp_status = (receiveBuffer[receiveLength - 14] << 8) | (receiveBuffer[receiveLength - 13]); // 2 byte before receiveBuffer[receiveLength-12] = (11 byte timestamp) + (1 byte CRC)
             number_of_output_states = (msg_parameter_length - 6 - 2 - 11) / 5; // each output state has 1 byte state enum + 4 byte counter = 5 byte
-            if(msg_parameter_length == 6 + number_of_output_states * 5 + 2 + 11 && timestamp_status > 0)
+            if(number_of_output_states >= 0 && msg_parameter_length == 6 + number_of_output_states * 5 + 2 + 11 && timestamp_status > 0)
             {
                 parameter_format_ok = true;
                 ROS_DEBUG_STREAM("SickScanMessages::parseLIDoutputstateMsg(): " << number_of_output_states << " output states and timestamp" );

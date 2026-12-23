@@ -241,7 +241,7 @@ binVfscanf(FILE *fp, const char *fmt, va_list ap)
 /*!
 \brief sscanf-like function
        In addition to standard sscanf a format identifier "y" is introduced to parse big endian
-\param bufOrg: Ptr. to original data
+\param bufOrg: Ptr. to original data, must be zero terminated (i.e. bufOrg[bufLen] == 0)
 \param s: format identifier
 \param ap: variable number of arguments
 \param bufLen: length of buffer in bytes
@@ -302,6 +302,10 @@ binVsscanf(const char *bufOrg, const char *s, va_list ap, int bufLen)
         {
           width = (int) strcspn(buf, ISSPACE);
         }
+        if (width > (unsigned long) (bufEnd - buf))
+        {
+          break; // string exceeds the buffer
+        }
         if (!noassign)
         {
           strncpy(t = va_arg(ap, char *), buf, width);
@@ -314,6 +318,10 @@ binVsscanf(const char *bufOrg, const char *s, va_list ap, int bufLen)
         if (!width)
         {
           width = 1;
+        }
+        if (width > (unsigned long) (bufEnd - buf))
+        {
+          break; // characters exceed the buffer
         }
         if (!noassign)
         {
@@ -356,8 +364,13 @@ binVsscanf(const char *bufOrg, const char *s, va_list ap, int bufLen)
           }
           else
           {
-            width = (int) (strchr(buf, *(s + 1)) - buf);
+            const char *delimiter = strchr(buf, *(s + 1));
+            width = (delimiter != NULL) ? (unsigned long) (delimiter - buf) : (unsigned long) strlen(buf);
           }
+        }
+        if (width >= sizeof(tmp) || width > (unsigned long) (bufEnd - buf))
+        {
+          break; // value exceeds the buffer
         }
         if (base == 1)  // binary data - plain copy without string function
         {
@@ -420,17 +433,14 @@ binScanfVec(const std::vector<unsigned char> *vec, const char *fmt, ...)
   {
     return (0);
   }
-  const char *buf = (const char *) (&(*vec)[0]);
+  std::vector<char> buf(vec->begin(), vec->end());
+  buf.push_back('\0'); // binVsscanf uses string functions, which require a zero terminated buffer
   int count;
   int bufLen = (int) vec->size();
-  if (0 == bufLen)
-  {
-    return (0);
-  }
   va_list ap;
 
   va_start(ap, fmt);
-  count = binVsscanf(buf, fmt, ap, bufLen);
+  count = binVsscanf(buf.data(), fmt, ap, bufLen);
   va_end(ap);
   return (count);
 }

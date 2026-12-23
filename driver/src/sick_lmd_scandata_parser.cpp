@@ -278,7 +278,7 @@ namespace sick_scan_xd
         wrapAvoid = true;
       }
 
-      if (wrapAvoid)
+      if (wrapAvoid && numberOfItems > 1)
       {
         msg.angle_increment = (msg.angle_max - msg.angle_min) / (numberOfItems - 1);
       }
@@ -385,7 +385,7 @@ namespace sick_scan_xd
                   swap_endian((unsigned char *) &measurementFrequencyDiv100, 4);
 
 
-                  msg.scan_time = (float)(1.0 / (scanFrequencyX100 / 100.0));
+                  msg.scan_time = (scanFrequencyX100 > 0) ? (float)(1.0 / (scanFrequencyX100 / 100.0)) : 0.0f;
 
                   //due firmware inconsistency
                   if (measurementFrequencyDiv100 > 10000)

@@ -203,9 +203,10 @@ namespace sick_scan_xd
     cnt++;
     int iRet = 0;
     float tmpArr[13] = {0};
-    uint64_t timeStamp;
+    uint32_t timeStamp = 0;
     unsigned char *receiveBuffer = (unsigned char *) datagram;
-    if (false == isImuBinaryDatagram(datagram, datagram_length))
+    const size_t minDatagramLength = 36 + 13 * 4 + 4; // header and keyword, 13 float values, timestamp
+    if (false == isImuBinaryDatagram(datagram, datagram_length) || datagram_length < minDatagramLength)
     {
       return (-1);
     }
@@ -265,15 +266,9 @@ namespace sick_scan_xd
     if (datagram_length >= keyWordLen)
     {
 
-      char *ptr = NULL;
-      ptr = strstr(datagram, szKeyWord.c_str());
-      if (ptr != NULL)
+      for (size_t offset = 0; offset <= 1 && !isImuMsg; offset++) // should work with 0x02 and without 0x02
       {
-        int offset = (int)(ptr - datagram);
-        if ((offset == 0) || (offset == 1)) // should work with 0x02 and without 0x02
-        {
-          isImuMsg = true;
-        }
+        isImuMsg = (datagram_length >= offset + keyWordLen && memcmp(datagram + offset, szKeyWord.c_str(), keyWordLen) == 0);
       }
     }
     return (isImuMsg);
@@ -297,17 +292,13 @@ namespace sick_scan_xd
     std::vector<char *> fields;
     fields.reserve(datagram_length / 2);
 
-    // ----- only for debug output
-    std::vector<char> datagram_copy_vec;
-    datagram_copy_vec.resize(datagram_length + 1); // to avoid using malloc. destructor frees allocated mem.
-    char *datagram_copy = &(datagram_copy_vec[0]);
-
-    strncpy(datagram_copy, datagram, datagram_length); // datagram will be changed by strtok
-    datagram_copy[datagram_length] = 0;
+    // Tokenize a zero terminated copy
+    std::vector<char> datagram_copy(datagram, datagram + datagram_length);
+    datagram_copy.push_back('\0');
 
     // ----- tokenize
     count = 0;
-    cur_field = strtok(datagram, " ");
+    cur_field = strtok(datagram_copy.data(), " ");
 
     while (cur_field != NULL)
     {
@@ -340,12 +331,18 @@ namespace sick_scan_xd
       IMU_TOKEN_LINEAR_ACCELERATION_RELIABILITY, // int value
       IMU_TOKEN_NUM
     };
+    if (count < IMU_TOKEN_NUM)
+    {
+      ROS_WARN_STREAM("## WARNING SickScanImu::parseAsciiDatagram(): " << count << " fields received, at least " << (int)IMU_TOKEN_NUM << " fields required, datagram ignored");
+      return (-1);
+    }
     for (int i = 0; i < IMU_TOKEN_NUM; i++)
     {
       UINT16 uiValue = 0x00;
       UINT32 udiValue = 0x00;
       unsigned long int uliDummy;
       uliDummy = strtoul(fields[i], NULL, 16);
+      udiValue = (UINT32) uliDummy;
       float floatDummy;
       switch (i)
       {
@@ -353,36 +350,36 @@ namespace sick_scan_xd
           imuValue->TimeStamp(uliDummy);
           break;
         case IMU_TOKEN_QUATERNION_X:
-          memcpy(&floatDummy, &uliDummy, sizeof(float));
+          memcpy(&floatDummy, &udiValue, sizeof(float));
           imuValue->QuaternionX(floatDummy);  // following IEEE 754 float convention
           break;
         case IMU_TOKEN_QUATERNION_Y:
-          memcpy(&floatDummy, &uliDummy, sizeof(float));
+          memcpy(&floatDummy, &udiValue, sizeof(float));
           imuValue->QuaternionY(floatDummy);
           break;
         case IMU_TOKEN_QUATERNION_Z:
-          memcpy(&floatDummy, &uliDummy, sizeof(float));
+          memcpy(&floatDummy, &udiValue, sizeof(float));
           imuValue->QuaternionZ(floatDummy);
           break;
         case IMU_TOKEN_QUATERNION_W:
-          memcpy(&floatDummy, &uliDummy, sizeof(float));
+          memcpy(&floatDummy, &udiValue, sizeof(float));
           imuValue->QuaternionW(floatDummy);
           break;
 
         case IMU_TOKEN_QUATERNION_ACCURACY: // float value
-          memcpy(&floatDummy, &uliDummy, sizeof(float));
+          memcpy(&floatDummy, &udiValue, sizeof(float));
           imuValue->QuaternionAccuracy(floatDummy);
           break;
         case IMU_TOKEN_ANGULAR_VELOCITY_X:
-          memcpy(&floatDummy, &uliDummy, sizeof(float));
+          memcpy(&floatDummy, &udiValue, sizeof(float));
           imuValue->AngularVelocityX(floatDummy);
           break;
         case IMU_TOKEN_ANGULAR_VELOCITY_Y:
-          memcpy(&floatDummy, &uliDummy, sizeof(float));
+          memcpy(&floatDummy, &udiValue, sizeof(float));
           imuValue->AngularVelocityY(floatDummy);
           break;
         case IMU_TOKEN_ANGULAR_VELOCITY_Z:
-          memcpy(&floatDummy, &uliDummy, sizeof(float));
+          memcpy(&floatDummy, &udiValue, sizeof(float));
           imuValue->AngularVelocityZ(floatDummy);
           break;
         case IMU_TOKEN_ANGULAR_VELOCITY_RELIABILITY:
@@ -391,15 +388,15 @@ namespace sick_scan_xd
               uiValue);  // per definition is an 8 bit value, but we use a 16 bit value
           break;
         case IMU_TOKEN_LINEAR_ACCELERATION_X:
-          memcpy(&floatDummy, &uliDummy, sizeof(float));
+          memcpy(&floatDummy, &udiValue, sizeof(float));
           imuValue->LinearAccelerationX(floatDummy);
           break;
         case IMU_TOKEN_LINEAR_ACCELERATION_Y:
-          memcpy(&floatDummy, &uliDummy, sizeof(float));
+          memcpy(&floatDummy, &udiValue, sizeof(float));
           imuValue->LinearAccelerationY(floatDummy);
           break;
         case IMU_TOKEN_LINEAR_ACCELERATION_Z:
-          memcpy(&floatDummy, &uliDummy, sizeof(float));
+          memcpy(&floatDummy, &udiValue, sizeof(float));
           imuValue->LinearAccelerationZ(floatDummy);
           break;
         case IMU_TOKEN_LINEAR_ACCELERATION_RELIABILITY:
@@ -551,14 +548,19 @@ namespace sick_scan_xd
     static double lastYaw = 0.0;
 
     static bool firstTime = true;
+    int parseResult = 0;
     if (useBinaryProtocol)
     {
-      this->parseBinaryDatagram((char *) receiveBuffer, actual_length, &imuValue);
-
+      parseResult = this->parseBinaryDatagram((char *) receiveBuffer, actual_length, &imuValue);
     }
     else
     {
-      this->parseAsciiDatagram((char *) receiveBuffer, actual_length, &imuValue);
+      parseResult = this->parseAsciiDatagram((char *) receiveBuffer, actual_length, &imuValue);
+    }
+    if (parseResult != 0)
+    {
+      ROS_WARN_STREAM("## WARNING SickScanImu::parseDatagram(): invalid IMU datagram (" << actual_length << " byte) ignored");
+      return ExitSuccess; // continue with the next datagram
     }
     uint32_t timeStampSec = (uint32_t)sec(timeStamp), timeStampNsec = (uint32_t)nsec(timeStamp);
     bool bRet = SoftwarePLL::instance().getCorrectedTimeStamp(timeStampSec, timeStampNsec,

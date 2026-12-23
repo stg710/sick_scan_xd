@@ -187,25 +187,5 @@ namespace sick_scan_xd
     std::string LIDinputstateMsgToString(const sick_scan_msg::LIDinputstateMsg& inputstate_msg);
   };
 
-
-#if 0
-  class SickScanRadar
-  {
-  public:
-    SickScanRadar(SickScanCommon *commonPtr_)
-    {
-      commonPtr = commonPtr_;
-    }
-    void setEmulation(bool _emul);
-    bool getEmulation(void);
-    int parseDatagram(rosTime timeStamp, unsigned char *receiveBuffer, int actual_length, bool useBinaryProtocol);
-    int parseAsciiDatagram(char* datagram, size_t datagram_length, sick_scan_msg::RadarScan *msgPtr, std::vector<SickScanRadarObject> &objectList, std::vector<SickScanRadarRawTarget> &rawTargetList); /* , SickScanConfig &config, */ // sensor_msgs::LaserScan &msg, int &numEchos, int &echoMask);
-    void simulateAsciiDatagram(unsigned char * receiveBuffer, int* actual_length);
-  private:
-    void simulateAsciiDatagramFromFile(unsigned char *receiveBuffer, int *actual_length, std::string filePattern);
-    bool emul;
-  };
-#endif
-
 } /* namespace sick_scan_xd */
 #endif // SICK_GENERIC_RADAR_H_

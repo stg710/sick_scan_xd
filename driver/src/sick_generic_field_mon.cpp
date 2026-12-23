@@ -224,7 +224,7 @@ namespace sick_scan_xd
       // Read timestamp state
       datagram += 4;
       datagram_length -= 4;
-      if( !readBinaryBuffer(datagram, datagram_length, inputstate_msg.time_state))
+      if(datagram_length < 0 || !readBinaryBuffer(datagram, datagram_length, inputstate_msg.time_state))
       {
           ROS_ERROR_STREAM("## ERROR parseBinaryLIDinputstateMsg(): error parsing time_state (" << __FILE__ << ":" << __LINE__ << ")");
           return ExitError;
@@ -260,7 +260,12 @@ namespace sick_scan_xd
   void SickScanFieldMonSingleton::parseActiveFieldSetResponse(unsigned char* datagram, int datagram_length, uint16_t* active_field_set)
   {
     // Example: \x02\x02\x02\x02\x00\x00\x00\x15sRA ActiveFieldSet \x00\x01
-    int arg_start_idx = 27; // start after 4 byte STX + 4 byte payload length + 19 byte "sRA ActiveFieldSet "
+    const int arg_start_idx = 27; // start after 4 byte STX + 4 byte payload length + 19 byte "sRA ActiveFieldSet "
+    if (datagram == NULL || datagram_length <= arg_start_idx)
+    {
+      ROS_ERROR_STREAM("## ERROR parseActiveFieldSetResponse(): response too short (" << datagram_length << " byte)");
+      return;
+    }
     datagram += arg_start_idx;
     datagram_length -= arg_start_idx;
     readBinaryBuffer(datagram, datagram_length, *active_field_set);
@@ -273,7 +278,12 @@ namespace sick_scan_xd
   */
   void SickScanFieldMonSingleton::parseFieldSetSelectionMethodResponse(unsigned char* datagram, int datagram_length, uint8_t* field_set_selection_method)
   {
-    int arg_start_idx = 36; // start after 4 byte STX + 4 byte payload length + 28 byte "sRA FieldSetSelectionMethod "
+    const int arg_start_idx = 36; // start after 4 byte STX + 4 byte payload length + 28 byte "sRA FieldSetSelectionMethod "
+    if (datagram == NULL || datagram_length <= arg_start_idx)
+    {
+      ROS_ERROR_STREAM("## ERROR parseFieldSetSelectionMethodResponse(): response too short (" << datagram_length << " byte)");
+      return;
+    }
     datagram += arg_start_idx;
     datagram_length -= arg_start_idx;
     readBinaryBuffer(datagram, datagram_length, *field_set_selection_method);
@@ -314,9 +324,22 @@ namespace sick_scan_xd
       return 0;
     }
     int exitCode = ExitSuccess;
-    int fieldNumberFromCMD=0;
+    int fieldNumberFromCMD = -1;
     std::string sDatagramm( datagram.begin()+8, datagram.end() );
-    sscanf(sDatagramm.c_str(), "sRA field%d", &fieldNumberFromCMD);
+    if (sscanf(sDatagramm.c_str(), "sRA field%d", &fieldNumberFromCMD) != 1
+      || fieldNumberFromCMD < 0 || fieldNumberFromCMD >= (int)monFields.size())
+    {
+      ROS_ERROR_STREAM("## ERROR SickScanFieldMonSingleton::parseBinaryDatagram(): invalid field number, field configuration ignored");
+      return ExitError;
+    }
+    // Returns true if num_bytes are available at offset. All field configurations have a variable length.
+    auto isAvailable = [&datagram](size_t offset, size_t num_bytes)
+    {
+      if (offset <= datagram.size() && num_bytes <= datagram.size() - offset)
+        return true;
+      ROS_ERROR_STREAM("## ERROR SickScanFieldMonSingleton::parseBinaryDatagram(): field configuration truncated (" << datagram.size() << " byte)");
+      return false;
+    };
     float distScaleFactor;
     float distScaleFactorOffset;
     uint32_t angScaleFactor;
@@ -350,8 +373,12 @@ namespace sick_scan_xd
       uint16_t numOfFieldPoints;
       uint16_t angIDX;
       uint16_t startDist,stopDist;
+      if (!isAvailable(41, 2))
+        return ExitError;
       memcpy(&numOfFieldPoints, dataPtr  + 41, 2);
       swap_endian((unsigned char *) &numOfFieldPoints, 2);
+      if (!isAvailable(43, (size_t)numOfFieldPoints * 6))
+        return ExitError;
       monFields[fieldNumberFromCMD].pushFieldPointCartesian(0, 0);
       for(uint16_t point=0;point<numOfFieldPoints;point++)
       {
@@ -369,6 +396,8 @@ namespace sick_scan_xd
       }
       dataPtrOffset = 43 + numOfFieldPoints * 6;
     }
+    if (!isAvailable(dataPtrOffset, 2))
+      return ExitError;
     memcpy(&rectangularFieldConfigured, dataPtr + dataPtrOffset, 2);
     swap_endian((unsigned char *) &rectangularFieldConfigured, 2);
     dataPtrOffset += 2;
@@ -378,6 +407,8 @@ namespace sick_scan_xd
       uint16_t distRefPoint;
       int32_t rotAngle;
       uint32_t rectWidth, rectLength;
+      if (!isAvailable(dataPtrOffset, 18))
+        return ExitError;
       memcpy(&angleRefPoint, dataPtr + dataPtrOffset + 0, 4);
       memcpy(&distRefPoint, dataPtr + dataPtrOffset + 4, 2);
       memcpy(&rotAngle, dataPtr + dataPtrOffset + 6, 4);
@@ -400,6 +431,8 @@ namespace sick_scan_xd
         monFields[fieldNumberFromCMD].pushFieldPointCartesian(points_x[n], points_y[n]);
     }
     dataPtrOffset += 2; // 2 byte radial field configured, always 0, currently not supported (not used in LMS5xx and TiM7xx)
+    if (!isAvailable(dataPtrOffset, 2))
+      return ExitError;
     memcpy(&dynamicFieldConfigured, dataPtr + dataPtrOffset, 2);
     swap_endian((unsigned char *) &dynamicFieldConfigured, 2);
     dataPtrOffset += 2;
@@ -411,6 +444,8 @@ namespace sick_scan_xd
       uint32_t rectWidth, rectLength;
       int16_t maxSpeed;
       uint32_t maxLength;
+      if (!isAvailable(dataPtrOffset, 24))
+        return ExitError;
       memcpy(&angleRefPoint, dataPtr + dataPtrOffset + 0, 4);
       memcpy(&distRefPoint, dataPtr + dataPtrOffset + 4, 2);
       memcpy(&rotAngle, dataPtr + dataPtrOffset + 6, 4);

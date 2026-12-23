@@ -471,7 +471,7 @@ namespace sick_scan_xd
       return std::vector<RadarDatagramField>(); // unrecoverable parse error
     }
     // Command, 12 byte + space
-    if(datagram_length >= 4 && memcmp(datagram, "LMDradardata ", 13) == 0)
+    if(datagram_length >= 13 && memcmp(datagram, "LMDradardata ", 13) == 0)
     {
       fields.push_back(RadarDatagramField(datagram, 12));
       datagram += 13;
@@ -502,21 +502,27 @@ namespace sick_scan_xd
     success = success && appendRadarDatagramField(datagram, datagram_length, 2, fields); // 2 byte Encoder speed
     // Append 16 bit channels
     success = success && appendRadarDatagramField(datagram, datagram_length, 2, fields); // 2 byte Amount of 16 bit channels
+    if(!success)
+    {
+      ROS_WARN_STREAM("splitBinaryRadarDatagramToFields(): incomplete radar datagram header");
+      return std::vector<RadarDatagramField>(); // unrecoverable parse error
+    }
     uint16_t num_16_bit_channels = 0;
     fields.back().toInteger(num_16_bit_channels);
     // if(num_16_bit_channels > 4) // max 4 16-bit channel in case of RMSxxxx
     // {
     //   return std::vector<RadarDatagramField>(); // unrecoverable parse error
     // }
-    for(int channel_idx = 0; channel_idx < num_16_bit_channels; channel_idx++)
+    for(int channel_idx = 0; success && channel_idx < num_16_bit_channels; channel_idx++)
     {
       success = success && appendRadarDatagramField(datagram, datagram_length, 5, fields); // 5 byte Content string (identifier)
       success = success && appendRadarDatagramField(datagram, datagram_length, 4, fields); // 4 byte scale factor (float)
       success = success && appendRadarDatagramField(datagram, datagram_length, 4, fields); // 4 byte scale factor offset (float)
       success = success && appendRadarDatagramField(datagram, datagram_length, 2, fields); // 2 byte Amount of data
       uint16_t amount_of_data = 0;
-      fields.back().toInteger(amount_of_data);
-      for(int data_field_idx = 0; data_field_idx < amount_of_data; data_field_idx++)
+      if(success)
+        fields.back().toInteger(amount_of_data);
+      for(int data_field_idx = 0; success && data_field_idx < amount_of_data; data_field_idx++)
       {
         success = success && appendRadarDatagramField(datagram, datagram_length, 2, fields); // 2 byte output data
       }
@@ -524,20 +530,22 @@ namespace sick_scan_xd
     // Append 8 bit channels
     success = success && appendRadarDatagramField(datagram, datagram_length, 2, fields); // 2 byte Amount of 8 bit channels
     uint16_t num_8_bit_channels = 0;
-    fields.back().toInteger(num_8_bit_channels);
+    if(success)
+      fields.back().toInteger(num_8_bit_channels);
     if(num_8_bit_channels > 4) // max 4 8-bit channel
     {
       return std::vector<RadarDatagramField>(); // unrecoverable parse error
     }
-    for(int channel_idx = 0; channel_idx < num_8_bit_channels; channel_idx++)
+    for(int channel_idx = 0; success && channel_idx < num_8_bit_channels; channel_idx++)
     {
       success = success && appendRadarDatagramField(datagram, datagram_length, 5, fields); // 5 byte Content string (identifier)
       success = success && appendRadarDatagramField(datagram, datagram_length, 4, fields); // 4 byte scale factor (float)
       success = success && appendRadarDatagramField(datagram, datagram_length, 4, fields); // 4 byte scale factor offset (float)
       success = success && appendRadarDatagramField(datagram, datagram_length, 2, fields); // 2 byte Amount of data
       uint16_t amount_of_data = 0;
-      fields.back().toInteger(amount_of_data);
-      for(int data_field_idx = 0; data_field_idx < amount_of_data; data_field_idx++)
+      if(success)
+        fields.back().toInteger(amount_of_data);
+      for(int data_field_idx = 0; success && data_field_idx < amount_of_data; data_field_idx++)
       {
         success = success && appendRadarDatagramField(datagram, datagram_length, 1, fields); // 1 byte output data
       }
@@ -545,7 +553,8 @@ namespace sick_scan_xd
     // Append position
     success = success && appendRadarDatagramField(datagram, datagram_length, 2, fields); // 2 byte Output of position data
     uint16_t position_data_available = 0;
-    fields.back().toInteger(position_data_available);
+    if(success)
+      fields.back().toInteger(position_data_available);
     if(position_data_available)
     {
       success = success && appendRadarDatagramField(datagram, datagram_length, 4, fields); // 4 byte X-coordinate (float)
@@ -560,7 +569,8 @@ namespace sick_scan_xd
     // Append device name
     success = success && appendRadarDatagramField(datagram, datagram_length, 2, fields); // 2 byte name is transmitted
     uint16_t device_name_available = 0;
-    fields.back().toInteger(device_name_available);
+    if(success)
+      fields.back().toInteger(device_name_available);
     if(device_name_available)
     {
       success = success && appendRadarDatagramField(datagram, datagram_length, 1, fields);  // 1 byte length of name
@@ -569,7 +579,8 @@ namespace sick_scan_xd
     // Append comment
     success = success && appendRadarDatagramField(datagram, datagram_length, 2, fields); // 2 byte comment is transmitted
     uint16_t comment_available = 0;
-    fields.back().toInteger(comment_available);
+    if(success)
+      fields.back().toInteger(comment_available);
     if(comment_available)
     {
       success = success && appendRadarDatagramField(datagram, datagram_length, 1, fields);  // 1 byte length of comment
@@ -578,7 +589,8 @@ namespace sick_scan_xd
     // Append timestamp
     success = success && appendRadarDatagramField(datagram, datagram_length, 2, fields); // 2 byte timestamp is transmitted
     uint16_t timestamp_available = 0;
-    fields.back().toInteger(timestamp_available);
+    if(success)
+      fields.back().toInteger(timestamp_available);
     if(timestamp_available)
     {
       success = success && appendRadarDatagramField(datagram, datagram_length, 2, fields);  // 2 byte Year
@@ -592,7 +604,8 @@ namespace sick_scan_xd
     // Append eventinfo
     success = success && appendRadarDatagramField(datagram, datagram_length, 2, fields); // 2 byte eventinfo is transmitted
     uint16_t eventinfo_available = 0;
-    fields.back().toInteger(eventinfo_available);
+    if(success)
+      fields.back().toInteger(eventinfo_available);
     if(eventinfo_available)
     {
       success = success && appendRadarDatagramField(datagram, datagram_length, 4, fields);  // 4 byte type (string)
@@ -626,27 +639,17 @@ namespace sick_scan_xd
                                                  int verboseLevel)
   {
     int exitCode = ExitSuccess;
-    bool dumpData = false;
-
-    int HEADER_FIELDS = 32;
 
     // Reserve sufficient space
     std::vector<RadarDatagramField> fields;
-
-    // ----- only for debug output
-    std::vector<char> datagram_copy_vec;
-    datagram_copy_vec.resize(datagram_length + 1); // to avoid using malloc. destructor frees allocated mem.
-    char *datagram_copy = &(datagram_copy_vec[0]);
 
     if (verboseLevel > 0)
     {
       sick_scan_xd::SickScanCommon::dumpDatagramForDebugging((unsigned char *)datagram, datagram_length, useBinaryProtocol);
     }
 
-    strncpy(datagram_copy, datagram, datagram_length); // datagram will be changed by strtok
-    datagram_copy[datagram_length] = 0;
-
     // ----- tokenize
+    std::vector<char> ascii_datagram; // zero terminated copy, modified by strtok
     if(useBinaryProtocol)
     {
       fields = splitBinaryRadarDatagramToFields(datagram, datagram_length, verboseLevel);
@@ -654,7 +657,9 @@ namespace sick_scan_xd
     else
     {
       fields.reserve(datagram_length / 2); // max. datagram_length/2 in ascii mode
-      char* cur_field = strtok(datagram, " ");
+      ascii_datagram.assign(datagram, datagram + datagram_length);
+      ascii_datagram.push_back('\0');
+      char* cur_field = strtok(ascii_datagram.data(), " ");
       while (cur_field != NULL)
       {
         fields.push_back(RadarDatagramField(cur_field, strlen(cur_field)));
@@ -818,6 +823,11 @@ namespace sick_scan_xd
         {
           UINT16 u16NumberOfBlock = (UINT16) (uliDummy & 0xFFFF);
 
+          if ((size_t)PREHEADER_NUM_ENCODER_BLOCKS + 2 * (size_t)u16NumberOfBlock >= count)
+          {
+            ROS_WARN_STREAM("parseRadarDatagram: " << count << " fields in datagram are not sufficient for " << u16NumberOfBlock << " encoder blocks, datagram ignored");
+            return ExitError;
+          }
           if (u16NumberOfBlock > 0)
           {
             msgPtr->radarpreheader.radarpreheaderarrayencoderblock.resize(u16NumberOfBlock);
@@ -942,8 +952,21 @@ namespace sick_scan_xd
       }
       else
       {
-
-        entriesNum = (int)radarFieldToInt32(fields[keyWordPos[0] + 3], useBinaryProtocol); // getHexValue(fields[keyWordPos[0] + 3].data);
+        // Each keyword is followed by scale factor, scale offset, number of values and the values
+        if ((size_t)keyWordPos[0] + 3 >= fields.size())
+        {
+          ROS_WARN_STREAM("parseRadarDatagram(): no data after keyword " << keyWordList[0] << ", datagram ignored");
+          return ExitError;
+        }
+        entriesNum = (int)radarFieldToInt32(fields[keyWordPos[0] + 3], useBinaryProtocol);
+        for (int i = 0; i < numKeyWords; i++)
+        {
+          if (entriesNum < 0 || (keyWordPos[i] >= 0 && (size_t)keyWordPos[i] + 4 + (size_t)entriesNum > fields.size()))
+          {
+            ROS_WARN_STREAM("parseRadarDatagram(): number of values (" << entriesNum << ") exceeds datagram for keyword " << keyWordList[i] << ", datagram ignored");
+            return ExitError;
+          }
+        }
         for (int i = 0; i < numKeyWords; i++)
         {
           if (keyWordPos[i] == -1)
@@ -1331,8 +1354,7 @@ namespace sick_scan_xd
         int16_t shortVal = (int16_t) (val);
 
         sprintf(szDummy, "%08x", shortVal);
-        strcpy(szDummy, szDummy + 4);  // remove first 4 digits due to integer / short
-        resultStr += szDummy;
+        resultStr += (szDummy + 4);  // remove first 4 digits due to integer / short
         resultStr += " ";
       }
     }
@@ -1391,8 +1413,7 @@ namespace sick_scan_xd
         int8_t shortVal = (int8_t) (val);
 
         sprintf(szDummy, "%08x", shortVal);
-        strcpy(szDummy, szDummy + 6);  // remove first 6 digits due to integer / short
-        resultStr += szDummy;
+        resultStr += (szDummy + 6);  // remove first 6 digits due to integer / short
         resultStr += " ";
       }
     }
@@ -1403,108 +1424,14 @@ namespace sick_scan_xd
     strcpy((char *) receiveBuffer, resultStr.c_str());
   }
 
-  void SickScanRadarSingleton::simulateAsciiDatagramFromFile(unsigned char *receiveBuffer, int *pActual_length,
-                                                             std::string filePattern)
-  {
-    static int callCnt = 0;
-    FILE *fin;
-    char szLine[1024] = {0};
-    char szDummyWord[1024] = {0};
-    int actual_length = 0;
-    int cnt = 0;
-    char szFileName[1024] = {0};
-
-    receiveBuffer[0] = '\x02';
-    actual_length++;
-
-    for (int iLoop = 0; iLoop < 2; iLoop++)
-    {
-      sprintf(szFileName, filePattern.c_str(), callCnt);
-      callCnt++;
-      fin = fopen(szFileName, "r");
-
-      if ((fin == NULL) && (iLoop == 0))
-      {
-        callCnt = 0;  // reset to 0. This enables a loop over recorded raw data
-      }
-      else
-      {
-        break;
-      }
-
-      if ((iLoop == 1) && (fin == NULL))
-      {
-        ROS_ERROR_STREAM("Can not find simulation file corresponding to pattern " << filePattern);
-      }
-    }
-
-    while (fgets(szLine, 1024, fin) != NULL)
-    {
-      char *ptr = strchr(szLine, '\n');;
-      if (ptr != NULL)
-      {
-        *ptr = '\0';
-      }
-
-      ptr = strchr(szLine, ':');
-      if (ptr != NULL)
-      {
-        if (1 == sscanf(ptr + 2, "%s", szDummyWord))
-        {
-          if (cnt > 0)
-          {
-            receiveBuffer[actual_length++] = ' ';
-          }
-          strcpy((char *) receiveBuffer + actual_length, szDummyWord);
-          actual_length += strlen(szDummyWord);
-        }
-        cnt++;
-      }
-    }
-    receiveBuffer[actual_length] = (char) '\x03';
-    actual_length++;
-    receiveBuffer[actual_length] = (char) '\x00';
-    actual_length++;
-    *pActual_length = actual_length;
-    fclose(fin);
-  }
-
   int SickScanRadarSingleton::parseDatagram(rosTime timeStamp, unsigned char *receiveBuffer, int actual_length,
                                             bool useBinaryProtocol)
   {
     int exitCode = ExitSuccess;
 
-    enum enumSimulationMode
-    {
-      EMULATE_OFF, EMULATE_SYN, EMULATE_FROM_FILE_TRAIN, EMULATE_FROM_FILE_CAR
-    };
-
-    int simulationMode = EMULATE_OFF;
-
     if (this->getEmulation())
     {
-      simulationMode = EMULATE_SYN;
-
-    }
-    switch (simulationMode)
-    {
-      case EMULATE_OFF: // do nothing - use real data
-        break;
-      case EMULATE_SYN:
-        simulateAsciiDatagram(receiveBuffer, &actual_length);
-        break;
-      case EMULATE_FROM_FILE_TRAIN:
-        simulateAsciiDatagramFromFile(receiveBuffer, &actual_length,
-                                      "/mnt/hgfs/development/ros/bags/raw/trainSeq/tmp%06d.txt");
-        break;
-      case EMULATE_FROM_FILE_CAR:
-        simulateAsciiDatagramFromFile(receiveBuffer, &actual_length,
-                                      "/mnt/hgfs/development/ros/bags/raw/carSeq/tmp%06d.txt");
-        break;
-
-      default:
-        printf("Simulation Mode unknown\n");
-
+      simulateAsciiDatagram(receiveBuffer, &actual_length);
     }
 
     ros_sensor_msgs::PointCloud2 cloud_;
@@ -1527,13 +1454,14 @@ namespace sick_scan_xd
       char *dstart = NULL;
       char *dend = NULL;
       size_t dlength = 0;
+      size_t buffer_length = (actual_length > 0) ? (size_t)actual_length : 0;
 
       if (useBinaryProtocol)
       {
         // Decode binary: {4 byte STX} + {4 byte payload length} + {binary payload} + {1 byte CRC}
         uint32_t binary_stx = 0x02020202;
-        dstart = strchr(buffer_pos, 0x02);
-        if(dstart != 0 && memcmp(dstart, &binary_stx, sizeof(binary_stx)) == 0)
+        dstart = (char *) memchr(buffer_pos, 0x02, buffer_length);
+        if(dstart != 0 && buffer_length - (size_t)(dstart - buffer_pos) >= 8 && memcmp(dstart, &binary_stx, sizeof(binary_stx)) == 0)
         {
           dstart += 4; // {4 byte STX}
           memcpy(&dlength, dstart, 4); // read length indicator
@@ -1544,10 +1472,10 @@ namespace sick_scan_xd
       }
       else
       {
-        dstart = strchr(buffer_pos, 0x02);
+        dstart = (char *) memchr(buffer_pos, 0x02, buffer_length);
         if (dstart != NULL)
         {
-          dend = strchr(dstart + 1, 0x03);
+          dend = (char *) memchr(dstart, 0x03, buffer_length - (size_t)(dstart - buffer_pos));
         }
         if ((dstart != NULL) && (dend != NULL))
         {
