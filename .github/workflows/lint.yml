@@ -61,6 +61,23 @@ jobs:
         run: |
           pipx install yamllint==1.38.0
           git ls-files -z '*.yml' '*.yaml' | xargs -0 yamllint --strict
+  static-analysis:
+    name: Static analysis
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - name: Install clang-tidy
+        run: pipx install clang-tidy==23.1.8
+      - name: Configure with clang
+        run: >
+          cmake -S . -B build -DROS_VERSION=0 -DBUILD_DEBUG_TARGET=OFF
+          -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+      - name: Run clang-tidy
+        # Excluded: bundled TinyXML and msgpack11, and the lifecycle node, which needs ROS 2.
+        run: >
+          git ls-files -z 'driver/src/*.cpp' ':!driver/src/tinyxml' ':!driver/src/sick_scansegment_xd/msgpack11' ':!driver/src/sick_scan_lifecycle_node.cpp'
+          | xargs -0 -P "$(nproc)" -n 1 clang-tidy -p build --quiet
   sources:
     name: Launch files and Python syntax
     runs-on: ubuntu-24.04

@@ -2,12 +2,16 @@ name: Source SBOM and CVE review
 on:
   pull_request:
   push:
+    branches: [develop]
   workflow_dispatch:
   schedule:
     - cron: '17 5 * * 1'
 
 permissions:
   contents: read
+concurrency:
+  group: dependency-review-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   source-review:
