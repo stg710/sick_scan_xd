@@ -15,9 +15,11 @@ Removed:
 
 Changed:
 
+* Documentation: README.md is a short overview with links to one page for each product family. Links to former sections of README.md have to be updated.
 * multiScan/picoScan: scan and IMU data are accepted only from the IP address of the lidar. The new parameter ``udp_accept_any_sender`` restores the previous behavior.
 * multiScan/picoScan: the driver requests a UDP receive buffer of 1 MiB.
 * Launch files with an invalid IP address, an invalid port or an unknown scanner type are rejected with an error message.
+* The bundled XML parser for launch files is TinyXML-2 11.0.0, which replaces TinyXML 2.6.2. Attribute values without quotation marks are rejected.
 * The driver waits one second between failed connection attempts.
 * Password hashes are no longer written to the log.
 * Simulation: new 3D model of the picoScan100 with a separate collision model and corrected dimensions. The previous model contained the scan field as a solid body.

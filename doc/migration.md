@@ -29,7 +29,7 @@ Use a fresh build directory or workspace. Do not source an older overlay. Select
 | Ubuntu 22.04 | Humble |
 | Ubuntu 24.04 | Jazzy |
 | Ubuntu 26.04 | Lyrical |
-| Windows 11 | See the [Windows build instructions](../README.md#ros-2-on-windows-jazzy--lyrical) |
+| Windows 11 | See the [Windows build instructions](installation.md#ros-2-on-windows-jazzy--lyrical) |
 
 Native mode is available independently of ROS on these 64-bit targets. Extended security maintenance does not extend this project's support window. CMake validates the ROS selector and the sourced distribution. The OS list describes support policy. It does not prevent other systems from compiling the native code.
 

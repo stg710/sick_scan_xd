@@ -120,7 +120,8 @@ class GazeboTest(unittest.TestCase):
         try:
             proc = subprocess.run(["gz", "topic", "--echo", "--json-output", "-n", "1", "-t", topic],
                                   capture_output=True, text=True, timeout=TIMEOUT)
-            return json.loads(proc.stdout)
+            # The command can print further messages of a fast sensor before it stops.
+            return json.JSONDecoder().raw_decode(proc.stdout.lstrip())[0]
         except (subprocess.TimeoutExpired, json.JSONDecodeError):
             self.log.seek(0)
             self.fail(f"No message on {topic}, Gazebo exit code {self.gazebo.poll()}:\n{self.log.read()[-3000:]}")
@@ -157,12 +158,26 @@ class GazeboTest(unittest.TestCase):
                 elevation = float(sensor.findtext(".//vertical/min_angle"))  # of the first layer
                 self.assertAlmostEqual(ranges[samples // 2], WALL_DISTANCE / math.cos(elevation), delta=0.1 + noise)
 
+    def heights(self):
+        """Returns the simulation time and the heights of the falling models."""
+        message = self.receive("/world/test/pose/info")
+        stamp = message["header"]["stamp"]
+        poses = {pose["name"]: pose["position"].get("z", 0) for pose in message["pose"]}
+        return int(stamp.get("sec", 0)) + stamp.get("nsec", 0) * 1e-9, {macro: poses[f"{macro}_drop"] for macro in MODELS}
+
     def test_collision_models(self):
-        time.sleep(5)
-        poses = {pose["name"]: pose for pose in self.receive("/world/test/pose/info")["pose"]}
-        for macro in MODELS:
+        # Wait until all models have fallen and rest for one second of simulation time.
+        end = time.monotonic() + TIMEOUT
+        start, resting = self.heights()
+        while time.monotonic() < end:
+            time.sleep(0.2)
+            now, heights = self.heights()
+            if any(height > 0.25 or abs(height - resting[macro]) > 0.001 for macro, height in heights.items()):
+                start, resting = now, heights
+            elif now - start >= 1:
+                break
+        for macro, height in heights.items():
             with self.subTest(macro):
-                height = poses[f"{macro}_drop"]["position"].get("z", 0)
                 self.assertGreater(height, -0.01, "fell through the platform")
                 self.assertLess(height, 0.25, "did not fall")
 

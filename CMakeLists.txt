@@ -217,7 +217,7 @@ function(check_header_exists headerfilepath headerfilename packagename)
         message(STATUS "If you encounter problems with missing ${headerfilename}, please checkout the following repositories:")
         message(STATUS "git clone https://github.com/SICKAG/msgpack11.git")
         message(STATUS "git clone -b master https://github.com/SICKAG/sick_scan_xd.git")
-        message(STATUS "See README.md for build instructions.")
+        message(STATUS "See doc/installation.md for build instructions.")
     endif()
 endfunction()
 
@@ -371,7 +371,7 @@ else()
     message(STATUS "Building ${PROJECT_NAME} without SCANSEGMENT_XD support")
 endif()
 
-include_directories(include include/sick_scan_xd_api include/tinyxml include/sick_scan tools/test_server/include roswrap/src/include/launchparser)
+include_directories(include include/sick_scan_xd_api include/tinyxml2 include/sick_scan tools/test_server/include roswrap/src/include/launchparser)
 if(ROS_VERSION EQUAL 0)
     include_directories(roswrap/src/msg_header)
 endif()
@@ -424,10 +424,7 @@ endif()
         driver/src/tcp/tcp.cpp
         driver/src/tcp/toolbox.cpp
         driver/src/tcp/wsa_init.cpp
-        driver/src/tinyxml/tinystr.cpp
-        driver/src/tinyxml/tinyxml.cpp
-        driver/src/tinyxml/tinyxmlerror.cpp
-        driver/src/tinyxml/tinyxmlparser.cpp
+        driver/src/tinyxml2/tinyxml2.cpp
         roswrap/src/getopt/getopt.c
         roswrap/src/launchparser/launchparser.cpp
         roswrap/src/toojpeg/toojpeg.cpp
@@ -435,6 +432,9 @@ endif()
         ${SRC_ROSSIMU_FILES}
         ${SRC_WIN_FILES}
     )
+    # ROS 2 packages load their own version of TinyXML-2 into the same process. A separate namespace avoids symbol conflicts.
+    set_source_files_properties(driver/src/tinyxml2/tinyxml2.cpp roswrap/src/launchparser/launchparser.cpp
+        PROPERTIES COMPILE_DEFINITIONS "tinyxml2=sick_scan_xd_tinyxml2")
     add_library(${PROJECT_NAME}_lib STATIC ${SICK_SCAN_LIB_SRC})
     # target_compile_options(sick_scan_lib PUBLIC "-fPIC")
     add_library(${PROJECT_NAME}_shared_lib SHARED ${SICK_SCAN_LIB_SRC})
