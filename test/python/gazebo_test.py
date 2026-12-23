@@ -120,7 +120,8 @@ class GazeboTest(unittest.TestCase):
         try:
             proc = subprocess.run(["gz", "topic", "--echo", "--json-output", "-n", "1", "-t", topic],
                                   capture_output=True, text=True, timeout=TIMEOUT)
-            return json.loads(proc.stdout)
+            # The command can print further messages of a fast sensor before it stops.
+            return json.JSONDecoder().raw_decode(proc.stdout.lstrip())[0]
         except (subprocess.TimeoutExpired, json.JSONDecodeError):
             self.log.seek(0)
             self.fail(f"No message on {topic}, Gazebo exit code {self.gazebo.poll()}:\n{self.log.read()[-3000:]}")
