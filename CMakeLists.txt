@@ -217,7 +217,7 @@ function(check_header_exists headerfilepath headerfilename packagename)
         message(STATUS "If you encounter problems with missing ${headerfilename}, please checkout the following repositories:")
         message(STATUS "git clone https://github.com/SICKAG/msgpack11.git")
         message(STATUS "git clone -b master https://github.com/SICKAG/sick_scan_xd.git")
-        message(STATUS "See README.md for build instructions.")
+        message(STATUS "See doc/installation.md for build instructions.")
     endif()
 endfunction()
 

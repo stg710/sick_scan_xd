@@ -98,6 +98,14 @@ cppcheck --project=build-clang/compile_commands.json --file-filter='*driver/src/
 
 If a check reports something that is correct, add an exception with its reason to the configuration file of the tool.
 
+## Documentation
+
+`README.md` is a short overview. The details are in the pages in `doc`, with one page for each product family in `doc/products`. The file `doc/manual.md` contains all pages for the full-text search and is created by a script. Do not edit it, change the pages and run
+
+```sh
+python3 tools/build_manual.py
+```
+
 ## Releases
 
 Maintain the [changelog](CHANGELOG.rst). Changes to exported symbols or ROS interfaces require migration notes and a compatibility review before tagging. See the [release process](doc/ros2_release_process.md) and [local Bloom pretest](doc/ros2_release_bloom_pretest_locally.md) for upstream packaging.
