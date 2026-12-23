@@ -1,4 +1,6 @@
-"""Offline smoke tests for the native driver (Linux and Windows). Run from the repository root."""
+"""Offline smoke tests for the native driver (Linux and Windows). Run from the repository root:
+    python test/python/native_regression.py <build folder> [test class or test]
+"""
 import contextlib
 import json
 import os
@@ -17,6 +19,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 BUILD = pathlib.Path(sys.argv.pop(1)).resolve()
 sys.path.insert(0, str(ROOT / "python/api"))
 import sick_scan_api as api
+from ci_result import RUNNER
 
 WINDOWS = os.name == "nt"
 
@@ -186,4 +189,4 @@ class ScanSegmentRegression(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main(verbosity=2)
+    unittest.main(testRunner=RUNNER)

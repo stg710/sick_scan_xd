@@ -1,0 +1,14 @@
+extends: default
+rules:
+  # Shell commands in workflows and URLs need long lines.
+  line-length: disable
+  document-start: disable
+  # "on" is the trigger key of GitHub workflows.
+  truthy:
+    check-keys: false
+  comments:
+    min-spaces-from-content: 1
+  # The configuration files align their values.
+  brackets: disable
+  colons: disable
+  indentation: disable

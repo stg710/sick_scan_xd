@@ -1,0 +1,86 @@
+# Builds the ROS 2 package for one distribution on Linux and tests the installed node in a job of its own.
+name: ROS 2 on Linux
+on:
+  workflow_call:
+    inputs:
+      distro:
+        description: ROS 2 distribution, e.g. jazzy
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    container: ros:${{ inputs.distro }}-ros-base
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: src/sick_scan_xd
+          persist-credentials: false
+      - name: Install dependencies
+        run: &rosdep |
+          apt-get update
+          rosdep update --rosdistro "$ROS_DISTRO"
+          rosdep install --from-paths src --ignore-src -y
+      - name: Compile
+        run: |
+          # shellcheck disable=SC1090
+          source /opt/ros/"$ROS_DISTRO"/setup.bash
+          colcon build --parallel-workers 1 --cmake-args -DROS_VERSION=2
+        env:
+          CMAKE_BUILD_PARALLEL_LEVEL: 3
+      - name: Run package tests (colcon test)
+        run: |
+          source install/setup.bash
+          colcon test --return-code-on-test-failure
+      - name: Print package test results
+        if: ${{ !cancelled() }}
+        run: colcon test-result --verbose
+      - name: Pack install space
+        run: tar -czf install.tgz install
+      - name: Upload install space
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ros-linux-${{ inputs.distro }}
+          path: install.tgz
+          retention-days: 3
+  test:
+    name: Test node
+    needs: build
+    runs-on: ubuntu-24.04
+    container: ros:${{ inputs.distro }}-ros-base
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: src/sick_scan_xd
+          persist-credentials: false
+      - name: Install dependencies
+        run: *rosdep
+      - name: Install Python packages
+        run: apt-get install -y python3-numpy
+      - name: Download install space
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: ros-linux-${{ inputs.distro }}
+      - name: Unpack install space
+        run: tar -xzf install.tgz
+      - name: Find the node in the package
+        run: |
+          source install/setup.bash
+          ros2 pkg executables sick_scan_xd | grep sick_generic_caller
+      - name: Run node tests
+        run: |
+          source install/setup.bash
+          timeout -k 5 600 python3 src/sick_scan_xd/test/python/ros2_regression.py
