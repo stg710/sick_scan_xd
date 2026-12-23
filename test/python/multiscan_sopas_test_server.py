@@ -3,10 +3,10 @@
     Note: This is just a simple test server for basic unittests of sick_scansegment_xd cola commands. It does not emulate any device.
 
     Usage:
-    python sopas_test_server.py --tcp_port=<int> --cola_binary=<int>
+    python multiscan_sopas_test_server.py --tcp_port=<int> --cola_binary=<int>
     
     Example:
-    python ../test/python/sopas_test_server.py --tcp_port=2111 --cola_binary=0
+    python ../test/python/multiscan_sopas_test_server.py --tcp_port=2111 --cola_binary=0
 
 """
 
@@ -89,8 +89,9 @@ class ColaResponseMap:
 class SopasTestServer:
 
     # Constructor
-    def __init__(self, tcp_port = 2111, cola_binary = 0, val_FREchoFilter = 0):
+    def __init__(self, tcp_port = 2111, cola_binary = 0, val_FREchoFilter = 0, host = "127.0.0.1"):
         self.tcp_port = tcp_port
+        self.host = host
         self.cola_binary = cola_binary
         self.val_FREchoFilter = val_FREchoFilter
 
@@ -98,7 +99,7 @@ class SopasTestServer:
     def connect(self):
         self.serversocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.serversocket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        self.serversocket.bind(("", self.tcp_port))
+        self.serversocket.bind((self.host, self.tcp_port))
         print("SopasTestServer: listening on tcp port {}".format(self.tcp_port))
         self.serversocket.listen(1)
         (clientsocket, clientaddress) = self.serversocket.accept()
@@ -152,7 +153,7 @@ class SopasTestServer:
         while True:
             # Receive a cola telegram
             received_telegram = self.receiveTelegram(1)
-            if len(received_telegram) <= 0: # timeout (no message rececived)
+            if len(received_telegram) <= 0: # timeout (no message received)
                 continue
             # Lookup for keywords and send a response from predefined (mapped) responses
             request_key, response_str = response_map.findResponse(received_telegram)
@@ -177,6 +178,7 @@ if __name__ == "__main__":
     # Overwrite with command line arguments
     arg_parser = argparse.ArgumentParser()
     arg_parser.add_argument("--tcp_port", help="tcp port to listen for tcp connections", default=tcp_port, type=int)
+    arg_parser.add_argument("--host", help="address to listen on, use 0.0.0.0 to accept connections from other computers", default="127.0.0.1", type=str)
     arg_parser.add_argument("--cola_binary", help="cola ascii (0) or binary (1)", default=cola_binary, type=int)
     arg_parser.add_argument("--FREchoFilter", help="FREchoFilter, 0 (first echo, default), 1 (all echos) or 2 (last echo)", default=val_FREchoFilter, type=int)
     cli_args = arg_parser.parse_args()
@@ -185,7 +187,7 @@ if __name__ == "__main__":
     val_FREchoFilter = cli_args.FREchoFilter
 
     # Run test server
-    server = SopasTestServer(tcp_port, cola_binary, val_FREchoFilter)
+    server = SopasTestServer(tcp_port, cola_binary, val_FREchoFilter, cli_args.host)
     server.connect()
     server.run()
     

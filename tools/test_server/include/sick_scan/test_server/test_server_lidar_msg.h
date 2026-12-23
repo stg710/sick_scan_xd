@@ -83,7 +83,7 @@ namespace sick_scan_xd
       /*
        * @brief Receives a message if data on a tcp socket are available.
        * Non-blocking function (i.e. it returns immediately) if no data available.
-       * If data available, this function returns after a complete message has been received, or an error occured.
+       * If data available, this function returns after a complete message has been received, or an error occurred.
        * @param[in] tcp_client_socket socket to read from
        * @param[out] message message received from client
        * @param[out] is_binary true for binary messages, false for ascii messages

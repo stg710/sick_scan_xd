@@ -131,7 +131,7 @@ typedef struct SickScanPointFieldArrayType // Array of SickScanPointFieldMsg, wh
 {
   uint64_t capacity; // Number of allocated elements, i.e. max. number of elements in buffer, allocated buffer size is capacity * sizeof(SickScanPointFieldMsg)
   uint64_t size;     // Number of currently used elements in the buffer
-  SickScanPointFieldMsg* buffer;  // Memory, data in plain order and system endianess (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
+  SickScanPointFieldMsg* buffer;  // Memory, data in plain order and system endianness (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
 } SickScanPointFieldArray;
 
 typedef struct SickScanPointCloudMsgType // equivalent to ros::std_msgs::PointCloud2
@@ -173,7 +173,7 @@ typedef struct SickScanPointArrayType // Array of SickScanVector3Msg, which can 
 {
   uint64_t capacity; // Number of allocated elements, i.e. max. number of elements in buffer, allocated buffer size is capacity * sizeof(SickScanVector3Msg)
   uint64_t size;     // Number of currently used elements in the buffer
-  SickScanVector3Msg* buffer;  // Memory, data in plain order and system endianess (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
+  SickScanVector3Msg* buffer;  // Memory, data in plain order and system endianness (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
 } SickScanPointArray;
 
 typedef struct SickScanImuMsgType // equivalent to ros sensor_msgs::Imu
@@ -289,7 +289,7 @@ typedef struct SickScanRadarObjectArrayType // Array of SickScanRadarObject
 {
   uint64_t capacity; // Number of allocated elements, i.e. max. number of elements in buffer, allocated buffer size is capacity * sizeof(SickScanRadarObject)
   uint64_t size;     // Number of currently used elements in the buffer
-  SickScanRadarObject* buffer;  // Memory, data in plain order and system endianess (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
+  SickScanRadarObject* buffer;  // Memory, data in plain order and system endianness (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
 } SickScanRadarObjectArray;
 
 typedef struct SickScanRadarScanType // equivalent to RadarScan.msg
@@ -313,7 +313,7 @@ typedef struct SickScanColorRGBAArrayType // Array of SickScanColorRGBA, which c
 {
   uint64_t capacity; // Number of allocated elements, i.e. max. number of elements in buffer, allocated buffer size is capacity * sizeof(SickScanColorRGBA)
   uint64_t size;     // Number of currently used elements in the buffer
-  SickScanColorRGBA* buffer;  // Memory, data in plain order and system endianess (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
+  SickScanColorRGBA* buffer;  // Memory, data in plain order and system endianness (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
 } SickScanColorRGBAArray;
 
 typedef struct SickScanVisualizationMarkerType // equivalent to visualization_msgs::Marker
@@ -341,7 +341,7 @@ typedef struct SickScanVisualizationMarkerBufferType // Array of SickScanVisuali
 {
   uint64_t capacity; // Number of allocated elements, i.e. max. number of elements in buffer, allocated buffer size is capacity * sizeof(SickScanVisualizationMarker)
   uint64_t size;     // Number of currently used elements in the buffer
-  SickScanVisualizationMarker* buffer;  // Memory, data in plain order and system endianess (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
+  SickScanVisualizationMarker* buffer;  // Memory, data in plain order and system endianness (buffer == 0, if size == 0 && capacity == 0, otherwise allocated memory), allocation/deallocation always managed by the caller.
 } SickScanVisualizationMarkerBuffer;
 
 typedef struct SickScanVisualizationMarkerMsgType // equivalent to visualization_msgs::MarkerArray
@@ -358,7 +358,7 @@ typedef struct SickScanLogMsgType // general log message
 
 typedef struct SickScanDiagnosticMsgType // general diagnostic message
 {
-  int32_t status_code; // status_code defined in SICK_DIAGNOSTIC_STATUS: OK=0 (normal operation), WARN=1 (warning), ERROR=2 (error, should not occure), INIT=3 (initialization after startup or reconnection), EXIT=4 (sick_scan_xd exiting)
+  int32_t status_code; // status_code defined in SICK_DIAGNOSTIC_STATUS: OK=0 (normal operation), WARN=1 (warning), ERROR=2 (error, should not occur), INIT=3 (initialization after startup or reconnection), EXIT=4 (sick_scan_xd exiting)
   char* status_message; // diagnostic message
 } SickScanDiagnosticMsg;
 

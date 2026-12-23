@@ -85,9 +85,9 @@ std::vector<std::string> sick_scan_xd::PcapngJsonParser::split(const std::string
  * @brief Parses a jsonfile and returns a list of binary scandata messages of given type.
  * @param[in] json_filename jsonfile incl. path, f.e. "tim781s_scandata.pcapng.json
  * @param[in] scandatatypes list of scandata message types, f.e. "sSN LMDscandata,sSN LMDscandatamon"
- * @param[in] start_time offset for the relativ time stamps
+ * @param[in] start_time offset for the relative time stamps
  * @param[out] scandata list of binary scandata messages
- * @return true on sucess, false on error
+ * @return true on success, false on error
  */
 bool sick_scan_xd::PcapngJsonParser::parseJsonfile(const std::string & json_filename, const std::vector<std::string> & scandatatypes, double start_time, std::vector<sick_scan_xd::JsonScanData> & scandata)
 {

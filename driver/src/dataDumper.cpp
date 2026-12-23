@@ -1,6 +1,3 @@
-// "dataDumper.cpp": Definiert den Einstiegspunkt für die Konsolenanwendung.
-//
-//#define _CRT_SECURE_NO_WARNINGS
 #define _USE_MATH_DEFINES
 
 #include <math.h>
@@ -122,35 +119,3 @@ std::string DataDumper::binDataToAsciiString(const uint8_t* binary_data, int len
   }
   return out.str();
 }
-
-
-int DataDumper::testbed()
-{
-
-	double testSignal;
-	double sampleRate = 1000.0;
-	double freq = 50.0;
-	DataDumper::instance().writeToFileNameWhenBufferIsFull("C:\\temp\\000_full.csv");
-
-	int cnt = 0;
-	for (double t = 0; t < 5.0; t += 1.0 / sampleRate)
-	{
-		cnt++;
-		testSignal = 1.0 * cos(2 * M_PI * freq * t);
-		if (cnt == 1000)
-		{
-			DataDumper::instance().writeDataToCsv("C:\\temp\\000_partial.csv");
-		}
-		DataDumper::instance().pushData(t, "COS", testSignal);
-		testSignal = 1.0 * sin(2 * M_PI * freq * t);
-		DataDumper::instance().pushData(t, "SIN", testSignal);
-	}
-	return 0;
-}
-
-#ifdef TEST_DATA_DUMPER
-int main(int argc, char *argv)
-{
-	DataDumper::instance().testbed();
-}
-#endif

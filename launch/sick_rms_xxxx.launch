@@ -11,7 +11,7 @@
     <arg name="frame_id" default="radar"/>
     <arg name="activate_lidoutputstate" default="true"/> <!-- activate lidoutputstate messages (field monitoring) -->
     <arg name="add_transform_xyz_rpy" default="0,0,0,0,0,0"/>
-    <arg name="add_transform_check_dynamic_updates" default="false"/> <!-- Note: dynamical updates of parameter add_transform_xyz_rpy can decrease the performance and is therefor deactivated by default -->
+    <arg name="add_transform_check_dynamic_updates" default="false"/> <!-- Note: dynamical updates of parameter add_transform_xyz_rpy can decrease the performance and is therefore deactivated by default -->
     <arg name="topic_cloud_radar_rawtarget" default="/cloud_radar_rawtarget"/>  <!-- ros topics of radar rawtarget messages -->
     <arg name="topic_cloud_radar_track" default="/cloud_radar_track"/>          <!-- ros topics of radar track messages -->
     <arg name="topic_radar" default="/radar"/>                                  <!-- ros topics of radar object messages -->

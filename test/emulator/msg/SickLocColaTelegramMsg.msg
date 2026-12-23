@@ -1,7 +1,7 @@
 # Definition of ros message SickLocColaTelegramMsg.
 # SickLocColaTelegramMsg publishes Cola-ASCII telegrams for sick localization.
 # See Technical_information_Telegram_Listing_NAV_LOC_en_IM0076556.PDF for further details
-# about Cola telgrams
+# about Cola telegrams
 
 std_msgs/Header header        # ROS Header with sequence id, timestamp and frame id
 

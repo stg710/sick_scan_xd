@@ -49,7 +49,7 @@ class PcapFilter:
         self.src_ip = src_ip  # optional filter pcap blocks by src ip: send a pcap block if its src ip is found in this list (or all if this list empty), default: empty
         self.dst_ip = dst_ip  # optional filter pcap blocks by dst ip: send a pcap block if its dst ip is found in this list (or all if this list empty), default: empty
         self.port = port      # optional filter pcap blocks by ip port: send a pcap block if its ip port is found in this list (or all if this list empty), default: empty
-        self.proto = proto    # optional filter pcap blocks by protocoll ("TCP", UDP. or "IP"): send a pcap block if its protocol name is found in this list (or all if this list empty), default: empty
+        self.proto = proto    # optional filter pcap blocks by protocol ("TCP", UDP. or "IP"): send a pcap block if its protocol name is found in this list (or all if this list empty), default: empty
 
 # Container for decoded pcap blocks, containing the payload, timestamp, ip port, src ip and dst ip
 class PcapDecodedBlock:
@@ -145,9 +145,9 @@ def readJsonFile(json_filename, verbose):
 
 if __name__ == "__main__":
 
-    pcap_filename = "" # default: read upd packets rom pcapng-file
-    json_filename = "" # alternative: read upd packets from json-file
-    save_udp_jsonfile = "" # save upd packets to json-file
+    pcap_filename = "" # default: read udp packets from pcapng-file
+    json_filename = "" # alternative: read udp packets from json-file
+    save_udp_jsonfile = "" # save udp packets to json-file
     udp_port = -1 # 2115 # UDP port to send msgpack datagrams (-1 for udp port from pcapng file)
     udp_send_rate = 0 # send rate in msgpacks per second, 240 for multiScan, or 0 to send corresponding to pcap-timestamps, or udp_send_rate > 1000 for max. rate
     udp_prompt = 0 # prompt for key after sending each udp packet (debugging only)
@@ -157,9 +157,9 @@ if __name__ == "__main__":
     max_seconds = 3600.0
 
     arg_parser = argparse.ArgumentParser()
-    arg_parser.add_argument("--pcap_filename", help="read upd packets rom pcapng-file", default=pcap_filename, type=str)
-    arg_parser.add_argument("--json_filename", help="read upd packets from json-file", default=json_filename, type=str)
-    arg_parser.add_argument("--save_udp_jsonfile", help="save upd packets to json-file", default=save_udp_jsonfile, type=str)
+    arg_parser.add_argument("--pcap_filename", help="read udp packets from pcapng-file", default=pcap_filename, type=str)
+    arg_parser.add_argument("--json_filename", help="read udp packets from json-file", default=json_filename, type=str)
+    arg_parser.add_argument("--save_udp_jsonfile", help="save udp packets to json-file", default=save_udp_jsonfile, type=str)
     arg_parser.add_argument("--udp_port", help="dst udp port, or -1 for udp port from pcapng file)", default=udp_port, type=int)
     arg_parser.add_argument("--send_rate", help="udp send rate in msgpacks per second, 240 for multiScan, or 0 to send by pcap-timestamps, or > 10000 for max. rate", default=udp_send_rate, type=int)
     arg_parser.add_argument("--prompt", help="prompt for key after sending each udp packet (debugging only)", default=udp_prompt, type=int)
@@ -194,13 +194,13 @@ if __name__ == "__main__":
     elif json_filename != "":
         pcap_blocks = readJsonFile(json_filename, verbose)
     else:
-        print("## ERROR multiscan_pcap_player: neither pcapng of json file specified, use option --pcap_filename or --json_filename to configure inputfile with upd packets")
+        print("## ERROR multiscan_pcap_player: neither pcapng of json file specified, use option --pcap_filename or --json_filename to configure inputfile with udp packets")
     if len(pcap_blocks) == 0:
         print("## ERROR multiscan_pcap_player: no udp packets found, aborting.")
         sys.exit(-1)
     print("multiscan_pcap_player: sending {} udp packets ...".format(len(pcap_blocks)))
     
-    # Init upd sender
+    # Init udp sender
     udp_sender_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP) # UDP socket
     udp_sender_socket.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1) # Enable broadcasting mode
     print("multiscan_pcap_player: sending on udp port {}, send_rate={}".format(udp_port, udp_send_rate))

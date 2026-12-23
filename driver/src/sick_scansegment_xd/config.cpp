@@ -123,10 +123,10 @@ static bool setOptionalArgument(const std::map<std::string, std::string>& key_va
     return false;
 }
 
-/** Returns true, if endianess of the current system (destination target) is big endian, otherwise false. */
+/** Returns true, if endianness of the current system (destination target) is big endian, otherwise false. */
 bool sick_scansegment_xd::Config::SystemIsBigEndian(void)
 {
-	// Get endianess of the system (destination target) by comparing MSB and LSB of a int32 number
+	// Get endianness of the system (destination target) by comparing MSB and LSB of a int32 number
 	uint32_t u32_one = 1;
 	uint8_t* p_one = (uint8_t*)&u32_one;
 	uint8_t lsb = p_one[0];
@@ -154,13 +154,11 @@ sick_scansegment_xd::Config::Config()
     verbose_level = 1;                     // verbose_level <= 0: quiet mode, verbose_level == 1: print statistics, verbose_level == 2: print details incl. msgpack data, default: 1
     measure_timing = true;                 // measure_timing == true: duration and latency of msgpack conversion and export is measured, default: true
     export_csv = false;                    // export msgpack data to csv file, default: false
-    export_udp_msg = false;                // true : export binary udp and msgpack data to file(*.udp and* .msg), default: false
+    export_udp_msg = false;                // true : export binary udp and msgpack data to file (*.udp and *.msg), default: false
     logfolder = "";                        // output folder for logfiles, default: "" (no logging)
     hostname = "192.168.0.1";              // IP address of multiScan136 to post start and stop commands
     udp_receiver_ip = "";                  // UDP destination IP address (host ip used in setIpAddress posted)
     // port = 2115;                           // UDP port of multiScan136 to post start and stop commands
-    // send_udp_start = false;                // Send udp start string to multiScan136, default: True
-    // send_udp_start_string = "magicalActivate"; // udp string to start multiScan136, default: "magicalActivate"
     udp_timeout_ms = 10000;                  // Timeout for udp messages in milliseconds, default: 10*1000
     udp_timeout_ms_initial = 60000;          // Initial timeout for udp messages after start in milliseconds, default: 60*1000
     scandataformat = 2;                      // ScanDataFormat: 1 for msgpack or 2 for compact scandata, default: 2
@@ -178,9 +176,9 @@ sick_scansegment_xd::Config::Config()
     sopas_timeout_ms = 5000;                 // Timeout for SOPAS response in milliseconds, default: 5000
     user_level = 3;                          // Default user level for client authorization (3 -> "authorized client", 4 -> "service")
     user_level_password = "F4724744";        // Default password for client authorization 
-    listen_only_mode = false;                // True: Skip initialization mode for segment base lidar and jump directly to listing of UDP data
+    listen_only_mode = false;                // True: Skip initialization mode for segment based lidars and jump directly to listening to UDP data
 
-    // MSR100 default filter settings
+    // multiScan/picoScan default filter settings
     host_read_filtersettings = true;                            // Read multiScan136 settings for FREchoFilter, LFPangleRangeFilter and LFPlayerFilter at startup, default: true
     host_FREchoFilter = 1;                                      // Optionally set FREchoFilter with 0 for FIRST_ECHO (EchoCount=1), 1 for ALL_ECHOS (EchoCount=3), or 2 for LAST_ECHO (EchoCount=1)
     host_set_FREchoFilter = false;                              // If true, FREchoFilter is set at startup (default: false)
@@ -240,13 +238,11 @@ void sick_scansegment_xd::Config::PrintHelp(void)
     ROS_INFO_STREAM("-verbose_level=[0-2] : verbose_level <= 0: quiet mode, verbose_level == 1: print statistics, verbose_level == 2: print details incl. msgpack data, default: " << verbose_level);
     ROS_INFO_STREAM("-measure_timing=0|1 : measure_timing == true: duration and latency of msgpack conversion and export is measured, default: " << measure_timing);
     ROS_INFO_STREAM("-export_csv=0|1 : export msgpack data to csv file, default: false");
-    ROS_INFO_STREAM("-export_udp_msg=0|1 : export binary udp and msgpack data to file(*.udp and* .msg), default: false");
+    ROS_INFO_STREAM("-export_udp_msg=0|1 : export binary udp and msgpack data to file (*.udp and *.msg), default: false");
     ROS_INFO_STREAM("-logfolder=<directory> : output folder for logfiles" );
     ROS_INFO_STREAM("-hostname=<ip-address> : ip address of multiScan136 to post start and stop commands default:" << hostname);
     ROS_INFO_STREAM("-udp_receiver_ip=<ip-address> : UDP destination IP address (ip address of udp receiver), default:\"" << udp_receiver_ip << "\"");
     // ROS_INFO_STREAM("-port=<port> :  udp port of multiScan136 to post start and stop commands default:" << port);
-    // ROS_INFO_STREAM("-send_udp_start=0|1 : send udp start string to multiScan136, default:" << send_udp_start);
-    // ROS_INFO_STREAM("-send_udp_start_string=<string> : udp string to start multiScan136, default: \"magicalActivate\"" << send_udp_start_string);
     ROS_INFO_STREAM("-scandataformat=1|2 : set ScanDataFormat, 1 for msgpack or 2 for compact scandata, default: " << scandataformat);
     ROS_INFO_STREAM("-performanceprofilenumber=[1-9] : set PerformanceProfileNumber or -1 to disable, default: " << performanceprofilenumber);
     ROS_INFO_STREAM("-imu_enable=0|1 : enable or disable IMU data, default: " << imu_enable);
@@ -286,9 +282,6 @@ bool sick_scansegment_xd::Config::Init(rosNodePtr _node)
     ROS_DECL_GET_PARAMETER(node, "export_udp_msg", export_udp_msg);
     ROS_DECL_GET_PARAMETER(node, "logfolder", logfolder);
     ROS_DECL_GET_PARAMETER(node, "udp_receiver_ip", udp_receiver_ip);
-    // ROS_DECL_GET_PARAMETER(node, "send_udp_start_port", port);
-    // ROS_DECL_GET_PARAMETER(node, "send_udp_start", send_udp_start);
-    // ROS_DECL_GET_PARAMETER(node, "send_udp_start_string", send_udp_start_string);
     ROS_DECL_GET_PARAMETER(node, "udp_timeout_ms", udp_timeout_ms);
     ROS_DECL_GET_PARAMETER(node, "udp_timeout_ms_initial", udp_timeout_ms_initial);
     ROS_DECL_GET_PARAMETER(node, "scandataformat", scandataformat);
@@ -306,7 +299,7 @@ bool sick_scansegment_xd::Config::Init(rosNodePtr _node)
     ROS_DECL_GET_PARAMETER(node, "user_level_password", user_level_password);
     ROS_DECL_GET_PARAMETER(node, "listen_only_mode", listen_only_mode);
     ROS_DECL_GET_PARAMETER(node, "layer_lookup_table_id", layer_lookup_table_id);
-    // MSR100 filter settings
+    // multiScan/picoScan filter settings
     ROS_DECL_GET_PARAMETER(node, "host_read_filtersettings", host_read_filtersettings);
     ROS_DECL_GET_PARAMETER(node, "host_FREchoFilter", host_FREchoFilter);
     ROS_DECL_GET_PARAMETER(node, "host_set_FREchoFilter", host_set_FREchoFilter);
@@ -371,7 +364,7 @@ bool sick_scansegment_xd::Config::Init(rosNodePtr _node)
 
     if (imu_enable && scandataformat != 2)
     {
-      ROS_ERROR_STREAM("## ERROR sick_scansegment_xd::Config::Init(): IMU requieres scandataformat 2, IMU deactivated.");
+      ROS_ERROR_STREAM("## ERROR sick_scansegment_xd::Config::Init(): IMU requires scandataformat 2, IMU deactivated.");
       imu_enable = false;
     }
 
@@ -444,8 +437,6 @@ bool sick_scansegment_xd::Config::Init(int argc, char** argv)
     setOptionalArgument(cli_parameter_map, "logfolder", logfolder);
     setOptionalArgument(cli_parameter_map, "hostname", hostname);
     setOptionalArgument(cli_parameter_map, "udp_receiver_ip", udp_receiver_ip);
-    // setOptionalArgument(cli_parameter_map, "send_udp_start", send_udp_start);;
-    // setOptionalArgument(cli_parameter_map, "send_udp_start_string", send_udp_start_string);
     setOptionalArgument(cli_parameter_map, "udp_timeout_ms", udp_timeout_ms);
     setOptionalArgument(cli_parameter_map, "udp_timeout_ms_initial", udp_timeout_ms_initial);
     setOptionalArgument(cli_parameter_map, "scandataformat", scandataformat);
@@ -500,7 +491,7 @@ bool sick_scansegment_xd::Config::Init(int argc, char** argv)
 
     if (imu_enable && scandataformat != 2)
     {
-      ROS_ERROR_STREAM("## ERROR sick_scansegment_xd::Config::Init(): IMU requieres scandataformat 2, IMU deactivated.");
+      ROS_ERROR_STREAM("## ERROR sick_scansegment_xd::Config::Init(): IMU requires scandataformat 2, IMU deactivated.");
       imu_enable = false;
     }
 
@@ -535,9 +526,6 @@ void sick_scansegment_xd::Config::PrintConfig(void)
     ROS_INFO_STREAM("logfolder:                        " << logfolder);
     ROS_INFO_STREAM("hostname:                         " << hostname);
     ROS_INFO_STREAM("udp_receiver_ip:                  " << udp_receiver_ip);
-    //ROS_INFO_STREAM("send_udp_start_port:              " << port);
-    //ROS_INFO_STREAM("send_udp_start:                   " << send_udp_start);
-    //ROS_INFO_STREAM("send_udp_start_string:            " << send_udp_start_string);
     ROS_INFO_STREAM("udp_timeout_ms:                   " << udp_timeout_ms);
     ROS_INFO_STREAM("udp_timeout_ms_initial:           " << udp_timeout_ms_initial);
     ROS_INFO_STREAM("layer_lookup_table_id:            " << layer_lookup_table_id);

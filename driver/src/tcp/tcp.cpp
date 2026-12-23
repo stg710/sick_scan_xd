@@ -42,7 +42,7 @@ Tcp::Tcp()
 }
 
 //
-// Destruktor.
+// Destructor.
 //
 Tcp::~Tcp(void)
 {
@@ -51,13 +51,13 @@ Tcp::~Tcp(void)
 
 
 //
-// Schreibe eine Anzahl Bytes auf die Schnittstelle.
+// Writes a number of bytes to the interface.
 //
-// Dieser Aufruf wartet, bis alle Bytes geschrieben wurden.
+// This call blocks until all bytes have been written.
 //
 bool Tcp::write(UINT8* buffer, UINT32 numberOfBytes)
 {
-	// Ist die Verbindung offen?
+	// Is the connection open?
 	if (isOpen() == false)
 	{
 		ROS_ERROR("Tcp::write: Connection is not open");
@@ -70,9 +70,10 @@ bool Tcp::write(UINT8* buffer, UINT32 numberOfBytes)
 	bytesSent = ::send(*socketPtr, (const char*)buffer, numberOfBytes, 0);
 #else
 	INT32* socketPtr = &m_connectionSocket;
-	bytesSent = ::send(*socketPtr, buffer, numberOfBytes, 0);
+	// MSG_NOSIGNAL: report a connection closed by the scanner as error instead of terminating the process by SIGPIPE
+	bytesSent = ::send(*socketPtr, buffer, numberOfBytes, MSG_NOSIGNAL);
 #endif	
-	// Sende Daten an das Socket
+	// Send data to the socket
 	if (bytesSent != (INT32)numberOfBytes)
 	{
 		printWarning("Tcp::write: Failed to send data to socket.");
@@ -80,7 +81,6 @@ bool Tcp::write(UINT8* buffer, UINT32 numberOfBytes)
 	}
 	else
 	{
-		// Erfolg
 		printInfoMessage("Tcp::write: Sent " + toString(numberOfBytes) + " bytes to client.", m_beVerbose);
 		result = true;
 	}
@@ -90,7 +90,7 @@ bool Tcp::write(UINT8* buffer, UINT32 numberOfBytes)
 
 
 //
-// Setzt die Funktion, die bei einem Disconnect-Ereignis aufgerufen wird.
+// Sets the function that is called on a disconnect event.
 //
 void Tcp::setDisconnectCallbackFunction(DisconnectFunction discFunction, void* obj)
 {
@@ -101,9 +101,9 @@ void Tcp::setDisconnectCallbackFunction(DisconnectFunction discFunction, void* o
 
 
 /**
- * True = offen
+ * True = open
  *
- * -- Wir sind der Client und mit einem Server verbunden --
+ * -- We are the client and connected to a server --
  */
 bool Tcp::isOpen()
 {
@@ -118,7 +118,7 @@ bool Tcp::isOpen()
 }
 
 //
-// Definiere die Lese-Callback-Funktion.
+// Sets the read callback function.
 //
 void Tcp::setReadCallbackFunction(Tcp::ReadFunction readFunction, void* obj)
 {
@@ -127,7 +127,7 @@ void Tcp::setReadCallbackFunction(Tcp::ReadFunction readFunction, void* obj)
 }
 
 //
-// Alternative open-Funktion.
+// Alternative open function.
 //
 bool Tcp::open(UINT32 ipAddress, UINT16 port,  bool enableVerboseDebugOutput)
 {
@@ -142,9 +142,9 @@ bool Tcp::open(UINT32 ipAddress, UINT16 port,  bool enableVerboseDebugOutput)
 
 
 //
-// Oeffnet die Verbindung.
+// Opens the connection.
 //
-// -- Wir sind der Client, und wollen uns z.B. mit einem Scanner verbinden --
+// -- We are the client and connect e.g. to a scanner --
 //
 bool Tcp::open(std::string ipAddress, UINT16 port, bool enableVerboseDebugOutput)
 {
@@ -157,10 +157,10 @@ bool Tcp::open(std::string ipAddress, UINT16 port, bool enableVerboseDebugOutput
 	printInfoMessage("Tcp::open: Opening connection.", m_beVerbose);
 	wsa_init();
 
-	// Socket erzeugen
-	m_connectionSocket = -1;	// Keine Verbindung
+	// Create the socket
+	m_connectionSocket = -1;	// No connection
 	{
-		ScopedLock lock(&m_socketMutex);		// Mutex setzen
+		ScopedLock lock(&m_socketMutex);		// Lock the mutex
 		m_connectionSocket = socket(PF_INET, SOCK_STREAM, IPPROTO_TCP);
 	}
 	if (m_connectionSocket  < 0)
@@ -180,7 +180,7 @@ bool Tcp::open(std::string ipAddress, UINT16 port, bool enableVerboseDebugOutput
 		return false;
 	}
 
-	// Socket ist da. Nun die Verbindung oeffnen.
+	// The socket exists. Now open the connection.
 	ROS_INFO_STREAM("sick_scan_xd: Tcp::open: connecting to " << ipAddress << ":"  << port << " ...");
 	printInfoMessage("Tcp::open: Connecting. Target address is " + ipAddress + ":" + toString(port) + ".", m_beVerbose);
 	
@@ -216,7 +216,7 @@ bool Tcp::open(std::string ipAddress, UINT16 port, bool enableVerboseDebugOutput
 #endif
 	if (result < 0)
 	{
-		// Verbindungsversuch ist fehlgeschlagen
+		// The connection attempt failed
 		std::string text = "Tcp::open: Failed to open TCP connection to " + ipAddress + ":" + toString(port) + ", aborting.";
 #ifdef _MSC_VER
 		char msgbuf[256] = "";
@@ -231,7 +231,7 @@ bool Tcp::open(std::string ipAddress, UINT16 port, bool enableVerboseDebugOutput
 
 	printInfoMessage("Tcp::open: Connection established. Now starting read thread.", m_beVerbose);
 
-	// Empfangsthread starten
+	// Start the receive thread
 	m_readThread = new SickThread<Tcp, &Tcp::readThreadFunction>("TcpRecvThread");
 	m_readThread->run(this);
 	
@@ -243,22 +243,20 @@ bool Tcp::open(std::string ipAddress, UINT16 port, bool enableVerboseDebugOutput
 
 
 //
-// Lese-Thread (Hauptfunktion).
+// Read thread (main function).
 //
 void Tcp::readThreadFunction(bool& endThread, UINT16& waitTimeMs)
 {
 	INT32 result;
 
-	// Lesen
 	result = readInputData();
 
-	// Ergebnis?
 	if (result < 0)
 	{
-		// Verbindung wurde abgebrochen
+		// The connection was closed
 		if (m_readThread && m_readThread->m_threadShouldRun == true)
 		{
-			// Wir sollten eigentlich noch laufen!
+			// We should still be running!
 			printInfoMessage("Tcp::readThreadMain: Connection is lost! Read thread terminates now.", m_beVerbose);
 			endThread = true; // interrupt thread
 		}
@@ -266,12 +264,12 @@ void Tcp::readThreadFunction(bool& endThread, UINT16& waitTimeMs)
 	}
 	else if (result == 0)
 	{
-		// Wir haben nichts empfangen. Schlafen und dann weiter...
+		// Nothing received. Sleep and continue.
 		waitTimeMs = 1;
 	}
 	else
 	{
-		// Wir haben etwas empfangen, also nicht schlafen
+		// Data received, so do not sleep
 		waitTimeMs = 0;
 	}
 }
@@ -286,7 +284,7 @@ INT32 Tcp::readInputData()
 	UINT8 inBuffer[max_length];
 	INT32 recvMsgSize = 0;
 
-	// Ist die Verbindung offen?
+	// Is the connection open?
 	if (isOpen() == false)
 	{
     if (rosOk())
@@ -329,7 +327,6 @@ INT32 Tcp::readInputData()
 #endif
 	if (recvMsgSize < 0)
 	{
-		// Fehler
     if (rosOk())
   		ROS_ERROR("Tcp::readInputData: Failed to read data from socket, aborting!");
 		else
@@ -339,21 +336,20 @@ INT32 Tcp::readInputData()
 	}
 	else if (recvMsgSize > 0)
 	{
-		// Erfolg
 		printInfoMessage("Tcp::readInputData: Read " + toString(recvMsgSize) + " bytes from the connection.", m_beVerbose);
 		
-		// Falls eine Callback-Funktion definiert ist, rufe sie auf mit den
-		// empfangenen Daten.
+		// If a callback function is set, call it with the
+		// received data.
 		if (m_readFunction != NULL)
 		{
-			// Die Daten an die Callback-Funktion uebergeben
+			// Pass the data to the callback function
 			UINT32 length_uint32 = (UINT32)recvMsgSize;
 			m_readFunction(m_readFunctionObjPtr, inBuffer, length_uint32);
 		}
 		else
 		{
-			// Es ist keine Callback-Funktion definiert, also die Daten im
-			// lokalen Puffer speichern.
+			// No callback function is set, so store the data in the
+			// local buffer.
 			for (INT32 i = 0; i < recvMsgSize; i++)
 			{
 				m_rxBuffer.push_back(inBuffer[i]);
@@ -364,22 +360,22 @@ INT32 Tcp::readInputData()
 	}
 	else if (recvMsgSize == 0)
 	{
-		// Verbindungsabbruch
+		// Connection closed
     if (rosOk())
   		ROS_ERROR("Tcp::readInputData: Read 0 bytes, connection is lost!");
 		else
   		ROS_INFO("Tcp::readInputData: Read 0 bytes, connection is lost");
 		
-		// Informieren?
+		// Notify?
 		if (m_disconnectFunction != NULL)
 		{
 			m_disconnectFunction(m_disconnectFunctionObjPtr);
 		}
 		
-		// Mutex setzen
+		// Lock the mutex
 		ScopedLock lock(&m_socketMutex);
 		closeSocket(); // otherwise the driver can terminate with broken pipe in next call to Tcp::write()
-		// m_connectionSocket = -1;	// Keine Verbindung mehr
+		// m_connectionSocket = -1;	// No longer connected
 	}
 	
 	return recvMsgSize;
@@ -393,7 +389,7 @@ void Tcp::close()
 {
 	printInfoMessage("Tcp::close: Closing Tcp connection.", m_beVerbose);
 
-	// Dem Lese-Thread ein Ende signalisieren
+	// Signal the read thread to stop
 	if(m_readThread)
 		m_readThread->m_threadShouldRun = false;
 	// Close TCP socket
@@ -405,7 +401,7 @@ void Tcp::close()
 	{
 		printInfoMessage("Tcp::close: Nothing to do - no open connection? Aborting.", m_beVerbose);
 	}
-    // Thread stoppen
+    // Stop the thread
 	if(m_readThread)
 		stopReadThread();
 	m_last_tcp_msg_received_nsec = 0; // no message received
@@ -421,20 +417,20 @@ void Tcp::closeSocket()
 	// Close TCP socket
 	if (isOpen() == true)
 	{
-		// Verbindung schliessen
+		// Close the connection
 #ifdef _MSC_VER
 		::shutdown(m_connectionSocket, SD_BOTH);
-		closesocket(m_connectionSocket);  // waere evtl. auch fuer Linux korrekt
+		closesocket(m_connectionSocket);  // might be correct for Linux as well
 #else
 		::shutdown(m_connectionSocket, SHUT_RDWR);
 		::close(m_connectionSocket);
 #endif
-		m_connectionSocket = -1;	// Keine Verbindung mehr
+		m_connectionSocket = -1;	// No longer connected
 	}
 }
 
 /**
- * Stoppe den Lese-Thread.
+ * Stops the read thread.
  */
 void Tcp::stopReadThread()
 {
@@ -453,9 +449,9 @@ void Tcp::stopReadThread()
 
 
 /**
- * Auslesen der Anzahl zum Lesen verfuegbarer Bytes.
+ * Returns the number of bytes available for reading.
  *
- * Rueckgabe: Anzahl der Bytes im Lese-Puffer.
+ * Return: number of bytes in the read buffer.
  */
 UINT32 Tcp::getNumReadableBytes()
 {
@@ -475,7 +471,6 @@ UINT32 Tcp::read(UINT8* buffer, UINT32 bufferLen)
 {
 	UINT32 bytesRead = 0;
 	
-	// Lesen
 	while ((getNumReadableBytes() > 0) && (bufferLen > bytesRead))
 	{
 		buffer[bytesRead] = m_rxBuffer.front();
@@ -488,7 +483,7 @@ UINT32 Tcp::read(UINT8* buffer, UINT32 bufferLen)
 
 
 /**
- * Lese einen String, bis zum Trennzeichen.
+ * Reads a string up to the delimiter.
  *
  * ** DO NOT INTERMIX WITH CALLS TO READ() **
  */
@@ -498,15 +493,15 @@ std::string Tcp::readString(UINT8 delimiter)
 	std::string outString;
 	const UINT16 maxStringLength = 8192;
 
-	// String fuellen
+	// Fill the string
 	while (m_rxBuffer.size() > 0)
 	{
-		// Es sind noch Daten im Puffer
+		// There is still data in the buffer
 		c = m_rxBuffer.front();
 		m_rxBuffer.pop_front();
 		if (c == delimiter)
 		{
-			// Trennzeichen gefunden - wir sind fertig!
+			// Delimiter found, done
 			outString = m_rxString;
 			m_rxString.clear();
 			break;
@@ -514,24 +509,24 @@ std::string Tcp::readString(UINT8 delimiter)
 		m_rxString += c;
 	}
 
-	// Ueberlauf der Ausgabe?
+	// Output overflow?
 	if (m_rxString.length() > maxStringLength)
 	{
 		if (m_longStringWarningPrinted == false)
 		{
-			// Die lange Version
+			// The long version
 			printWarning("Receive-String has excessive length (" + toString(m_rxString.length()) +" bytes). Clearing string. On serial devices, incorrect bitrate settings may cause this behaviour.");
 			m_longStringWarningPrinted = true;
 		}
 		else
 		{
-			// Die Kurzfassung
+			// The short version
 			printWarning("Receive-String has excessive length (" + toString(m_rxString.length()) +" bytes). Clearing string.");
 		}
 		m_rxString.clear();
 	}
 
-	// Textmeldung
+	// Text message
 	if ((m_beVerbose == true) && (outString.length() > 0))
 	{
 		printInfoMessage("Tcp::readString: Returning string: " + outString, true);

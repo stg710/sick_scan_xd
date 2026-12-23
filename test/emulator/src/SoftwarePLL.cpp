@@ -134,7 +134,7 @@ bool SoftwarePLL::UpdatePLL(uint32_t sec, uint32_t nanoSec, uint32_t curtick)
   else
   {
     return(false);
-    //this curtick has been updated allready
+    //this curtick has been updated already
   }
 
 }
@@ -146,7 +146,7 @@ bool SoftwarePLL::GetCorrectedTimeStamp(uint32_t& sec, uint32_t& nanoSec, uint32
     return(false);
   }
 
-	double relTimeStamp = ExtraPolateRelativeTimeStamp(curtick); // evtl. hier wg. Ueberlauf noch einmal pruefen
+	double relTimeStamp = ExtraPolateRelativeTimeStamp(curtick);
 	double corrTime = relTimeStamp + this->FirstTimeStamp();
 	sec = (uint32_t)corrTime;
 	double frac = corrTime - sec;
@@ -232,34 +232,3 @@ bool SoftwarePLL::UpdateInterpolationSlope() // fifo already updated
 
 	return(retVal);
 }
-
-/* 
-Example CMakeLists.txt to generate test-binary-file for testing this class
---- CUT ---
-#
-#
-# softwarePLL
-#
-#
-cmake_minimum_required(VERSION 2.8)
-cmake_policy(SET CMP0015 NEW)
-project( softwarePLL )
-#
-#
-add_definitions(-D${PROJECT_NAME}_MAINTEST)
-
-MESSAGE( STATUS "CMKAKE for " ${PROJECT_NAME} )
-
-include_directories( inc)
-file( GLOB LIB_SOURCES src/ *.cpp )
-
-if(WIN32)
-else()
-set(CMAKE_CXX_STANDARD 11)
-endif()
-
-add_executable( ${PROJECT_NAME} ${LIB_SOURCES} inc/${PROJECT_NAME}.h)
-target_link_libraries( ${PROJECT_NAME})
---- CUT ---
-
-*/

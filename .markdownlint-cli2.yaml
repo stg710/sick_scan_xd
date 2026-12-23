@@ -1,0 +1,20 @@
+# Rules: https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md
+config:
+  default: true
+  # Parameter lists, tables and links need long lines.
+  MD013: false
+  # Different chapters use the same heading, e.g. "Build on Linux".
+  MD024:
+    siblings_only: true
+  # Centered logo, collapsible table of contents, footnotes and line breaks in tables.
+  MD033:
+    allowed_elements: [br, details, div, img, summary, sup]
+  # README.md starts with the logo, the issue template with an introduction.
+  MD041: false
+globs:
+  - "**/*.md"
+ignores:
+  - "build*/**"
+  - "node_modules/**"
+  # Third-party source, kept as published
+  - "test/docker/jsoncpp/**"

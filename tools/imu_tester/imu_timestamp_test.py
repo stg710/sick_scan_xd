@@ -11,7 +11,7 @@ class ImuTimeStampTester:
         self.logName = logName
  
   def run(self):
-  # try to parse rostopic-echo file and search for timestamps
+  # parse the output of "ros2 topic echo" and search for timestamps
     with open(self.logName, "r") as f:
       data = f.readlines()
 
@@ -38,10 +38,10 @@ class ImuTimeStampTester:
                     timestamps = np.append(timestamps, timeStampVal)
                 state = 0
 
-            if (word == 'secs:'):
+            if (word == 'sec:'):
              state = 1
 
-            if (word == 'nsecs:'):
+            if (word == 'nanosec:'):
              state = 3
         print(words)
 
@@ -51,9 +51,9 @@ class ImuTimeStampTester:
     X = np.arange(0, timestamps.size, 1)
 
     ax = plt.gca()
-    plt.ylabel('Zeitdifferenz t(x)-t(x-1)')
-    plt.xlabel('relativer Rospaketindex x')
-    plt.title('Zeitverhalten der IMU Timestamps nach langen Differenzen')
+    plt.ylabel('time difference t(x)-t(x-1)')
+    plt.xlabel('relative message index x')
+    plt.title('IMU timestamp differences')
     ax.grid(which='major', axis='both', linestyle='--')
 
     for i in range(0, deltaT.size - 1):
@@ -66,7 +66,7 @@ class ImuTimeStampTester:
 
 
 if __name__ == "__main__":
-    filename = "/tmp/imu.txt"  # create such a file by running rostopic echo /imu >/tmp/imu.txt for about 10 secs.
+    filename = "/tmp/imu.txt"  # create such a file by running "ros2 topic echo /imu > /tmp/imu.txt" for about 10 sec.
 
     imuTest = ImuTimeStampTester(filename)
     imuTest.run()

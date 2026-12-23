@@ -44,7 +44,7 @@ sleep 3 # read -p "Press ENTER to continue..."
 # Play picoScan pcapng-files with picoscan compact data
 echo -e "\nPlaying pcapng-files to emulate picoscan with compact data format\n"
 python3 ./src/sick_scan_xd/test/python/multiscan_pcap_player.py --pcap_filename=./src/sick_scan_xd/test/emulator/scandata/20230911-picoscan-compact.pcapng --udp_port=2115 --repeat=1000
-# Old pcapng files, require old configuration (all_segments_min_deg=-134 und all_segments_max_deg=+135)
+# Old pcapng files, require old configuration (all_segments_min_deg=-134 and all_segments_max_deg=+135)
 # python3 ./src/sick_scan_xd/test/python/multiscan_pcap_player.py --pcap_filename=./src/sick_scan_xd/test/emulator/scandata/20230204_timtwo_v0.18.0_compact_profile1.pcapng --udp_port=2115 --repeat=1
 # python3 ./src/sick_scan_xd/test/python/multiscan_pcap_player.py --pcap_filename=./src/sick_scan_xd/test/emulator/scandata/20230204_timtwo_v0.18.0_compact_profile2.pcapng --udp_port=2115 --repeat=1
 # # python3 ./src/sick_scan_xd/test/python/multiscan_pcap_player.py --pcap_filename=./src/sick_scan_xd/test/emulator/scandata/20230204_timtwo_v0.18.0_compact_profile3.pcapng --udp_port=2115 --repeat=1

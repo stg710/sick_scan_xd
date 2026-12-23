@@ -223,7 +223,7 @@ namespace sick_scan_xd
     float rectFieldAngleRefPointOffsetRad;
     bool useScancfgList;
     bool useWriteOutputRanges;
-    bool waitForReady;
+    bool waitForReady = false;
     bool frEchoFilterAvailable = false;
     bool scandatacfgAzimuthTableSupported = false;
   };

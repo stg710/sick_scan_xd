@@ -121,7 +121,7 @@ namespace sick_scansegment_xd
         std::map<int8_t, bool> m_echo_enabled; // enabled echos (i.e. point inserted in pointcloud, if m_echo_enabled[echo_idx]==true)
         std::map<int8_t, bool> m_layer_enabled; // enabled layers (i.e. point inserted in pointcloud, if m_layer_enabled[layer_idx]==true)
         std::map<int8_t, bool> m_reflector_enabled; // enabled reflectors (i.e. point inserted in pointcloud, if m_reflector_enabled[reflector_bit]==true)
-        std::map<int8_t, bool> m_infringed_enabled; // enabled infringments (i.e. point inserted in pointcloud, if m_infringed_enabled[infringed_bit]==true)
+        std::map<int8_t, bool> m_infringed_enabled; // enabled infringements (i.e. point inserted in pointcloud, if m_infringed_enabled[infringed_bit]==true)
         PointCloud2MsgPublisher m_publisher; // ros publisher of customized pointcloud
     };
 
@@ -171,7 +171,7 @@ namespace sick_scansegment_xd
         virtual void HandleMsgPackData(const sick_scansegment_xd::ScanSegmentParserOutput& msgpack_data);
 
         /*
-         * Returns this instance explicitely as an implementation of interface MsgPackExportListenerIF.
+         * Returns this instance explicitly as an implementation of interface MsgPackExportListenerIF.
          */
         virtual sick_scansegment_xd::MsgPackExportListenerIF* ExportListener(void);
 
@@ -218,11 +218,10 @@ namespace sick_scansegment_xd
                     if (num_points > 0)
                     {
                         lidar_points[echoIdx].insert(lidar_points[echoIdx].end(), points[echoIdx].begin(), points[echoIdx].end());
-                        assert(lidar_points.size() > echoIdx && lidar_points[echoIdx].size() > 0);
                         if (lidar_timestamp_start_microsec == 0) // first time initialization of lidar start timestamp
-                            lidar_timestamp_start_microsec = lidar_points[0].front().lidar_timestamp_microsec;
+                            lidar_timestamp_start_microsec = lidar_points[echoIdx].front().lidar_timestamp_microsec;
                         if (lidar_timestamp_stop_microsec == 0) // first time initialization of lidar stop timestamp
-                            lidar_timestamp_stop_microsec = lidar_points[0].front().lidar_timestamp_microsec;
+                            lidar_timestamp_stop_microsec = lidar_points[echoIdx].front().lidar_timestamp_microsec;
                         lidar_timestamp_start_microsec = std::min<uint64_t>(lidar_points[echoIdx].front().lidar_timestamp_microsec, lidar_timestamp_start_microsec); // update lidar start timestamp
                         lidar_timestamp_stop_microsec = std::max<uint64_t>(lidar_points[echoIdx].back().lidar_timestamp_microsec, lidar_timestamp_stop_microsec); // update lidar stop timestamp
                         for (int n = 0; n < num_points; n++)
@@ -317,7 +316,6 @@ namespace sick_scansegment_xd
 
             uint32_t timestamp_sec;   // seconds part of timestamp of the first segment (system time)
             uint32_t timestamp_nsec;  // nanoseconds part of timestamp of the first segment (system time)
-            // int32_t segment_count; // number of segments collected
             uint64_t telegram_cnt;     // telegram counter (must be continuously incremented) 
             float min_azimuth;        // min azimuth of all points in radians
             float max_azimuth;        // max azimuth of all points in radians

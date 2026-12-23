@@ -81,16 +81,16 @@ namespace sick_scan_xd
   { 
   public:
     /*
-    ** @brief Converts a point of a segmented field to carthesian coordinates
+    ** @brief Converts a point of a segmented field to cartesian coordinates
     ** @param[in] range range in meter
     ** @param[in] angle_rad angle in radians
     ** @param[out] x x in meter in ros coordinate system
     ** @param[out] y y in meter in ros coordinate system
     */
-    static void segmentedFieldPointToCarthesian(float range, float angle_rad, float& x, float& y);
+    static void segmentedFieldPointToCartesian(float range, float angle_rad, float& x, float& y);
 
     /*
-    ** @brief Converts a rectangular field to carthesian coordinates, i.e. to 4 corner points carthesian (ros) coordinates
+    ** @brief Converts a rectangular field to cartesian coordinates, i.e. to 4 corner points cartesian (ros) coordinates
     ** @param[in] distRefPointMeter range of ref point (rect center) in meter
     ** @param[in] angleRefPointRad angle of ref point (rect center) in radians
     ** @param[in] rotAngleRad rotation of rectangle in radians
@@ -99,11 +99,11 @@ namespace sick_scan_xd
     ** @param[out] points_x x of corner points in meter in ros coordinate system
     ** @param[out] points_y y of corner points in meter in ros coordinate system
     */
-    static void rectangularFieldToCarthesian(float distRefPointMeter, float angleRefPointRad, float rotAngleRad, float rectWidthMeter, float rectLengthMeter, float points_x[4], float points_y[4]);
+    static void rectangularFieldToCartesian(float distRefPointMeter, float angleRefPointRad, float rotAngleRad, float rectWidthMeter, float rectLengthMeter, float points_x[4], float points_y[4]);
 
     /*
-    ** @brief Converts a dynamic field to carthesian coordinates. The dynamic field is just converted into 2 rectangular fields,
-    ** each rectangular field described by to 4 corner points carthesian (ros) coordinates.
+    ** @brief Converts a dynamic field to cartesian coordinates. The dynamic field is just converted into 2 rectangular fields,
+    ** each rectangular field described by to 4 corner points cartesian (ros) coordinates.
     ** The first rectangular field has size rectWidthMeter x maxLengthMeter, the second rectangular field has size rectWidthMeter x rectLengthMeter.
     ** The rectangular fields are returned by 4 corner points (points_x[n], points_y[n]) with 0 <= n < 4 for the first (big) rectangle and 4 <= n < 8 for the second (smaller) rectangle.
     ** @param[in] distRefPointMeter range of ref point (rect center) in meter
@@ -116,7 +116,7 @@ namespace sick_scan_xd
     ** @param[out] points_x x of corner points in meter in ros coordinate system
     ** @param[out] points_y y of corner points in meter in ros coordinate system
     */
-    static void dynamicFieldPointToCarthesian(float distRefPointMeter, float angleRefPointRad, float rotAngleRad, float rectWidthMeter, float rectLengthMeter, float maxSpeedMeterPerSec, float maxLengthMeter, float points_x[8], float points_y[8]);
+    static void dynamicFieldPointToCartesian(float distRefPointMeter, float angleRefPointRad, float rotAngleRad, float rectWidthMeter, float rectLengthMeter, float maxSpeedMeterPerSec, float maxLengthMeter, float points_x[8], float points_y[8]);
 
   };
 
@@ -127,7 +127,7 @@ namespace sick_scan_xd
     SickScanMonFieldType& fieldType(void) { return m_fieldType; }
     const SickScanMonFieldType& fieldType(void) const { return m_fieldType; }
 
-    void pushFieldPointCarthesian(float x, float y)
+    void pushFieldPointCartesian(float x, float y)
     {
       m_fieldPoints_X.push_back(x);
       m_fieldPoints_Y.push_back(y);
@@ -168,8 +168,8 @@ namespace sick_scan_xd
 
     const std::vector<SickScanMonField>& getMonFields(void) const { return monFields; }
 
-    void setActiveFieldset(int active_fieldset) { active_mon_fieldset = active_fieldset; } // asssumes 1 <= active_fieldset <= max active fieldsets
-    int getActiveFieldset(void) { return active_mon_fieldset; }                            // asssumes 1 <= active_fieldset <= max active fieldsets
+    void setActiveFieldset(int active_fieldset) { active_mon_fieldset = active_fieldset; } // assumes 1 <= active_fieldset <= max active fieldsets
+    int getActiveFieldset(void) { return active_mon_fieldset; }                            // assumes 1 <= active_fieldset <= max active fieldsets
 
     void setFieldSelectionMethod(int field_selection_method) { mon_field_selection_method = field_selection_method; } // FieldSetSelectionMethod: 0 = digital inputs (default), 1 = telegram "sWN ActiveFieldSet"
     int getFieldSelectionMethod(void) { return mon_field_selection_method; }
@@ -180,33 +180,12 @@ namespace sick_scan_xd
     void parseActiveFieldSetResponse(unsigned char* datagram, int datagram_length, uint16_t* active_field_set);
     void parseFieldSetSelectionMethodResponse(unsigned char* datagram, int datagram_length, uint8_t* field_set_selection_method);
 
-    int parseBinaryDatagram(std::vector<unsigned char> datagramm, float rectFieldAngleRefPointOffsetRad);
+    int parseBinaryDatagram(std::vector<unsigned char> datagram, float rectFieldAngleRefPointOffsetRad);
 
-    int parseAsciiDatagram(std::vector<unsigned char> datagramm, float rectFieldAngleRefPointOffsetRad);
+    int parseAsciiDatagram(std::vector<unsigned char> datagram, float rectFieldAngleRefPointOffsetRad);
   
     std::string LIDinputstateMsgToString(const sick_scan_msg::LIDinputstateMsg& inputstate_msg);
   };
-
-
-#if 0
-  class SickScanRadar
-  {
-  public:
-    SickScanRadar(SickScanCommon *commonPtr_)
-    {
-      commonPtr = commonPtr_;
-    }
-    void setEmulation(bool _emul);
-    bool getEmulation(void);
-    int parseDatagram(rosTime timeStamp, unsigned char *receiveBuffer, int actual_length, bool useBinaryProtocol);
-    int parseAsciiDatagram(char* datagram, size_t datagram_length, sick_scan_msg::RadarScan *msgPtr, std::vector<SickScanRadarObject> &objectList, std::vector<SickScanRadarRawTarget> &rawTargetList); /* , SickScanConfig &config, */ // sensor_msgs::LaserScan &msg, int &numEchos, int &echoMask);
-    void simulateAsciiDatagram(unsigned char * receiveBuffer, int* actual_length);
-  private:
-//		SickScanCommon *commonPtr;
-    void simulateAsciiDatagramFromFile(unsigned char *receiveBuffer, int *actual_length, std::string filePattern);
-    bool emul;
-  };
-#endif
 
 } /* namespace sick_scan_xd */
 #endif // SICK_GENERIC_RADAR_H_

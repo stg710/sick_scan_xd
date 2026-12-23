@@ -176,12 +176,12 @@ std::vector<std::string> sick_scansegment_xd::MsgPackValidatorData::print(void) 
  *        range, i.e. all echos, azimuth_start=-PI, azimuth_end=+PI,
  *        elevation_start=-PI/2, elevation_end=+PI/2 and all segments.
  *
- * @param[in] echos indizes of expected echos, default: all echos required
+ * @param[in] echos indices of expected echos, default: all echos required
  * @param[in] azimuth_start start azimuth in radians, default: -PI
  * @param[in] azimuth_end end azimuth in radians, default: +PI
  * @param[in] elevation_start start elevation in radians, default: -PI/2
  * @param[in] elevation_end end elevation in radians, default: +PI/2
- * @param[in] segments indizes of expected segments, default: all segments
+ * @param[in] segments indices of expected segments, default: all segments
  * @param[in] layer_filter 0 (deactivated) or 1 (activated) for each layer, default: all 16 layers activated
  * @param[in] verbose 0: print error messages, 1: print error and informational messages, 2: print error and all messages
  */
@@ -327,7 +327,7 @@ void sick_scansegment_xd::MsgPackValidator::printMissingHistogramData(const std:
  */
 bool sick_scansegment_xd::MsgPackValidator::validateNoMissingScandata(const MsgPackValidatorData& msgpack_data_collected) const
 {
-    // Idea to validate mspack data for completeness:
+    // Idea to validate msgpack data for completeness:
     // 1. Received azimuth angles are collected in a histogram over some period for each elevation
     // 2. The expected area (azimuth range) covered by azimuth angles is known from configuration
     // Validation: Check that the expected area is covered by stepping through the histogram in steps of e.g. 1 degree.

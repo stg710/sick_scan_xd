@@ -70,9 +70,6 @@
 #include <sick_scan/sick_generic_parser.h>
 #include <sick_scan/sick_generic_imu.h>
 
-// #include <tf/tf.h>
-//#include <geometry_msgs/Pose2D.h>
-
 #define _USE_MATH_DEFINES
 
 #include <math.h>
@@ -116,21 +113,12 @@ namespace sick_scan_xd
 
   /*!
   \brief Checking angle to be in the interval [-M_PI,M_PI]
-         Of course you can also use fmod, e.g. fmod(angle + M_PI,2*M_PI) - M_PI
   \param angle: Input angle to be checked
   \return normalized angle value (normalized means here the interval -M_PI,M_PI)
   */
   double SickScanImu::simpleFmodTwoPi(double angle)
   {
-    while (angle < M_PI)
-    {
-      angle += 2 * M_PI;
-    }
-    while (angle > M_PI)
-    {
-      angle -= 2 * M_PI;
-    }
-    return (angle);
+    return std::remainder(angle, 2 * M_PI);
   }
 
   bool SickScanImu::isImuAckDatagram(char *datagram, size_t datagram_length)
@@ -206,9 +194,10 @@ namespace sick_scan_xd
     cnt++;
     int iRet = 0;
     float tmpArr[13] = {0};
-    uint64_t timeStamp;
+    uint32_t timeStamp = 0;
     unsigned char *receiveBuffer = (unsigned char *) datagram;
-    if (false == isImuBinaryDatagram(datagram, datagram_length))
+    const size_t minDatagramLength = 36 + 13 * 4 + 4; // header and keyword, 13 float values, timestamp
+    if (false == isImuBinaryDatagram(datagram, datagram_length) || datagram_length < minDatagramLength)
     {
       return (-1);
     }
@@ -225,15 +214,6 @@ namespace sick_scan_xd
       memcpy(&(tmpArr[i]), receiveBuffer + adrOffset, 4);
       swap_endian((unsigned char *) (&(tmpArr[i])), 4);
       adrOffset += 4;
-
-//            if ((cnt % 10) == 0)
-//           {
-//                if (i == 0)
-//                {
-//                    printf("===================\n");
-//                }
-//                printf("%2d: %8.6f\n", i, tmpArr[i]);
-//            }
     }
 
     imuValue->LinearAccelerationX(tmpArr[0]);
@@ -254,7 +234,7 @@ namespace sick_scan_xd
     imuValue->QuaternionY(tmpArr[11]);
     imuValue->QuaternionZ(tmpArr[12]);
 
-    imuValue->QuaternionAccuracy(0.0); // not used tmpArr[4]);
+    imuValue->QuaternionAccuracy(0.0);
 
 
     uint8_t val = 0x00;
@@ -277,15 +257,9 @@ namespace sick_scan_xd
     if (datagram_length >= keyWordLen)
     {
 
-      char *ptr = NULL;
-      ptr = strstr(datagram, szKeyWord.c_str());
-      if (ptr != NULL)
+      for (size_t offset = 0; offset <= 1 && !isImuMsg; offset++) // should work with 0x02 and without 0x02
       {
-        int offset = (int)(ptr - datagram);
-        if ((offset == 0) || (offset == 1)) // should work with 0x02 and without 0x02
-        {
-          isImuMsg = true;
-        }
+        isImuMsg = (datagram_length >= offset + keyWordLen && memcmp(datagram + offset, szKeyWord.c_str(), keyWordLen) == 0);
       }
     }
     return (isImuMsg);
@@ -309,17 +283,13 @@ namespace sick_scan_xd
     std::vector<char *> fields;
     fields.reserve(datagram_length / 2);
 
-    // ----- only for debug output
-    std::vector<char> datagram_copy_vec;
-    datagram_copy_vec.resize(datagram_length + 1); // to avoid using malloc. destructor frees allocated mem.
-    char *datagram_copy = &(datagram_copy_vec[0]);
-
-    strncpy(datagram_copy, datagram, datagram_length); // datagram will be changed by strtok
-    datagram_copy[datagram_length] = 0;
+    // Tokenize a zero terminated copy
+    std::vector<char> datagram_copy(datagram, datagram + datagram_length);
+    datagram_copy.push_back('\0');
 
     // ----- tokenize
     count = 0;
-    cur_field = strtok(datagram, " ");
+    cur_field = strtok(datagram_copy.data(), " ");
 
     while (cur_field != NULL)
     {
@@ -352,12 +322,18 @@ namespace sick_scan_xd
       IMU_TOKEN_LINEAR_ACCELERATION_RELIABILITY, // int value
       IMU_TOKEN_NUM
     };
+    if (count < IMU_TOKEN_NUM)
+    {
+      ROS_WARN_STREAM("## WARNING SickScanImu::parseAsciiDatagram(): " << count << " fields received, at least " << (int)IMU_TOKEN_NUM << " fields required, datagram ignored");
+      return (-1);
+    }
     for (int i = 0; i < IMU_TOKEN_NUM; i++)
     {
       UINT16 uiValue = 0x00;
       UINT32 udiValue = 0x00;
       unsigned long int uliDummy;
       uliDummy = strtoul(fields[i], NULL, 16);
+      udiValue = (UINT32) uliDummy;
       float floatDummy;
       switch (i)
       {
@@ -365,53 +341,53 @@ namespace sick_scan_xd
           imuValue->TimeStamp(uliDummy);
           break;
         case IMU_TOKEN_QUATERNION_X:
-          memcpy(&floatDummy, &uliDummy, sizeof(float));
+          memcpy(&floatDummy, &udiValue, sizeof(float));
           imuValue->QuaternionX(floatDummy);  // following IEEE 754 float convention
           break;
         case IMU_TOKEN_QUATERNION_Y:
-          memcpy(&floatDummy, &uliDummy, sizeof(float));
+          memcpy(&floatDummy, &udiValue, sizeof(float));
           imuValue->QuaternionY(floatDummy);
           break;
         case IMU_TOKEN_QUATERNION_Z:
-          memcpy(&floatDummy, &uliDummy, sizeof(float));
+          memcpy(&floatDummy, &udiValue, sizeof(float));
           imuValue->QuaternionZ(floatDummy);
           break;
         case IMU_TOKEN_QUATERNION_W:
-          memcpy(&floatDummy, &uliDummy, sizeof(float));
+          memcpy(&floatDummy, &udiValue, sizeof(float));
           imuValue->QuaternionW(floatDummy);
           break;
 
         case IMU_TOKEN_QUATERNION_ACCURACY: // float value
-          memcpy(&floatDummy, &uliDummy, sizeof(float));
+          memcpy(&floatDummy, &udiValue, sizeof(float));
           imuValue->QuaternionAccuracy(floatDummy);
           break;
         case IMU_TOKEN_ANGULAR_VELOCITY_X:
-          memcpy(&floatDummy, &uliDummy, sizeof(float));
+          memcpy(&floatDummy, &udiValue, sizeof(float));
           imuValue->AngularVelocityX(floatDummy);
           break;
         case IMU_TOKEN_ANGULAR_VELOCITY_Y:
-          memcpy(&floatDummy, &uliDummy, sizeof(float));
+          memcpy(&floatDummy, &udiValue, sizeof(float));
           imuValue->AngularVelocityY(floatDummy);
           break;
         case IMU_TOKEN_ANGULAR_VELOCITY_Z:
-          memcpy(&floatDummy, &uliDummy, sizeof(float));
+          memcpy(&floatDummy, &udiValue, sizeof(float));
           imuValue->AngularVelocityZ(floatDummy);
           break;
         case IMU_TOKEN_ANGULAR_VELOCITY_RELIABILITY:
           uiValue = (UINT16) (0xFFFF & uliDummy);
           imuValue->AngularVelocityReliability(
-              uiValue);  // per definition is a 8 bit value, but we use a 16 bit value
+              uiValue);  // per definition is an 8 bit value, but we use a 16 bit value
           break;
         case IMU_TOKEN_LINEAR_ACCELERATION_X:
-          memcpy(&floatDummy, &uliDummy, sizeof(float));
+          memcpy(&floatDummy, &udiValue, sizeof(float));
           imuValue->LinearAccelerationX(floatDummy);
           break;
         case IMU_TOKEN_LINEAR_ACCELERATION_Y:
-          memcpy(&floatDummy, &uliDummy, sizeof(float));
+          memcpy(&floatDummy, &udiValue, sizeof(float));
           imuValue->LinearAccelerationY(floatDummy);
           break;
         case IMU_TOKEN_LINEAR_ACCELERATION_Z:
-          memcpy(&floatDummy, &uliDummy, sizeof(float));
+          memcpy(&floatDummy, &udiValue, sizeof(float));
           imuValue->LinearAccelerationZ(floatDummy);
           break;
         case IMU_TOKEN_LINEAR_ACCELERATION_RELIABILITY:
@@ -426,14 +402,12 @@ namespace sick_scan_xd
   }
 
 /*!
-\brief Test barebone implemetation from quaternio to euler (Roll-Pitch-Yaw-Sequence) to avoid problems using tf.h against bloom.
- Include tf.h for a full test and uncomment #0 for this case
-
+\brief Test of the conversion from quaternion to euler angles (Roll-Pitch-Yaw-Sequence).
 */
 
   void SickScanImu::quaternion2rpyTest()
   {
-    // Quaterions derived from https://quaternions.online/
+    // Quaternions derived from https://quaternions.online/
     double wxyz_test_vec[] = { 0.723,  0.440,  0.022, -0.532}; // corresponds to rpy 45,30,-60 in zyx-Order
     double rad2deg = 180.0/M_PI;
 
@@ -488,7 +462,7 @@ namespace sick_scan_xd
     double cosy_cosp = 1 - 2 * (q.y * q.y + q.z * q.z);
     angles.yaw = std::atan2(siny_cosp, cosy_cosp);
 
-    printf("Test result (should be similiar to the result above)\n");
+    printf("Test result (should be similar to the result above)\n");
     printf("Roll   45 [deg]: %8.3lf [deg]\n", angles.roll * rad2deg);
     printf("Pitch: 30 [deg]: %8.3lf [deg]\n", angles.pitch * rad2deg);
     printf("Yaw:  -60 [deg]: %8.3lf [deg]\n", angles.yaw * rad2deg);
@@ -520,7 +494,7 @@ namespace sick_scan_xd
         3 Acceleration = 12 Bytes
         3 AngularVelocity = 12
         Magnetic Field = 12 Bytes
-        Orientatoin = 16 Bytes
+        Orientation = 16 Bytes
         TimeStamp = 4
         Sum: 12 + 12 + 12 + 16 + 4 = 56 Bytes
 
@@ -565,61 +539,27 @@ namespace sick_scan_xd
     static double lastYaw = 0.0;
 
     static bool firstTime = true;
-    /*
-    static int cnt = 0;
-    static u_int32_t timeStampSecBuffer[1000];
-    static u_int32_t timeStampNanoSecBuffer[1000];
-    static u_int32_t timeStampSecCorBuffer[1000];
-    static u_int32_t timeStampNanoSecCorBuffer[1000];
-    static u_int32_t imuTimeStamp[1000];
-    static int timeStampValid[1000];
-
-    int idx = cnt % 1000;
-    cnt++;
-
-    int dumpIdx = 500;
-    if (cnt == dumpIdx)
-    {
-        printf("TICK;TS_SEC;TS_NANO;TS;TS_CORR_SEC;TS_CORR_NANO;TS_CORR;TS_DIFF;TS_VALID\n");
-
-        for (int i = 0; i < dumpIdx; i++)
-        {
-            double tsDouble = timeStampSecBuffer[i] + 1E-9 * timeStampNanoSecBuffer[i];
-            double tsDoubleCorr = timeStampSecCorBuffer[i] + 1E-9 * timeStampNanoSecCorBuffer[i];
-            double tsDiff = tsDouble - tsDoubleCorr;
-            printf("%10u;%10u;%10u;%16.8lf;%10u;%10u;%16.8lf;%16.8lf;%d\n",
-                   imuTimeStamp[i],
-                   timeStampSecBuffer[i], timeStampNanoSecBuffer[i], tsDouble,
-                   timeStampSecCorBuffer[i], timeStampNanoSecCorBuffer[i], tsDoubleCorr, tsDiff, timeStampValid[i]);
-        }
-    }
-     */
+    int parseResult = 0;
     if (useBinaryProtocol)
     {
-      this->parseBinaryDatagram((char *) receiveBuffer, actual_length, &imuValue);
-
+      parseResult = this->parseBinaryDatagram((char *) receiveBuffer, actual_length, &imuValue);
     }
     else
     {
-      this->parseAsciiDatagram((char *) receiveBuffer, actual_length, &imuValue);
+      parseResult = this->parseAsciiDatagram((char *) receiveBuffer, actual_length, &imuValue);
     }
-    /*
-    timeStampSecBuffer[idx] = timeStamp.sec;
-    timeStampNanoSecBuffer[idx] = timeStamp.nsec;
-    imuTimeStamp[idx] = imuValue.TimeStamp();
-*/
+    if (parseResult != 0)
+    {
+      ROS_WARN_STREAM("## WARNING SickScanImu::parseDatagram(): invalid IMU datagram (" << actual_length << " byte) ignored");
+      return ExitSuccess; // continue with the next datagram
+    }
     uint32_t timeStampSec = (uint32_t)sec(timeStamp), timeStampNsec = (uint32_t)nsec(timeStamp);
     bool bRet = SoftwarePLL::instance().getCorrectedTimeStamp(timeStampSec, timeStampNsec,
                                                               (uint32_t) (imuValue.TimeStamp() & 0xFFFFFFFF));
     timeStamp = rosTime(timeStampSec, timeStampNsec);
-    /*
-    timeStampSecCorBuffer[idx] = timeStamp.sec;
-    timeStampNanoSecCorBuffer[idx] = timeStamp.nsec;
-    timeStampValid[idx] = bRet ? 1 : 0;
-    */
     imuMsg_.header.stamp = timeStamp;
     ROS_HEADER_SEQ(imuMsg_.header, 0);
-    imuMsg_.header.frame_id = commonPtr->config_.imu_frame_id; //
+    imuMsg_.header.frame_id = commonPtr->config_.imu_frame_id;
 
 
 
@@ -632,7 +572,7 @@ namespace sick_scan_xd
     double roll, pitch, yaw;
 
 #if 0
-    // due to problems compile tf.h against the bloom server we implent a bare bone conversion from
+    // due to problems compile tf.h against the bloom server we implement a bare bone conversion from
     // quaternion to euler following https://en.wikipedia.org/wiki/Conversion_between_quaternions_and_Euler_angles
     // include tf.h for testing it.
     tf::Quaternion qOrientation(
@@ -642,7 +582,7 @@ namespace sick_scan_xd
         imuMsg_.orientation.w);
     tf::Matrix3x3 m(qOrientation);
     m.getRPY(roll, pitch, yaw); // convert to roll pitch yaw and try to derive Angular Velocity from these values
-#else // barebone implementation without include tf.h
+#else // bare-bone implementation without include tf.h
     {
       struct Quaternion {
         double w, x, y, z;

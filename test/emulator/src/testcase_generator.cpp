@@ -228,7 +228,7 @@ sick_scan_xd::SickLocResultPortTestcaseMsg sick_scan_xd::TestcaseGenerator::crea
   // Set current position and orientation
   telegram_msg.telegram_payload.posex = (int32_t)(1000.0 * circle_radius * std::cos(circle_yaw));  // Position X of the vehicle on the map in cartesian global coordinates [mm]. Size: Int32 = 4 byte
   telegram_msg.telegram_payload.posey = (int32_t)(1000.0 * circle_radius * std::sin(circle_yaw));  // Position Y of the vehicle on the map in cartesian global coordinates [mm]. Size: Int32 = 4 byte
-  double orientation = sick_scan_xd::Utils::normalizeAngle(circle_yaw + M_PI_2);        // Orienation := circle_yaw + 90 degree
+  double orientation = sick_scan_xd::Utils::normalizeAngle(circle_yaw + M_PI_2);        // Orientation := circle_yaw + 90 degree
   telegram_msg.telegram_payload.poseyaw = (int32_t)(1000.0 * orientation * 180.0 / M_PI);          // Orientation (yaw) of the vehicle on the map [mdeg], range -180 to +180 deg assumed. Size: Int32 = 4 byte
   
   // Update telegram timestamps
@@ -252,11 +252,11 @@ sick_scan_xd::SickLocResultPortTestcaseMsg sick_scan_xd::TestcaseGenerator::crea
 }
 
 /*!
- * Creates and returns a synthetical cola response to a cola command request.
+ * Creates and returns a synthetic cola response to a cola command request.
  * Note: Just a few cola responses are implemented for test purposes, f.e. responses to "LocRequestTimestamp".
  * By default, a response: "sAN <command_name>" without any parameter is returned (sAN: Response to sMN)
  * @param[in] cola_request Cola request from client
- * @return Synthetical cola response from server
+ * @return Synthetic cola response from server
  */
 sick_scan_xd::SickLocColaTelegramMsg sick_scan_xd::TestcaseGenerator::createColaResponse(const sick_scan_xd::SickLocColaTelegramMsg & cola_request, const std::string& scanner_type)
 {
@@ -546,7 +546,7 @@ sick_scan_xd::SickLocColaTelegramMsg sick_scan_xd::TestcaseGenerator::createCola
     }
   }
 
-  // Generate a synthetical response to LocRequestTimestamp requests: "sAN LocRequestTimestamp <timestamp>" with uint32_t timestamp in hex and ms
+  // Generate a synthetic response to LocRequestTimestamp requests: "sAN LocRequestTimestamp <timestamp>" with uint32_t timestamp in hex and ms
   if(cola_request.command_type == sick_scan_xd::ColaParser::sMN && cola_request.command_name == "LocRequestTimestamp")
   {
     static sick_scan_xd::UniformRandomInteger time_jitter_network_ms(0, 2);

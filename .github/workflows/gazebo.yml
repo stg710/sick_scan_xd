@@ -1,0 +1,41 @@
+# Loads the URDF models into Gazebo Sim, without a display and without a GPU.
+name: Gazebo
+on:
+  pull_request: # all target branches, including stacked pull requests
+  push:
+    branches: [develop]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gazebo-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulation:
+    name: Gazebo models (${{ matrix.distro }})
+    runs-on: ubuntu-24.04
+    container: ros:${{ matrix.distro }}-ros-base
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [jazzy, lyrical]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Install Gazebo
+        run: |
+          apt-get update
+          apt-get upgrade -y
+          apt-get install -y "ros-$ROS_DISTRO-xacro" "ros-$ROS_DISTRO-gz-sim-vendor" libegl1 libegl-mesa0 libgl1-mesa-dri
+      - name: Test the models
+        run: |
+          # shellcheck disable=SC1090
+          source /opt/ros/"$ROS_DISTRO"/setup.bash
+          gz sim --versions
+          timeout -k 5 300 python3 test/python/gazebo_test.py

@@ -42,9 +42,7 @@ namespace sick_scansegment_xd
     class UdpReceiverSocketImpl;
 
     /*
-     * @brief class UdpReceiver receives msgpack raw data by udp.
-     * It implements a udp client, connects to multiScan136 (or any other udp-) sender,
-     * receives and buffers msgpack raw data.
+     * @brief class UdpPoster sends a request by udp and waits for the response.
      */
     class UdpPoster
     {
@@ -83,9 +81,9 @@ namespace sick_scansegment_xd
     private:
 
         /*
-         * Member data to run a udp receiver
+         * Member data to send and receive udp messages
          */
-        std::string m_ip; // ip address of a multiScan136 to to send upd messages.
+        std::string m_ip; // ip address of a multiScan136 to send udp messages.
         int m_port;       // udp port to send and receive
         UdpSenderSocketImpl* m_sender_impl;     // implementation of the udp sender socket
         UdpReceiverSocketImpl* m_receiver_impl; // implementation of the udp receiver socket

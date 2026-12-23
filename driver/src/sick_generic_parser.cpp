@@ -197,7 +197,7 @@ namespace sick_scan_xd
 
   /*!
   \brief Set angular resolution in degrees
-  \param _res resolution in degress (NOT rad) between each shot
+  \param _res resolution in degrees (NOT rad) between each shot
   \sa getAngularDegreeResolution
   */
   void ScannerBasicParam::setAngularDegreeResolution(double _res)
@@ -206,9 +206,9 @@ namespace sick_scan_xd
   }
 
   /*!
-  \brief Get angular resolution in degress
+  \brief Get angular resolution in degrees
 
-  \return angle resolution in degress (NOT rad) between each shot
+  \return angle resolution in degrees (NOT rad) between each shot
   */
   double ScannerBasicParam::getAngularDegreeResolution(void)
   {
@@ -377,7 +377,7 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
 
   /*!
   \brief flag to mark the device uses the safety scanner password
-  \reutrn Bool true for safety password false for normal password
+  \return Bool true for safety password false for normal password
   \sa getUseSafetyPasWD
   */
   bool ScannerBasicParam::getUseSafetyPasWD()
@@ -479,7 +479,7 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
   }
 
   /*!
-\brief Prama for encoder mode
+\brief Parameter for encoder mode
 \param _EncoderMode: -1 Use for Scanners WO Encoder 00 disabled 01 single increment 02 direction recognition phase 03 direction recognition level
 \sa setEncoderMode
 */
@@ -576,7 +576,7 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
         basicParams[i].setNumberOfMaximumEchos(3);
         basicParams[i].setNumberOfLayers(4);
         basicParams[i].setNumberOfShots(1101);
-        basicParams[i].setAngularDegreeResolution(1.00);  // 0.25° wurde nicht unterstuetzt. (SFA 4)
+        basicParams[i].setAngularDegreeResolution(1.00);  // 0.25° is not supported
         basicParams[i].setElevationDegreeResolution(0.0); // in [degree]
         basicParams[i].setExpectedFrequency(50.0);
         basicParams[i].setUseBinaryProtocol(true);
@@ -762,7 +762,7 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
         basicParams[i].setRectEvalFieldAngleRefPointOffsetRad((float)(-45 * M_PI / 180.0));
         basicParams[i].setUseScancfgList(false);
         basicParams[i].setUseWriteOutputRanges(true); // default: use "sWN LMPoutputRange" if scan configuration not set by ScanCfgList-entry
-        basicParams[i].setWaitForReady(true); // changed from false to true, see comment in sick_lms1xx.launch
+        basicParams[i].setWaitForReady(true);
         basicParams[i].setFREchoFilterAvailable(false);
         basicParams[i].setScandatacfgAzimuthTableSupported(false);
       }
@@ -916,7 +916,7 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
   \param expected_number_of_data: Warning, if the number of found entries does not correspond to this entries
   \param distNum: Number of found DIST-entries
   \param rssiNum: Number of found RSSI-entries
-  \param distVal: parsed istance values
+  \param distVal: parsed distance values
   \param rssiVal: parsed RSSI-values
   \param distMask: Bit-Masking holds the information of found DIST-entries (e.g. DIST1 -> Bit 0, DIST2 -> BIT 1 and so on)
   \return Errorcode
@@ -953,7 +953,7 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
           distFnd = true;
           distNum++;
           int distId = -1;
-          if (1 == sscanf(fields[offset], "DIST%d", &distId))
+          if (1 == sscanf(fields[offset], "DIST%d", &distId) && distId >= 1 && distId <= 9)
           {
             distMask |= (1 << (distId - 1)); // set bit regarding to id
           }
@@ -980,12 +980,17 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
           return ExitError;
         }
         offset++;
+        if (fields.size() - (size_t)offset < (size_t)number_of_data)
+        {
+          ROS_WARN("Missing RSSI or DIST data");
+          return ExitError;
+        }
         // Here is the first value
         for (int i = 0; i < number_of_data; i++)
         {
           if (distFnd)
           {
-            unsigned short iRange;
+            unsigned short iRange = 0;
             float range;
             sscanf(fields[offset + i], "%hx", &iRange);
             range = iRange / 1000.0f;
@@ -993,7 +998,7 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
           }
           else
           {
-            unsigned short iRSSI;
+            unsigned short iRSSI = 0;
             sscanf(fields[offset + i], "%hx", &iRSSI);
             rssiVal.push_back((float) iRSSI);
           }
@@ -1002,7 +1007,7 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
       }
       else
       {
-        offset++; // necessary????
+        offset++;
       }
     } while (offset < (int) fields.size());
 
@@ -1052,7 +1057,6 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
   int SickGenericParser::parse_datagram(char *datagram, size_t datagram_length, SickScanConfig &config,
                                         ros_sensor_msgs::LaserScan &msg, int &numEchos, int &echoMask)
   {
-    // echoMask introduced to get a workaround for cfg bug using MRS1104
     bool dumpData = false;
     int verboseLevel = 0; // for low level debugging only
 
@@ -1065,22 +1069,18 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
     std::vector<char *> fields;
     fields.reserve(datagram_length / 2);
 
-    // ----- only for debug output
-    std::vector<char> datagram_copy_vec;
-    datagram_copy_vec.resize(datagram_length + 1); // to avoid using malloc. destructor frees allocated mem.
-    char *datagram_copy = &(datagram_copy_vec[0]);
+    // Zero terminated copy, modified by strtok
+    std::vector<char> datagram_copy(datagram, datagram + datagram_length);
+    datagram_copy.push_back('\0');
 
     if (verboseLevel > 0)
     {
       sick_scan_xd::SickScanCommon::dumpDatagramForDebugging((unsigned char *)datagram, datagram_length, true);
     }
 
-    strncpy(datagram_copy, datagram, datagram_length); // datagram will be changed by strtok
-    datagram_copy[datagram_length] = 0;
-
     // ----- tokenize
     count = 0;
-    cur_field = strtok(datagram, " ");
+    cur_field = strtok(datagram_copy.data(), " ");
 
     while (cur_field != NULL)
     {
@@ -1096,7 +1096,7 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
 
     if (verboseLevel > 0)
     {
-      sick_scan_xd::SickScanCommon::dumpDatagramForDebugging((unsigned char *)fields.data(), fields.size(), true);
+      ROS_INFO_STREAM("SickGenericParser::parse_datagram(): " << count << " fields");
     }
 
     // Validate header. Total number of tokens is highly unreliable as this may
@@ -1106,26 +1106,22 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
     {
       ROS_WARN_STREAM("received less fields than minimum fields (actual: " << (int)count << ", minimum: " << (int)HEADER_FIELDS << "), ignoring scan\n");
       ROS_WARN_STREAM("are you using the correct node? (124 --> sick_tim310_1130000m01, > 33 --> sick_tim551_2050001, 580 --> sick_tim310s01, 592 --> sick_tim310)\n");
-      // ROS_DEBUG("received message was: %s", datagram_copy);
       return ExitError;
     }
 
     if (basicParams[scannerIdx].getNumberOfLayers() == 1)
     {
-      if (strcmp(fields[15], "0"))
+      if (strcmp(fields[15], "0") != 0)
       {
           ROS_WARN_STREAM("Field 15 of received data is not equal to 0 (" << std::string(fields[15]) << "). Unexpected data, ignoring scan\n");
         return ExitError;
       }
     }
-    else // fields[15] enthält keine "0"
+    else // fields[15] is not "0"
     {
-
       //other layers are here on alternate values
-      // ROS_WARN("Field 15 of received data is not equal to 0 (%s). Unexpected data, ignoring scan", fields[15]);
-      // return ExitError;
     }
-    if (strcmp(fields[20], "DIST1"))
+    if (strcmp(fields[20], "DIST1") != 0)
     {
       ROS_WARN_STREAM("Field 20 of received data is not equal to DIST1i (" << std::string(fields[20]) << "). Unexpected data, ignoring scan\n");
       return ExitError;
@@ -1176,9 +1172,9 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
         return ExitError;
       }
 
-      if (strcmp(fields[rssi_idx], "RSSI1"))
+      if (strcmp(fields[rssi_idx], "RSSI1") != 0)
       {
-        ROS_WARN_STREAM("Field " << rssi_idx + 1 << " of received data is not equal to RSSI1 (" << fields[rssi_idx + 1] << "). Unexpected data, ignoring scan");
+        ROS_WARN_STREAM("Field " << rssi_idx + 1 << " of received data is not equal to RSSI1 (" << fields[rssi_idx] << "). Unexpected data, ignoring scan");
       }
     }
 
@@ -1190,8 +1186,6 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
     }
     // ----- read fields into msg
     msg.header.frame_id = config.frame_id;
-    // evtl. debug stream benutzen
-    // ROS_DEBUG("publishing with frame_id %s", config.frame_id.c_str());
 
     rosTime start_time = rosTimeNow(); // will be adjusted in the end
 
@@ -1215,15 +1209,15 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
     // 15: Reserved Byte A (0)
 
     // 16: Scanning Frequency (5DC)
-    unsigned short scanning_freq = -1;
+    unsigned short scanning_freq = 0;
     sscanf(fields[16], "%hx", &scanning_freq);
-    msg.scan_time = 1.0f / (scanning_freq / 100.0f);
+    msg.scan_time = (scanning_freq > 0) ? (1.0f / (scanning_freq / 100.0f)) : 0.0f;
     // ROS_DEBUG("hex: %s, scanning_freq: %d, scan_time: %f", fields[16], scanning_freq, msg.scan_time);
 
     // 17: Measurement Frequency (36)
-    unsigned short measurement_freq = -1;
+    unsigned short measurement_freq = 0;
     sscanf(fields[17], "%hx", &measurement_freq);
-    msg.time_increment = 1.0f / (measurement_freq * 100.0f);
+    msg.time_increment = (measurement_freq > 0) ? (1.0f / (measurement_freq * 100.0f)) : 0.0f;
     if (override_time_increment_ > 0.0)
     {
       // Some lasers may report incorrect measurement frequency
@@ -1236,12 +1230,7 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
     // 20: Measured data contents (DIST1)
 
     // 21: Scaling factor (3F800000)
-    // ignored for now (is always 1.0):
-    //      unsigned int scaling_factor_int = -1;
-    //      sscanf(fields[21], "%x", &scaling_factor_int);
-    //
-    //      float scaling_factor = reinterpret_cast<float&>(scaling_factor_int);
-    //      // ROS_DEBUG("hex: %s, scaling_factor_int: %d, scaling_factor: %f", fields[21], scaling_factor_int, scaling_factor);
+    // not evaluated (always 1.0)
 
     // 22: Scaling offset (00000000) -- always 0
     // 23: Starting angle (FFF92230)
@@ -1269,7 +1258,10 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
     int rssiNum = 0;
 
 
-    checkForDistAndRSSI(fields, number_of_data, distNum, rssiNum, msg.ranges, msg.intensities, echoMask);
+    if (checkForDistAndRSSI(fields, number_of_data, distNum, rssiNum, msg.ranges, msg.intensities, echoMask) != ExitSuccess)
+    {
+      return ExitError;
+    }
     if (config.intensity)
     {
       if (rssiNum > 0)
@@ -1295,9 +1287,9 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
 
     if (basicParams[scannerIdx].getNumberOfLayers() > 1)
     {
-      char szDummy[255] = {0};
-      sprintf(szDummy, "%s_%+04d", config.frame_id.c_str(), layer); // msg.header.seq := layer
-      msg.header.frame_id = szDummy;
+      char szDummy[32] = {0};
+      snprintf(szDummy, sizeof(szDummy), "_%+04d", (int)layer); // msg.header.seq := layer
+      msg.header.frame_id = config.frame_id + szDummy;
     }
     // ----- adjust start time
     // - last scan point = now  ==>  first scan point = now - number_of_data * time increment

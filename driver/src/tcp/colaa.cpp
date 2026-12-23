@@ -22,7 +22,7 @@ namespace colaa
 {
 
 //
-// Konvertiert ein ASCII-Zeichen (= Hex-Wert-Nibble oder Ziffer) in seinen Zahlenwert.
+// Converts an ASCII character (= hex nibble or digit) to its numeric value.
 //
 UINT16 getValueOfChar(UINT8 c)
 {
@@ -38,7 +38,7 @@ UINT16 getValueOfChar(UINT8 c)
 	}
 	else
 	{
-		// Keine HEX-Ziffer
+		// Not a hex digit
 		throw std::out_of_range("Unknown character where 0..9 or A..F was expected: '" + std::string(c, 1) + "'");
 	}
 
@@ -46,7 +46,7 @@ UINT16 getValueOfChar(UINT8 c)
 }
 
 //
-// Konvertiere ein Hex-Nibble (0..F) nach ASCII.
+// Converts a hex nibble (0..F) to ASCII.
 //
 // Return value: UINT8 (= Char)
 //
@@ -73,21 +73,21 @@ UINT8 nibbleToAscii(UINT8 value)
 
 
 /**
- * Erzeuge den zu sendenden Kommandostring, inklusive sog. "23-Frame".
- * Der String wird im CoLa-A Format erzeugt und im Puffer abgelegt.
- * sendBuffer = Ziel-Puffer fuer die erzeugten Daten
- * cmdBuffer = Quelle-Puffer mit den Kommandodaten, aber ohne 23-Frame
- * len = Zeiger auf Laenge des cmdBuffer; bei Rueckgabe Laenge des sendBuffers.
+ * Creates the command string to send, including the "23 frame" (STX = 0x02, ETX = 0x03).
+ * The string is created in CoLa-A format and stored in the buffer.
+ * sendBuffer = destination buffer for the created data
+ * cmdBuffer = source buffer with the command data, without the 23 frame
+ * len = pointer to the length of cmdBuffer; on return the length of sendBuffer.
  */
 void addFrameToBuffer(UINT8* sendBuffer, UINT8* cmdBuffer, UINT16* len)
 {
 	UINT16 pos = 0;
 
-	// Beginne mit dem 23-Frame-Header
+	// Start with the 23 frame header
 	sendBuffer[pos++] = 0x02;
 	sendBuffer[pos++] = 's';
 
-	// Nun das Kommando
+	// Now the command
 	memcpy(&(sendBuffer[pos]), cmdBuffer, *len);
 	pos += *len;
 
@@ -96,15 +96,15 @@ void addFrameToBuffer(UINT8* sendBuffer, UINT8* cmdBuffer, UINT16* len)
 //		sendBuffer[pos++] = cmdBuffer[i];
 //	}
 
-	// Schliesse den 23-Frame ab
+	// Close the 23 frame
 	sendBuffer[pos++] = 0x03;
 
-	// Fertig!
+	// Done
 	*len = pos;
 }
 /**
- * Schreibe den UINT8-Wert als ASCII-HEX-String in den Puffer.
- * Es werden 1 bis 2 Bytes geschrieben.
+ * Writes the UINT8 value to the buffer as an ASCII hex string.
+ * 1 to 2 bytes are written.
  *
  * Return value: #Bytes
  */
@@ -117,8 +117,8 @@ UINT16 addUINT8ToBuffer(UINT8* buffer, UINT8 value)
 	return len;
 }
 /**
- * Schreibe den UINT16-Wert als ASCII-HEX-String in den Puffer.
- * Es werden 1 bis 4 Bytes (die 4 Nibbles) geschrieben.
+ * Writes the UINT16 value to the buffer as an ASCII hex string.
+ * 1 to 4 bytes (the 4 nibbles) are written.
  *
  * Return value: #Bytes
  */
@@ -132,18 +132,18 @@ UINT16 addUINT16ToBuffer(UINT8* buffer, UINT16 value)
 }
 
 /**
- * Int8-Wert in den Puffer schreiben (als Text).
+ * Writes an INT8 value to the buffer (as text).
  *
- * Return value: Laenge des hinzugefuegten Strings
+ * Return value: length of the added string
  */
 UINT16 addINT8ToBuffer(UINT8* buffer, INT8 value)
 {
-	UINT16 stellenwert;
+	UINT16 placeValue;
 	UINT8 c;
 	UINT16 pos = 0;
 	bool firstZero = true;
 
-	// Vorzeichen
+	// sign
 	if (value < 0)
 	{
 		buffer[pos++] = '-';
@@ -154,33 +154,33 @@ UINT16 addINT8ToBuffer(UINT8* buffer, INT8 value)
 		buffer[pos++] = '+';
 	}
 
-	// Dezimal-Konversion
-	stellenwert = 100;
+	// Decimal conversion
+	placeValue = 100;
 
-	while (stellenwert > 0)
+	while (placeValue > 0)
 	{
-		c = value / stellenwert;
-		if ((c != 0) || (firstZero == false) || (stellenwert == 1))
+		c = value / placeValue;
+		if ((c != 0) || (firstZero == false) || (placeValue == 1))
 		{
-			// Ziffer schreiben
+			// Write the digit
 			buffer[pos++] = ('0' + c);
 		}
 		if (c != 0)
 		{
-			// Wert != 0, d.h. ab jetzt auch jede 0 schreiben
+			// Value != 0, i.e. write every 0 from now on
 			firstZero = false;
 		}
-		value -= c * stellenwert;
-		stellenwert /= 10;
+		value -= c * placeValue;
+		placeValue /= 10;
 	}
 
 	return pos;
 }
 /**
- * Int32-Wert in den Puffer schreiben (als Text).
- * Wird erstmal als HEX-Wert geschrieben...
+ * Writes an INT32 value to the buffer (as text).
+ * The value is written as a hex value.
  *
- * Return value: Laenge des hinzugefuegten Strings
+ * Return value: length of the added string
  */
 UINT16 addINT32ToBuffer(UINT8* buffer, INT32 value)
 {
@@ -192,14 +192,14 @@ UINT16 addINT32ToBuffer(UINT8* buffer, INT32 value)
 }
 
 /**
- * Schreibe den UINT32-Wert als ASCII-HEX-String in den Puffer.
- * Es werden 1 bis 8 Bytes geschrieben, je nach Zahlenwert.
+ * Writes the UINT32 value to the buffer as an ASCII hex string.
+ * 1 to 8 bytes are written, depending on the value.
  *
  * Return value: #Bytes
  */
 UINT16 addUINT32ToBuffer(UINT8* buffer, UINT32 value)
 {
-	// Alle Nibbles durchgehen
+	// Loop over all nibbles
 	bool firstZero = true;
 	UINT16 pos = 0;
 	UINT8 nibble;
@@ -217,15 +217,15 @@ UINT16 addUINT32ToBuffer(UINT8* buffer, UINT32 value)
 	return pos;
 }
 /**
- * Fuegt den Text in den Puffer ein (Kopie!).
+ * Copies the text into the buffer.
  *
- * Return: Anzahl eingefuegte Zeichen.
+ * Return: number of inserted characters.
  */
 UINT16 addStringToBuffer(UINT8* buffer, const std::string& text)
 {
 	UINT16 len = (UINT16)text.length();
 
-	// Kopiere den String
+	// Copy the string
 	strcpy ((char*)buffer, text.c_str());
 
 	return len;
@@ -239,34 +239,34 @@ UINT16 detail::writeToBuffer(BYTE* buffer, double value)
 }
 
 /**
- * Isoliere das naechste String-Token. Es geht bis zu naechsten
- * Leerzeichen; fuehrende Leerzeichen werden entfernt.
- * Der Ursprungs-String wird um das Token gekuerzt.
+ * Extracts the next string token. It ends at the next
+ * space; leading spaces are removed.
+ * The token is removed from the original string.
  */
 std::string getNextStringToken(std::string* rxData)
 {
 	typedef std::string::size_type size_type;
 
-	// Token finden
-	size_type tokenStart = rxData->find_first_not_of(' ');	// Fuehrende Spaces loeschen
-	size_type tokenEnd = rxData->find(' ', tokenStart);		// Folgendes Space finden
+	// Find the token
+	size_type tokenStart = rxData->find_first_not_of(' ');	// Remove leading spaces
+	size_type tokenEnd = rxData->find(' ', tokenStart);		// Find the next space
 	size_type tokenLength = tokenEnd - tokenStart;
 
-	// Token ausschneiden
+	// Cut out the token
 	std::string token = rxData->substr(tokenStart, tokenLength);
 
-	// Eingangsstring kuerzen
+	// Shorten the input string
 	*rxData = rxData->substr(tokenEnd + 1);
 
-	// Rueckgabe des Token
+	// Return the token
 	return token;
 }
 
 
 /**
- * Isoliere das naechste String-Token. Es geht bis zu naechsten
- * Leerzeichen; fuehrende Leerzeichen werden entfernt.
- * Der Ursprungs-Buffer bleibt erhalten!
+ * Extracts the next string token. It ends at the next
+ * space; leading spaces are removed.
+ * The original buffer is not modified.
  */
 std::string getNextStringToken(UINT8* rxData)
 {
@@ -275,7 +275,7 @@ std::string getNextStringToken(UINT8* rxData)
 	UINT16 pos = 0;
 	std::string token;
 	
-	// Fuehrende Spaces entfernen
+	// Remove leading spaces
 	while (rxData[pos] != 0x00)
 	{
 		if (rxData[pos] != ' ')
@@ -285,11 +285,11 @@ std::string getNextStringToken(UINT8* rxData)
 		pos++;
 	}
 	
-	// Etwas Gueltiges gefunden?
+	// Found something valid?
 	if (rxData[pos] != 0x00)
 	{
-		// start zeigt auf etwas gueltiges.
-		// So lange weiter fuellen, bis das Ende erreicht ist.
+		// start points to something valid.
+		// Continue until the end is reached.
 		while ((rxData[pos] != 0x00) && (rxData[pos] != ' '))
 		{
 			token += rxData[pos];
@@ -297,7 +297,7 @@ std::string getNextStringToken(UINT8* rxData)
 		}
 	}
 
-	// Rueckgabe des Token
+	// Return the token
 	return token;
 }
 
@@ -326,8 +326,8 @@ bool GetNibble(unsigned char data, unsigned char& rNibble)
 }
 
 /**
- * Lese eine Real-Zahl aus dem Empfangspuffer.
- * Im Fehlerfall wird NaN zurueckgegeben.
+ * Reads a real number from the receive buffer.
+ * Returns NaN in case of an error.
  */
 double decodeReal(std::string* rxData)
 {
@@ -377,8 +377,8 @@ double decodeReal(std::string* rxData)
 }
 
 /**
- * Lese eine Real-Zahl aus dem Empfangspuffer.
- * Im Fehlerfall wird NaN zurueckgegeben.
+ * Reads a real number from the receive buffer.
+ * Returns NaN in case of an error.
  */
 double decodeReal(const std::string& rxData)
 {
@@ -395,7 +395,7 @@ double decodeReal(const std::string& rxData)
 		else
 		{
 			// HEX
-			// TODO: Simple conversion working only for fixed size
+			// IEEE 754 single precision, 8 hex digits
 			union
 			{
 				float f;
@@ -429,7 +429,7 @@ double decodeReal(const std::string& rxData)
 
 
 /**
- * Lese einen UINT32-Wert aus dem Empfangspuffer.
+ * Reads a UINT32 value from the receive buffer.
  */
 UINT32 decodeUINT32(std::string* rxData)
 {
@@ -439,23 +439,23 @@ UINT32 decodeUINT32(std::string* rxData)
 	UINT32 baseFactor = 10;
 	UINT16 digits;
 
-	// Zahlen-String extrahieren
+	// Extract the number string
 	std::string number = colaa::getNextStringToken(rxData);
 
 	if (number.at(0) == '+')
 	{
-		// Dezimalzahl
+		// Decimal number
 		baseFactor = 10;
 		number = number.substr(1);
 	}
 	else
 	{
-		// Hexadezimalzahl
+		// Hexadecimal number
 		baseFactor = 16;
 	}
 	digits = (UINT16)number.length();
 
-	// Extrahiere die Zahl, letzte Stelle zuerst
+	// Extract the number, last digit first
 	for (INT16 d = digits - 1; d >= 0; d -= 1)
 	{
 		tempVal = colaa::getValueOfChar(number.at(d));
@@ -467,7 +467,7 @@ UINT32 decodeUINT32(std::string* rxData)
 }
 
 /**
- * Lese einen INT16-Wert aus dem Empfangspuffer.
+ * Reads an INT16 value from the receive buffer.
  */
 INT16 decodeINT16(std::string* rxData)
 {
@@ -477,43 +477,43 @@ INT16 decodeINT16(std::string* rxData)
 }
 
 /**
- * Lese einen INT-Wert aus dem Empfangspuffer.
- * Ergebnis ist ein INT32-Wert.
+ * Reads an INT value from the receive buffer.
+ * The result is an INT32 value.
  */
 INT32 decodeINT32(std::string* rxData)
 {
 	INT32 value = 0;
 	INT32 tempVal;
 	INT32 factor = 1;
-	INT32 baseFactor = 10;	// 10 = dez, 16 = hex
-	INT32 sign = 1;		// 1 oder -1
+	INT32 baseFactor = 10;	// 10 = decimal, 16 = hex
+	INT32 sign = 1;		// 1 or -1
 	UINT16 digits;
 
-	// Zahlen-String extrahieren
+	// Extract the number string
 	std::string number = colaa::getNextStringToken(rxData);
 
-	// Unterscheidung Pos/Neg/Hex
+	// Distinguish positive, negative and hex
 	if (number.at(0) == '+')
 	{
-		// pos. Dezimalzahl
-		number = number.substr(1);	// Vorzeichen abschneiden
+		// positive decimal number
+		number = number.substr(1);	// Remove the sign
 	}
 	else if (number.at(0) == '-')
 	{
-		// neg. Dezimalzahl
-		sign = -1;					// Neg. Vorzeichen
-		number = number.substr(1);	// Vorzeichen abschneiden
+		// negative decimal number
+		sign = -1;					// Negative sign
+		number = number.substr(1);	// Remove the sign
 	}
 	else
 	{
-		// Hexadezimalzahl
+		// Hexadecimal number
 		baseFactor = 16;			// Hex.
 	}
 
-	// Anzahl Ziffern
+	// Number of digits
 	digits = (UINT16)number.length();
 
-	// Extrahiere die Zahl, letzte Stelle zuerst
+	// Extract the number, last digit first
 	for (INT16 d = digits - 1; d >= 0; d -= 1)
 	{
 		tempVal = colaa::getValueOfChar(number.at(d));
@@ -521,7 +521,7 @@ INT32 decodeINT32(std::string* rxData)
 		factor *= baseFactor;
 	}
 
-	// Vorzeichen einbauen
+	// Apply the sign
 	value *= sign;
 
 	return value;
@@ -529,7 +529,7 @@ INT32 decodeINT32(std::string* rxData)
 
 
 /**
- * Lese einen INT16-Wert aus dem Empfangspuffer.
+ * Reads an INT16 value from the receive buffer.
  */
 INT16 decodeINT16(const std::string& rxData)
 {
@@ -539,46 +539,46 @@ INT16 decodeINT16(const std::string& rxData)
 }
 
 /**
- * Lese einen INT-Wert aus dem Empfangspuffer.
- * Ergebnis ist ein INT32-Wert.
+ * Reads an INT value from the receive buffer.
+ * The result is an INT32 value.
  */
 INT32 decodeINT32(const std::string& rxData)
 {
 	INT32 value = 0;
 	INT32 tempVal;
 	INT32 factor = 1;
-	INT32 baseFactor = 10;	// 10 = dez, 16 = hex
-	INT32 sign = 1;		// 1 oder -1
+	INT32 baseFactor = 10;	// 10 = decimal, 16 = hex
+	INT32 sign = 1;		// 1 or -1
 	UINT16 digits;
 	UINT16 offset = 0;
 
-	// Zahlen-String extrahieren
+	// Extract the number string
 	const std::string number = rxData;
 
-	// Unterscheidung Pos/Neg/Hex
+	// Distinguish positive, negative and hex
 	if (number.at(0) == '+')
 	{
-		// pos. Dezimalzahl
-//		number = number.substr(1);	// Vorzeichen abschneiden
+		// positive decimal number
+//		number = number.substr(1);	// Remove the sign
 		offset = 1;
 	}
 	else if (number.at(0) == '-')
 	{
-		// neg. Dezimalzahl
-		sign = -1;					// Neg. Vorzeichen
-//		number = number.substr(1);	// Vorzeichen abschneiden
+		// negative decimal number
+		sign = -1;					// Negative sign
+//		number = number.substr(1);	// Remove the sign
 		offset = 1;
 	}
 	else
 	{
-		// Hexadezimalzahl
+		// Hexadecimal number
 		baseFactor = 16;			// Hex.
 	}
 
-	// Anzahl Ziffern
+	// Number of digits
 	digits = (UINT16)number.length();
 
-	// Extrahiere die Zahl, letzte Stelle zuerst
+	// Extract the number, last digit first
 	for (INT16 d = digits - 1; d >= offset; d -= 1)
 	{
 		tempVal = colaa::getValueOfChar(number.at(d));
@@ -586,7 +586,7 @@ INT32 decodeINT32(const std::string& rxData)
 		factor *= baseFactor;
 	}
 
-	// Vorzeichen einbauen
+	// Apply the sign
 	value *= sign;
 
 	return value;
@@ -594,27 +594,27 @@ INT32 decodeINT32(const std::string& rxData)
 
 
 /**
- * Lese einen String aus dem Empfangspuffer. Der Empfangspuffer wird anschliessend
- * um die Stringlaenge + 1 Zeichen (Trenn-Leerzeichen) gekuerzt.
+ * Reads a string from the receive buffer. The receive buffer is then
+ * shortened by the string length + 1 character (separating space).
  *
- * Ist der Parameter len = 0 (oder fehlt ganz), dann wird der naechste verfuegbare String
- * ausgelesen. Ist len > 0, dann werden genau len Zeichen gelesen.
+ * If len is 0 (or omitted), the next available string is read.
+ * If len > 0, exactly len characters are read.
  */
 std::string decodeString(std::string* rxData, UINT16 len)
 {
 	std::string text;
 
-	// String extrahieren
+	// Extract the string
 	if (len == 0)
 	{
-		// Keine spezielle Laenge gewuenscht.
+		// No specific length requested.
 		text = colaa::getNextStringToken(rxData);
 	}
 	else
 	{
-		// String bekannter Laenge ausschneiden
+		// Cut out a string of known length
 		text = rxData->substr(0, len);
-		// Eingangsstring kuerzen
+		// Shorten the input string
 		*rxData = rxData->substr(len + 1);
 	}
 
@@ -622,7 +622,7 @@ std::string decodeString(std::string* rxData, UINT16 len)
 }
 
 //
-// Lese einen UINT16-Wert aus dem Empfangspuffer.
+// Reads a UINT16 value from the receive buffer.
 //
 UINT16 decodeUINT16(BYTE* buffer)
 {
@@ -631,7 +631,7 @@ UINT16 decodeUINT16(BYTE* buffer)
 }
 
 //
-// Lese einen UINT16-Wert aus dem Empfangspuffer.
+// Reads a UINT16 value from the receive buffer.
 //
 UINT16 decodeUINT16(std::string* rxData)
 {
@@ -644,7 +644,7 @@ UINT16 decodeUINT16(std::string* rxData)
 }
 
 /**
- * Lese einen UINT8-Wert aus dem Empfangspuffer.
+ * Reads a UINT8 value from the receive buffer.
  */
 UINT8 decodeUINT8(std::string* rxData)
 {
@@ -657,7 +657,7 @@ UINT8 decodeUINT8(std::string* rxData)
 }
 
 /**
- * Lese einen UINT16-Wert aus dem Empfangspuffer.
+ * Reads a UINT16 value from the receive buffer.
  */
 UINT16 decodeUINT16(const std::string& rxData)
 {
@@ -670,7 +670,7 @@ UINT16 decodeUINT16(const std::string& rxData)
 }
 
 /**
- * Lese einen UINT8-Wert aus dem Empfangspuffer.
+ * Reads a UINT8 value from the receive buffer.
  */
 UINT8 decodeUINT8(const std::string& rxData)
 {
@@ -683,39 +683,39 @@ UINT8 decodeUINT8(const std::string& rxData)
 }
 
 /**
- * Lese einen INT-Wert aus dem Empfangspuffer.
- * Es wird vorausgesetzt, dass der übergebene String nur den Token für die Zahl enthält.
- * Ergebnis ist ein INT32-Wert.
+ * Reads an INT value from the receive buffer.
+ * The string must contain only the token of the number.
+ * The result is an INT32 value.
  */
 UINT32 decodeUINT32(const std::string& rxData)
 {
 	UINT32 value = 0;
 	UINT32 factor = 1;
 	UINT32 tempVal;
-	UINT32 baseFactor = 10;	// 10 = dez, 16 = hex
+	UINT32 baseFactor = 10;	// 10 = decimal, 16 = hex
 	UINT16 digits;
 	UINT16 offset = 0;
 
-	// Zahlen-String extrahieren
+	// Extract the number string
 	const std::string& number = rxData;
 
-	// Unterscheidung Pos/Neg/Hex
+	// Distinguish positive, negative and hex
 	if (number.at(0) == '+')
 	{
-		// pos. Dezimalzahl
-//		number = number.substr(1);	// Vorzeichen abschneiden
+		// positive decimal number
+//		number = number.substr(1);	// Remove the sign
 		offset = 1;
 	}
 	else
 	{
-		// Hexadezimalzahl
+		// Hexadecimal number
 		baseFactor = 16;			// Hex.
 	}
 
-	// Anzahl Ziffern
+	// Number of digits
 	digits = (UINT16)number.length();
 
-	// Extrahiere die Zahl, letzte Stelle zuerst
+	// Extract the number, last digit first
 	for (INT16 d = digits - 1; d >= offset; d -= 1)
 	{
 		tempVal = colaa::getValueOfChar(number.at(d));
@@ -727,17 +727,17 @@ UINT32 decodeUINT32(const std::string& rxData)
 }
 
 /**
- * Lese ein XByte-Array bekannter Laenge (1..4 Bytes) und verpacke es als UINT32-Wert.
- * Das 1. empfangene Byte steht in den unteren 8 Bit des Ergebniswerts, usw.
+ * Reads an XByte array of known length (1..4 bytes) and packs it into a UINT32 value.
+ * The first received byte is stored in the lower 8 bits of the result, and so on.
  *
- * len = Anzahl der Bytes (= Array-Elemente)
+ * len = number of bytes (= array elements)
  */
 UINT32 decodeXByte(std::string* rxData, UINT16 len)
 {
 	UINT32 value;
 	UINT32 result = 0;
 
-	assert (len < 5);	// Wir koennen nur bis zu 4 Bytes in einen UINT32 packen
+	assert (len < 5);	// A UINT32 holds at most 4 bytes
 
 	for (UINT16 i = 0; i < len; i++)
 	{
@@ -749,50 +749,10 @@ UINT32 decodeXByte(std::string* rxData, UINT16 len)
 	return result;
 }
 
-/**
- * Lese ein XByte-Array bekannter Laenge (1..4 Bytes) und verpacke es als UINT32-Wert.
- * Das 1. empfangene Byte steht in den unteren 8 Bit des Ergebniswerts, usw.
- *
- * HINWEIS: der Iterator wird weitergeschoben len-1 mal. Um das nächste Element zu lesen
- *          muss vorher ++tok aufgerufen werden.
- *
- * @param begin = Startpunkt, von wo aus einzelne Stringtokens in Zahlen verwandelt werden
- * @param end = Ende des containers, ueber den iteriert wird
- * @param len = Anzahl der Bytes (= Array-Elemente)
- */
-/*
-UINT32 decodeXByte(tokenizer::const_iterator& tok, const tokenizer::const_iterator& end, UINT16 len)
-{
-	UINT32 value;
-	UINT32 result = 0;
-
-	assert (len < 5);	// Wir koennen nur bis zu 4 Bytes in einen UINT32 packen
-
-	tokenizer::const_iterator last = tok;
-
-	for ( UINT16 i = 0; i < len && tok != end; ++tok, ++i)
-	{
-		value = decodeUINT32(*tok);
-		assert (value < 256);
-		result += (value << (i * 8));
-
-		last = tok;
-	}
-
-	// set token one position back
-	tok = last;
-
-
-	return result;
-}
-*/
-
-//
-// Char-To-String-Umwandlung.
 //
 std::string convertRxBufferToString(UINT8* buffer, UINT16 bufferLen)
 {
-	buffer[bufferLen-1] = 0x00;	// End-Code 0x03 ueberschreiben mit 0x00
+	buffer[bufferLen-1] = 0x00;	// Overwrite the end code 0x03 with 0x00
 	std::string result = std::string((char*)(&(buffer[2])));
 	return result;
 }

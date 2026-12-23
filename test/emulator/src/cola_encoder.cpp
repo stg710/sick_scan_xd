@@ -77,7 +77,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickDevSetLidarConfigSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickDevSetLidarConfigSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickDevSetLidarConfigSrv::Response& service_response)
 {
@@ -108,7 +108,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickDevGetLidarConfigSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickDevGetLidarConfigSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickDevGetLidarConfigSrv::Response& service_response)
 {
@@ -171,7 +171,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocSetMapSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocSetMapSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocSetMapSrv::Response& service_response)
 {
@@ -201,7 +201,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocMapSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocMapSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocMapSrv::Response& service_response)
 {
@@ -240,7 +240,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocMapStateSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocMapStateSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocMapStateSrv::Response& service_response)
 {
@@ -270,7 +270,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocInitializePoseSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocInitializePoseSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocInitializePoseSrv::Response& service_response)
 {
@@ -298,7 +298,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocInitialPoseSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocInitialPoseSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocInitialPoseSrv::Response& service_response)
 {
@@ -332,7 +332,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocSetReflectorsForSupportActiveSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocSetReflectorsForSupportActiveSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocSetReflectorsForSupportActiveSrv::Response& service_response)
 {
@@ -360,7 +360,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocReflectorsForSupportActiveSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocReflectorsForSupportActiveSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocReflectorsForSupportActiveSrv::Response& service_response)
 {
@@ -390,7 +390,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocSetOdometryActiveSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocSetOdometryActiveSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocSetOdometryActiveSrv::Response& service_response)
 {
@@ -420,7 +420,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocOdometryActiveSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocOdometryActiveSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocOdometryActiveSrv::Response& service_response)
 {
@@ -450,7 +450,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocSetOdometryPortSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocSetOdometryPortSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocSetOdometryPortSrv::Response& service_response)
 {
@@ -479,7 +479,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocOdometryPortSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocOdometryPortSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocOdometryPortSrv::Response& service_response)
 {
@@ -509,7 +509,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocSetOdometryRestrictYMotionSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocSetOdometryRestrictYMotionSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocSetOdometryRestrictYMotionSrv::Response& service_response)
 {
@@ -537,7 +537,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocOdometryRestrictYMotionSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocOdometryRestrictYMotionSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocOdometryRestrictYMotionSrv::Response& service_response)
 {
@@ -567,7 +567,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocSetAutoStartActiveSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocSetAutoStartActiveSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocSetAutoStartActiveSrv::Response& service_response)
 {
@@ -595,7 +595,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocAutoStartActiveSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocAutoStartActiveSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocAutoStartActiveSrv::Response& service_response)
 {
@@ -625,7 +625,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocSetAutoStartSavePoseIntervalSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocSetAutoStartSavePoseIntervalSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocSetAutoStartSavePoseIntervalSrv::Response& service_response)
 {
@@ -653,7 +653,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocAutoStartSavePoseIntervalSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocAutoStartSavePoseIntervalSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocAutoStartSavePoseIntervalSrv::Response& service_response)
 {
@@ -683,7 +683,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocSetRingBufferRecordingActiveSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocSetRingBufferRecordingActiveSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocSetRingBufferRecordingActiveSrv::Response& service_response)
 {
@@ -711,7 +711,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocRingBufferRecordingActiveSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocRingBufferRecordingActiveSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocRingBufferRecordingActiveSrv::Response& service_response)
 {
@@ -741,7 +741,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickDevGetLidarIdentSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickDevGetLidarIdentSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickDevGetLidarIdentSrv::Response& service_response)
 {
@@ -781,7 +781,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickDevGetLidarStateSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickDevGetLidarStateSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickDevGetLidarStateSrv::Response& service_response)
 {
@@ -812,7 +812,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickGetSoftwareVersionSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickGetSoftwareVersionSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickGetSoftwareVersionSrv::Response& service_response)
 {
@@ -851,7 +851,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocAutoStartSavePoseSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocAutoStartSavePoseSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocAutoStartSavePoseSrv::Response& service_response)
 {
@@ -879,7 +879,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocForceUpdateSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocForceUpdateSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocForceUpdateSrv::Response& service_response)
 {
@@ -908,7 +908,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocSaveRingBufferRecordingSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocSaveRingBufferRecordingSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocSaveRingBufferRecordingSrv::Response& service_response)
 {
@@ -936,7 +936,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocStartDemoMappingSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocStartDemoMappingSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocStartDemoMappingSrv::Response& service_response)
 {
@@ -965,7 +965,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickReportUserMessageSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickReportUserMessageSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickReportUserMessageSrv::Response& service_response)
 {
@@ -993,7 +993,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickSavePermanentSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickSavePermanentSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickSavePermanentSrv::Response& service_response)
 {
@@ -1021,7 +1021,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocResultPortSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocResultPortSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocResultPortSrv::Response& service_response)
 {
@@ -1050,7 +1050,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocResultModeSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocResultModeSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocResultModeSrv::Response& service_response)
 {
@@ -1079,7 +1079,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocResultEndiannessSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocResultEndiannessSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocResultEndiannessSrv::Response& service_response)
 {
@@ -1108,7 +1108,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocResultStateSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocResultStateSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocResultStateSrv::Response& service_response)
 {
@@ -1137,7 +1137,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickLocResultPoseIntervalSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickLocResultPoseIntervalSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickLocResultPoseIntervalSrv::Response& service_response)
 {
@@ -1167,7 +1167,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickDevSetIMUActiveSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickDevSetIMUActiveSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickDevSetIMUActiveSrv::Response& service_response)
 {
@@ -1195,7 +1195,7 @@ std::string sick_scan_xd::ColaEncoder::encodeServiceRequest(const sick_scan_xd::
  * Parses a cola response and converts the arguments to a service response for service SickDevIMUActiveSrv
  * @param[in] cola_response cola ascii telegram (response from localization server)
  * @param[out] service_response converted response for service SickDevIMUActiveSrv
- * @return true on succes or false in case of parse errors
+ * @return true on success or false in case of parse errors
  */
 bool sick_scan_xd::ColaEncoder::parseServiceResponse(const sick_scan_xd::SickLocColaTelegramMsg& cola_response, sick_scan_xd::SickDevIMUActiveSrv::Response& service_response)
 {

@@ -110,7 +110,7 @@ namespace sick_scan_xd
      * @param[in] binary_data binary data, at least start_byte+sizeof(value) byte binary data
      * @param[in] start_byte first byte to start copying from binary_data
      * @param[out] value destination
-     * @param[in] info descriptional message, used in exception in case of errors
+     * @param[in] info descriptive message, used in exception in case of errors
      * @param[in] little_endian true: binary_data encoded in little endian format, false (default): binary_data encoded in big endian format
      * @return number of bytes decoded := sizeof(value)
      * @throws std::invalid_argument in case of parse errors
@@ -122,7 +122,7 @@ namespace sick_scan_xd
      * @param[in] binary_data binary data, at least start_byte+sizeof(value) byte binary data
      * @param[in] start_byte first byte to start copying from binary_data
      * @param[out] dst_array destination
-     * @param[in] info descriptional message, used in exception in case of errors
+     * @param[in] info descriptive message, used in exception in case of errors
      * @return number of bytes decoded := dst_array.size()
      * @throws std::invalid_argument in case of parse errors
      */

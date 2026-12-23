@@ -93,11 +93,11 @@ namespace sick_scan_xd
     static sick_scan_xd::SickLocResultPortTestcaseMsg createResultPortCircles(double circle_radius, double circle_yaw);
   
     /*!
-     * Creates and returns a synthetical cola response to a cola command request.
+     * Creates and returns a synthetic cola response to a cola command request.
      * Note: Just a few cola responses are implemented for test purposes, f.e. responses to "LocRequestTimestamp".
      * By default, a response: "sAN <command_name>" without any parameter is returned (sAN: Response to sMN)
      * @param[in] cola_request Cola request from client
-     * @return Synthetical cola response from server
+     * @return Synthetic cola response from server
      */
     static sick_scan_xd::SickLocColaTelegramMsg createColaResponse(const sick_scan_xd::SickLocColaTelegramMsg & cola_request, const std::string& scanner_type);
   

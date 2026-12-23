@@ -2,30 +2,6 @@ REM
 REM Run a basic sick_generic_caller unittest on Windows 64 (standalone, no ROS required)
 REM 
 
-rem set PATH=%ProgramFiles(x86)%\Microsoft Visual Studio\Shared\Python36_64;%ProgramFiles(x86)%\Microsoft Visual Studio\Shared\Python37_64;%PATH%
-rem set PATH=c:\vcpkg\installed\x64-windows\bin;%PATH%
-
-REM 
-REM Start multiScan emulator 20230531_multiScan-Emulator-1.2.2-2
-REM 
-REM 
-REM pushd ..\..\..\..\..\30_LieferantenDokumente\30_Datenemulator\20230531_multiScan-Emulator-1.2.2-2
-REM cd subsysBase
-REM start "subsysBase" subsysBase.Release.exe
-REM @timeout /t 3
-REM cd ..\subsysApp
-REM start "subsysApp" subsysApp.Release.exe
-REM @timeout /t 3
-REM start http:\\127.0.0.1:80
-REM popd
-REM 
-REM @echo.
-REM @echo Login as Developer ?
-REM @echo Start playback: load file 30_Datenemulator\realData_20220817_155932.sdr.msgpack ?
-REM @echo.
-REM @timeout /t 10
-REM @pause
-
 REM 
 REM Start sopas test server
 REM 

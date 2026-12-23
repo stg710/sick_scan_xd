@@ -1,5 +1,5 @@
 /*
- * @brief scansegement_threads runs all threads to receive, convert and publish scan data for the sick 3D lidar multiScan136.
+ * @brief scansegment_threads runs all threads to receive, convert and publish scan data for the sick 3D lidar multiScan136.
  *
  * Copyright (C) 2022 Ing.-Buero Dr. Michael Lehning, Hildesheim
  * Copyright (C) 2022 SICK AG, Waldkirch
@@ -194,7 +194,7 @@ bool sick_scansegment_xd::MsgPackThreads::stop(bool do_join)
 	setRunScansegmentThread(false);
     if(m_scansegment_thread)
     {
-        if (do_join && m_scansegment_thread->joinable()) // std::thread::joinable() is false if std::thread::join finished successfull before
+        if (do_join && m_scansegment_thread->joinable()) // std::thread::joinable() is false if std::thread::join finished successful before
             m_scansegment_thread->join();
         delete m_scansegment_thread;
         m_scansegment_thread = 0;
@@ -314,7 +314,7 @@ bool sick_scansegment_xd::MsgPackThreads::runThreadCb(void)
             sopas_tcp = new sick_scan_xd::SickScanCommonTcp(m_config.hostname, m_config.sopas_tcp_port, m_config.sopas_timeout_ms, m_config.node, &parser, m_config.sopas_cola_binary ? 'B' : 'A');
             ROS_INFO_STREAM("MsgPackThreads: initializing device");
             sopas_tcp->setListenOnlyMode(this->m_config.listen_only_mode);
-            sopas_tcp->init_device(); // sopas_tcp->init();
+            sopas_tcp->init_device();
             sopas_tcp->setReadTimeOutInMs(m_config.sopas_timeout_ms);
             ROS_INFO_STREAM("MsgPackThreads: initializing services");
             sopas_service = new sick_scan_xd::SickScanServices(m_config.node, sopas_tcp, &basic_param);
@@ -450,12 +450,6 @@ bool sick_scansegment_xd::MsgPackThreads::runThreadCb(void)
                 ROS_ERROR_STREAM("## ERROR sick_scansegment_xd: udp receive timeout, stop and reconnect...");
                 break;
             }
-            // Unit test for restart after timeout error - do not activate except for error and timeout simulation
-            // if (udp_receiver->Fifo()->TotalMessagesPushed() > 1000)
-            // {
-            //     ROS_ERROR_STREAM("## ERROR sick_scansegment_xd: " << (udp_receiver->Fifo()->TotalMessagesPushed()) << " udp messages received, simulating timeout error, aborting to restart");
-            //     break;
-            // }
             setDiagnosticStatus(SICK_DIAGNOSTIC_STATUS::OK, "");
             std::this_thread::sleep_for(std::chrono::milliseconds(10));
         }

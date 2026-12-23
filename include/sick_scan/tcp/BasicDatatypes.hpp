@@ -51,11 +51,6 @@
 * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 * POSSIBILITY OF SUCH DAMAGE.
 */
-// HISTORY
-//
-// 1.0.0	31.05.2010, VWi
-//			Initial version.
-
 
 #ifndef BASICDATATYPES_HPP
 #define BASICDATATYPES_HPP
@@ -65,7 +60,7 @@
 #include <stdint.h>
 
 //
-// Standard-Datentypen
+// Standard data types
 //
 typedef uint64_t      UINT64;
 typedef int32_t       INT32;
@@ -136,7 +131,7 @@ enum Sourcetype
 namespace datatypes
 {
 
-// Datencontainer fuer alle transportierbaren Daten
+// Data container for all transportable data
 class BasicData
 {
 public:
@@ -149,7 +144,7 @@ public:
 	virtual const UINT32 getUsedMemory() const = 0;
 	
 protected:
-	UINT16 m_datatype;		// Typ dieses Datums
+	UINT16 m_datatype;		// Type of this data
 	UINT16 m_sourceId;		// Unique ID of the data source
 
 private:

@@ -32,6 +32,7 @@ from sensor_msgs.msg import Imu, LaserScan, PointCloud2
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "test/python"))
+from ci_result import RUNNER  # noqa: E402
 from scansegment_udp_check import free_port, load_packets  # noqa: E402
 
 WINDOWS = os.name == "nt"
@@ -251,7 +252,7 @@ if __name__ == "__main__":
     rclpy.init()
     SESSION = Session()
     try:
-        result = unittest.main(verbosity=2, exit=False).result
+        result = unittest.main(testRunner=RUNNER, exit=False).result
     finally:
         SESSION.close()
         rclpy.shutdown()

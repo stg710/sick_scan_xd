@@ -1,0 +1,118 @@
+name: Lint
+on:
+  pull_request:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  markdown:
+    name: Markdown
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - &checkout
+        name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Install markdownlint
+        run: npm install --global --ignore-scripts markdownlint-cli2@0.25.0
+      - name: Check Markdown rules
+        run: markdownlint-cli2
+  links:
+    name: Internal links
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - name: Test the link checker
+        run: python3 test/python/test_check_links.py
+      - name: Check links to images, files and headings
+        run: python3 tools/check_links.py
+  spelling:
+    name: Spelling
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - name: Install codespell
+        run: pipx install codespell==2.4.1
+      - name: Check all files
+        run: codespell
+  workflows:
+    name: Workflow and YAML files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - name: Install actionlint
+        run: |
+          curl -fsSL --retry 3 https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz -o "$RUNNER_TEMP/actionlint.tgz"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/actionlint.tgz" -C "$RUNNER_TEMP" actionlint
+      - name: Check workflows
+        run: '"$RUNNER_TEMP/actionlint" -color'
+      - name: Check YAML syntax
+        run: |
+          pipx install yamllint==1.38.0
+          git ls-files -z '*.yml' '*.yaml' | xargs -0 yamllint --strict
+  static-analysis:
+    name: Static analysis
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - name: Install clang-tidy
+        run: pipx install clang-tidy==23.1.8
+      - name: Configure with clang
+        run: >
+          cmake -S . -B build -DROS_VERSION=0 -DBUILD_DEBUG_TARGET=OFF
+          -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+      - name: Run clang-tidy
+        # Excluded: bundled TinyXML and msgpack11, and the lifecycle node, which needs ROS 2.
+        run: >
+          git ls-files -z 'driver/src/*.cpp' ':!driver/src/tinyxml' ':!driver/src/sick_scansegment_xd/msgpack11' ':!driver/src/sick_scan_lifecycle_node.cpp'
+          | xargs -0 -P "$(nproc)" -n 1 clang-tidy -p build --quiet
+  cppcheck:
+    name: cppcheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - name: Install cppcheck
+        run: sudo apt-get update && sudo apt-get install -y cppcheck
+      - name: Configure
+        run: cmake -S . -B build -DROS_VERSION=0 -DBUILD_DEBUG_TARGET=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+      - name: Run cppcheck
+        run: >
+          cppcheck --project=build/compile_commands.json --file-filter='*driver/src/*' -j "$(nproc)" --quiet
+          --enable=warning,portability --max-configs=1 --inline-suppr --suppressions-list=.cppcheck-suppressions --error-exitcode=1
+  inventory:
+    name: Source inventory
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - name: Generate CycloneDX inventory
+        run: python3 tools/source_sbom.py > sick_scan_xd.cdx.json
+      - name: Upload inventory
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: source-inventory
+          path: sick_scan_xd.cdx.json
+          retention-days: 30
+  sources:
+    name: Launch files and Python syntax
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - name: Parse launch files
+        run: python3 -c "import pathlib, xml.etree.ElementTree as xml; [xml.parse(path) for path in sorted(pathlib.Path('launch').glob('*.launch'))]"
+      - name: Compile Python files
+        run: git ls-files -z '*.py' | xargs -0 python3 -W error::SyntaxWarning -m py_compile

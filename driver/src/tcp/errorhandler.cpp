@@ -4,20 +4,16 @@
  */
 #include <stdio.h>      // for printf() and fprintf()
 #include <stdlib.h>     // for atoi() and exit()
-// #include <string.h>     // for memset()
-//#include <backward/iostream.h>	// fuer cout()
-// #include "pthread.h"
 #include "mutex"
 #include "sick_scan/tcp/errorhandler.hpp"
 #ifndef ROSSIMU
 #include "sick_scan/tcp/Time.hpp"
 #endif
 // Print mutex to print thread-safe
-// pthread_mutex_t m_printMutex = PTHREAD_MUTEX_INITIALIZER;
 std::mutex m_printMutex;
 
 /**
- * Der Name ist Programm...
+ * Does nothing.
  */
 void doNothing()
 {
@@ -25,29 +21,29 @@ void doNothing()
 
 
 /**
- * Fehler-"behandlung": Schreibe die Fehlermeldung und beende das Programm.
+ * Error "handling": prints the error message and exits.
  */
 void dieWithError(std::string errorMessage)
 {
 	{
 	std::lock_guard<std::mutex> printGuard(m_printMutex);
 
-	// Mutex setzen
+	// Lock the mutex
 	// pthread_mutex_lock(&m_printMutex);
 	
-	// Nachricht schreiben
+	// Write the message
     printError(errorMessage.c_str());
 	
-	// Mutex wieder freigeben
+	// Unlock the mutex
 	// pthread_mutex_unlock(&m_printMutex);
 	}
 
-	// Programm abbrechen
+	// Exit the program
     exit(1);
 }
 
 /**
- * Info-Text auf die Ausgabe schreiben.
+ * Writes an info text to the output.
  */
 void infoMessage(std::string message, bool print)
 {
@@ -57,17 +53,17 @@ void infoMessage(std::string message, bool print)
 		Time t = Time::now();
 #endif	
     	std::lock_guard<std::mutex> printGuard(m_printMutex);
-		// Mutex setzen
+		// Lock the mutex
 		// pthread_mutex_lock(&m_printMutex);
 		
-		// Nachricht schreiben
+		// Write the message
 #ifndef ROSSIMU
 		printf("%s ", t.toString().c_str());
 #endif	
 		printf ("Info: %s\n", message.c_str());
 		fflush(0);
 
-		// Mutex wieder freigeben
+		// Unlock the mutex
 		// pthread_mutex_unlock(&m_printMutex);
 	}
 }
@@ -75,7 +71,7 @@ void infoMessage(std::string message, bool print)
 
 
 //
-// Warnungs-Text auf die Ausgabe schreiben.
+// Writes a warning text to the output.
 //
 void printWarning(std::string message)
 {
@@ -83,7 +79,7 @@ void printWarning(std::string message)
 	Time t = Time::now();
 #endif	
 	std::lock_guard<std::mutex> printGuard(m_printMutex);
-	// Mutex setzen
+	// Lock the mutex
 	// pthread_mutex_lock(&m_printMutex);
 		
 #ifndef ROSSIMU
@@ -92,12 +88,12 @@ void printWarning(std::string message)
 	printf ("Warning: %s\n", message.c_str());
 	fflush(0);
 		
-	// Mutex wieder freigeben
+	// Unlock the mutex
 	// pthread_mutex_unlock(&m_printMutex);
 }
 
 //
-// Fehler-Text auf die Ausgabe schreiben.
+// Writes an error text to the output.
 //
 void printError(std::string message)
 {
@@ -106,7 +102,7 @@ void printError(std::string message)
 #endif	
 	
 	std::lock_guard<std::mutex> printGuard(m_printMutex);
-	// Mutex setzen
+	// Lock the mutex
 	// pthread_mutex_lock(&m_printMutex);
 		
 #ifndef ROSSIMU
@@ -115,6 +111,6 @@ void printError(std::string message)
 	printf ("ERROR: %s\n", message.c_str());
 	fflush(0);
 	
-	// Mutex wieder freigeben
+	// Unlock the mutex
 	// pthread_mutex_unlock(&m_printMutex);
 }

@@ -126,14 +126,15 @@ class ColaResponseMap:
 class TestServer:
 
     # Constructor
-    def __init__(self, tcp_port = 2112):
+    def __init__(self, tcp_port = 2112, host = "127.0.0.1"):
         self.tcp_port = tcp_port
+        self.host = host
 
     # Waits for an incoming tcp connection and connects to the tcp client
     def connect(self):
         self.serversocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.serversocket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        self.serversocket.bind(("", self.tcp_port))
+        self.serversocket.bind((self.host, self.tcp_port))
         print("TestServer: listening on tcp port {}".format(self.tcp_port))
         self.serversocket.listen(1)
         (clientsocket, clientaddress) = self.serversocket.accept()
@@ -180,7 +181,7 @@ class TestServer:
         while True:
             # Receive a cola telegram
             received_telegram = self.receiveBinaryTelegram(receive_timeout)
-            if len(received_telegram) <= 0: # timeout (no message rececived)
+            if len(received_telegram) <= 0: # timeout (no message received)
                 if datetime.datetime.now() >= time_to_send_scandata: # send LMDscandata
                     scandata_str = scandata_generator.getNextScandata()
                     self.sendBinaryTelegram(hexStringToByteArray(scandata_str), 1)
@@ -209,6 +210,7 @@ if __name__ == "__main__":
     arg_parser = argparse.ArgumentParser()
     arg_parser.add_argument("--scandata_file", help="scandata filepath", default=scandata_file, type=str)
     arg_parser.add_argument("--scandata_frequency", help="frequency in Hz to send scandata telegrams", default=send_data_frequency, type=float)
+    arg_parser.add_argument("--host", help="address to listen on, use 0.0.0.0 to accept connections from other computers", default="127.0.0.1", type=str)
     arg_parser.add_argument("--tcp_port", help="tcp port to listen for tcp connections", default=tcp_port, type=int)
     cli_args = arg_parser.parse_args()
     scandata_file = cli_args.scandata_file
@@ -216,7 +218,7 @@ if __name__ == "__main__":
     tcp_port = cli_args.tcp_port
 
     # Run test server
-    server = TestServer(tcp_port)
+    server = TestServer(tcp_port, cli_args.host)
     server.connect()
     server.run(send_data_frequency, scandata_file)
     

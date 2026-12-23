@@ -61,7 +61,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#undef NOMINMAX // to get rid off warning C4005: "NOMINMAX": Makro-Neudefinition
+#undef NOMINMAX // avoid warning C4005 (macro redefinition)
 
 #include "sick_scan_common.h"
 #include "sick_generic_parser.h"
@@ -116,7 +116,7 @@ namespace sick_scan_xd
 
     SopasEventMessage findFrameInReceiveBuffer();
 
-    bool getListenOnlyMode() const; // in listen mode do not open a  tcp connection (just list to incoming UDP packets)
+    bool getListenOnlyMode() const; // in listen mode do not open a tcp connection (just listen to incoming UDP packets)
 
     void setListenOnlyMode(bool _listenOnlyMode); // set listen only mode
 
@@ -130,14 +130,13 @@ namespace sick_scan_xd
 
     bool isConnected() { return m_nw.isConnected(); }
 
-    // Queue<std::vector<unsigned char> > recvQueue;
     Queue<DatagramWithTimeStamp> recvQueue;
     UINT32 m_alreadyReceivedBytes;
     UINT32 m_lastPacketSize;
     UINT8 m_packetBuffer[480000];
 /**
- * Read callback. Diese Funktion wird aufgerufen, sobald Daten auf der Schnittstelle
- * hereingekommen sind.
+ * Read callback. This function is called as soon as data has been received on the
+ * interface.
  */
 
   protected:
@@ -161,38 +160,28 @@ namespace sick_scan_xd
     get_datagram(rosNodePtr nh, rosTime &recvTimeStamp, unsigned char *receiveBuffer, int bufferSize, int *actual_length,
                  bool isBinaryProtocol, int *numberOfRemainingFifoEntries, const std::vector<std::string>& datagram_keywords);
 
-    // Helpers for boost asio
     virtual int readWithTimeout(size_t timeout_ms, char *buffer, int buffer_size, int *bytes_read, const std::vector<std::string>& datagram_keywords);
-
-    /*void handleRead(boost::system::error_code error, size_t bytes_transfered);*/
-
-    /*void checkDeadline();*/
-
   private:
 
 
     // Response buffer
-    UINT32 m_numberOfBytesInResponseBuffer; ///< Number of bytes in buffer
+    UINT32 m_numberOfBytesInResponseBuffer = 0; ///< Number of bytes in buffer
     UINT8 m_responseBuffer[1024]; ///< Receive buffer for everything except scan data and eval case data.
     Mutex m_receiveDataMutex; ///< Access mutex for buffer
 
     // Receive buffer
-    UINT32 m_numberOfBytesInReceiveBuffer; ///< Number of bytes in buffer
+    UINT32 m_numberOfBytesInReceiveBuffer = 0; ///< Number of bytes in buffer
     UINT8 m_receiveBuffer[480000]; ///< Low-Level receive buffer for all data
 
-    bool m_beVerbose;
-    bool m_emulSensor;
-    bool m_listenOnlyMode; // listen only mode - disable tcp connection
-    //boost::asio::io_service io_service_;
-    //boost::asio::deadline_timer deadline_;
-    //boost::asio::streambuf input_buffer_;
-    //boost::system::error_code ec_;
-    size_t bytes_transfered_;
+    bool m_beVerbose = false;
+    bool m_emulSensor = false;
+    bool m_listenOnlyMode = false; // listen only mode - disable tcp connection
+    size_t bytes_transfered_ = 0;
 
     std::string hostname_;
     std::string port_;
     int timelimit_;
-    int m_replyMode;
+    int m_replyMode = 0;
   };
 
 

@@ -35,7 +35,7 @@ namespace roswrap
 #define ROS_INFO(...) do { fprintf(stderr,"ROS_INFO: "); fprintf (stderr, __VA_ARGS__); fprintf (stderr,"\n"); } while(0)
 #define ROS_DEBUG(...) do { fprintf(stderr,"ROS_DEBUG: "); fprintf (stderr, __VA_ARGS__); fprintf (stderr,"\n"); } while(0)
 #define ROS_FATAL(...)
-#define ROS_ERROR(...)  do { fprintf (stderr, __VA_ARGS__); fprintf (stderr,"\n"); } while(0) // #define eprintf(format, �) fprintf (stderr, format, __VA_ARGS__)
+#define ROS_ERROR(...)  do { fprintf (stderr, __VA_ARGS__); fprintf (stderr,"\n"); } while(0) // #define eprintf(format, ...) fprintf (stderr, format, __VA_ARGS__)
 
 #define ROS_ERROR_THROTTLE(...)
 #define ROS_WARN_ONCE(...)

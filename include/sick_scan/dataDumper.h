@@ -36,8 +36,6 @@ public:
    */
   static std::string binDataToAsciiString(const uint8_t* binary_data, int length);
 
-  int testbed();
-
 private:
   const int maxFifoSize = 10000;
   std::vector<double> timeStampVec;
@@ -51,17 +49,10 @@ private:
     infoVec.resize(maxFifoSize);
     dataVec.resize(maxFifoSize);
     pushCounter = 0;
-  }           // verhindert, dass ein Objekt von au�erhalb von N erzeugt wird.
-  // protected, wenn man von der Klasse noch erben m�chte
-  DataDumper(const DataDumper &); /* verhindert, dass eine weitere Instanz via
-								   Kopier-Konstruktor erstellt werden kann */
-  DataDumper &operator=(const DataDumper &); //Verhindert weitere Instanz durch Kopie
+  }
+  // Singleton: no copies
+  DataDumper(const DataDumper &);
+  DataDumper &operator=(const DataDumper &);
   std::string dumpFileName;
 };
-
-/* Verwendung:
-DataDumper& s = DataDumper::instance();
-s.xyz();
-//oder
-DataDumper::instance().xyz(); */
 #endif

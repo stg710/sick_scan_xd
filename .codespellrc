@@ -1,0 +1,7 @@
+[codespell]
+# Third-party sources are kept as published. The other entries are generated or recorded data.
+skip = ./.git,./build*,./include/tinyxml,./driver/src/tinyxml,./driver/src/sick_scansegment_xd/msgpack11,./test/docker/jsoncpp,./roswrap/src/rossimu/*/include,./roswrap/src/toojpeg,./test/src/sick_scan_xd_api/toojpeg,*.svg,*.zip,*.pcapng,*.msgpack,*.compact,*.png,*.jpg,*.gif,*.pdf,./test/emulator/scandata
+# identifiers and C++ statics
+ignore-words-list = statics,bufferin
+check-hidden =
+check-filenames =

@@ -1,6 +1,7 @@
-## **Run a ROS 2 prerelease test locally (without Docker)**
+# Run a ROS 2 prerelease test locally (without Docker)
 
-### **1. Create and activate a Python virtual environment**
+## 1. Create and activate a Python virtual environment
+
 Keep the ROS build farm tools isolated to avoid polluting your system packages.
 
 ```bash
@@ -9,26 +10,27 @@ python3 -m venv ros_prerelease_env
 source ros_prerelease_env/bin/activate
 ```
 
-### 2. Install required Python dependencies
+## 2. Install required Python dependencies
+
 Install the tools necessary for generating and running the prerelease script locally:
 
 ```bash
 pip install -U pip setuptools
 pip install ros_buildfarm rosdep rosdistro rosdistro-modules catkin_pkg colcon-common-extensions
 ```
+
 These provide:
 
 * ros_buildfarm → prerelease script generator
-
 * rosdep / rosdistro → manage ROS dependencies
-
 * colcon → build and test ROS 2 workspaces
-
 * catkin_pkg → parse ROS package metadata
 
-### 3. Generate the prerelease script
+## 3. Generate the prerelease script
+
 Use generate_prerelease_script.py from ros_buildfarm to create a local test script.
-```
+
+```sh
 generate_prerelease_script.py \
   https://raw.githubusercontent.com/ros2/ros_buildfarm_config/ros2/index.yaml \
   jazzy default ubuntu noble amd64 \
@@ -37,12 +39,14 @@ generate_prerelease_script.py \
   --output-dir ./prerelease_jazzy_feature_test \
   --no-docker
 ```
+
 The `--no-docker` flag tells the tool to produce a local build script instead of one that uses Docker.
 
-### 4. Inspect and run the generated script
+## 4. Inspect and run the generated script
+
 The command above creates a directory like:
 
-```
+```text
 ./prerelease_jazzy_feature_test/
 ```
 
@@ -52,32 +56,30 @@ Inside it, you’ll find:
 
 Run it directly on your host system:
 
-```
+```sh
 cd prerelease_jazzy_feature_test
 ./prerelease.sh
 ```
 
 If the script is not executable:
 
-```
+```sh
 chmod +x prerelease.sh
 ./prerelease.sh
 ```
 
-### 5. What happens during execution
+## 5. What happens during execution
+
 The script performs the following:
 
 * Creates a temporary ROS 2 workspace.
-
 * Downloads the specified repositories (using your --custom-repo branch).
-
 * Runs rosdep install to resolve dependencies.
-
 * Builds all packages using colcon build.
-
 * Executes tests via colcon test and reports results.
 
-### 6. Review results
+## 6. Review results
+
 After the script finishes:
 
 Successful builds will appear as ✅ messages.
@@ -86,13 +88,15 @@ Test failures are reported with ❌ and logs stored in log/latest_test/ or build
 
 You can inspect them, for example:
 
-```
+```sh
 colcon test-result --verbose
 ```
 
-### 7. (Optional) Clean up
+## 7. (Optional) Clean up
+
 When done, you can deactivate the environment and remove the temporary test directory:
-```
+
+```sh
 deactivate
 rm -rf /tmp/ros_prerelease_env ./prerelease_jazzy_feature_test
 ```

@@ -86,7 +86,7 @@ namespace sick_scan_xd
       /*
        * @brief Receives a cola telegram if data on a tcp socket are available.
        * Non-blocking function (i.e. it returns immediately) if no data available.
-       * If data available, this function returns after a complete message has been received, or an error occured.
+       * If data available, this function returns after a complete message has been received, or an error occurred.
        * @param[in] tcp_client_socket socket to read from
        * @param[out] message cola telegram received from client (without the leading <STX> or trailing <ETX> bytes)
        * @param[out] is_binary true for binary telegrams
@@ -113,7 +113,7 @@ namespace sick_scan_xd
     protected:
 
       rosNodePtr m_nh;
-      std::map<std::string, std::vector<uint8_t>> m_colaRequestResponseMap[2]; // ascii and binary dictonaries to map a request (f.e. "sAN SetAccessMode") to the response payload
+      std::map<std::string, std::vector<uint8_t>> m_colaRequestResponseMap[2]; // ascii and binary dictionaries to map a request (f.e. "sAN SetAccessMode") to the response payload
       double m_send_scan_data_rate; // frequency to generate and send scan data (default: 20 Hz)
       bool m_send_scan_data; // true after command "start scan data", false after command "stop scan data"
       std::vector<uint8_t> m_scan_data_payload; // scan data payload (without the message header)

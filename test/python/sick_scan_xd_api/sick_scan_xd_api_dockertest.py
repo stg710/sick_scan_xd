@@ -113,7 +113,7 @@ def pySickScanPolarPointCloudMsgCallback(api_handle, pointcloud_msg):
 def pySickScanImuMsgCallback(api_handle, imu_msg):
     imu_msg = imu_msg.contents # dereference msg pointer
     global api_test_settings, json_imu_messages
-    topic = api_test_settings.imu_topic # ctypesCharArrayToString(imu_msg.topic) # TODO ...
+    topic = api_test_settings.imu_topic
     if len(api_test_settings.imu_topic) > 0:
         topic = api_test_settings.imu_topic # imu topic overwritten by commandline option
     print("pySickScanImuMsgCallback: api_handle={}, imu message: orientation=({:.8},{:.8},{:.8},{:.8}), angular_velocity=({:.8},{:.8},{:.8}), linear_acceleration=({:.8},{:.8},{:.8}), topic={}".format(

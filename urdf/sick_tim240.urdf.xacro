@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:include filename="sick_common.urdf.xacro" />
+
+  <!-- TiM240: 240 degree with 1 degree resolution. The mount link is the center of the base plate on the rotation axis. -->
+  <xacro:macro name="sick_tim_240" params="name ros_topic gaussian_noise:=0.03">
+    <xacro:sick_housing name="${name}" link="${name}_laser" xyz="0 0 0.053"
+      mesh="sick_tim_240" color="0.23 0.51 0.74 1.0"
+      length="0.0595" width="0.06" height="0.0758" center_xyz="-0.0008 0 0.0379" mass="0.15" />
+    <xacro:sick_lidar_sensor name="${name}" link="${name}_laser" ros_topic="${ros_topic}"
+      update_rate="14.5" samples="241" min_angle="-120" max_angle="120"
+      min_range="0.05" max_range="10.0" gaussian_noise="${gaussian_noise}" />
+  </xacro:macro>
+</robot>

@@ -177,7 +177,7 @@ namespace sick_scan_xd
   
     /*!
      * Worker thread callback, receives command requests from a tcp client
-     * and sends a synthetical command response.
+     * and sends a synthetic command response.
      * There's one request worker thread for each tcp client.
      * @param[in] p_socket socket to receive command requests from the tcp client
      */
@@ -243,7 +243,7 @@ namespace sick_scan_xd
     {
       SIMU_NO_ERROR = 0,           ///< Default: run test server without simulated errors, send valid telegrams
       DONT_LISTEN,                 ///< Testserver does not open listening port
-      DONT_ACCECPT,                ///< Testserver does not accecpt tcp clients
+      DONT_ACCEPT,                ///< Testserver does not accept tcp clients
       DONT_SEND,                   ///< Testserver does not send any data
       SEND_RANDOM_TCP,             ///< Testserver sends invalid random tcp packets
       SEND_INVALID_TELEGRAMS       ///< Testserver sends invalid telegrams (invalid data, false checksums, etc.)

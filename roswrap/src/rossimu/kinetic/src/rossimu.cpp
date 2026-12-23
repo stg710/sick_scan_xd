@@ -254,15 +254,15 @@ void ros::console::checkLogLocationEnabled(struct ros::console::LogLocation * lo
 
 void ros::spinOnce(void)
 {
-    usleep(100000); // sleep 100 mikroseconds
+    usleep(100000); // sleep 100 milliseconds
 }
 
-void ros::spin(void) // difference between spinOnce and spin?
+void ros::spin(void)
 {
 	while(ros::ok())
 	{
         ros::spinOnce();
-        usleep(100000); // sleep 100 mikroseconds
+        usleep(100000); // sleep 100 milliseconds
 	}
 }
 

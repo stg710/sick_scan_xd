@@ -34,7 +34,7 @@ private:
 
 //
 // Scoped Lock.
-// Zerstoert das Mutex automatisch.
+// Destroys the mutex automatically.
 //
 class ScopedLock
 {

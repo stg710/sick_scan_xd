@@ -12,10 +12,10 @@
      Angle offset -90 degree: (55-90 = -35 deg, 125-90 = +35 deg)
      Angle configuration in ROS coordinates: min_angle = -35 deg, max_angle = +35 deg, delta = 70 deg
      
-     Check IP-address, if you scanner is not found after startup.
+     Check IP-address, if your scanner is not found after startup.
 -->
 
-<!-- You can launch a LMS_4xxx-scanner on a specific ip address (e.g. 192.68.0.71) using the following example call:
+<!-- You can launch a LMS_4xxx-scanner on a specific ip address (e.g. 192.168.0.71) using the following example call:
 
      ros2 launch sick_scan_xd sick_lms_4xxx.launch.py hostname:=192.168.0.71
 
@@ -28,7 +28,7 @@
     <arg name="frame_id" default="cloud"/>
     <arg name="nodename" default="sick_lms_4xxx"/>
     <arg name="add_transform_xyz_rpy" default="0,0,0,0,0,0"/>
-    <arg name="add_transform_check_dynamic_updates" default="false"/> <!-- Note: dynamical updates of parameter add_transform_xyz_rpy can decrease the performance and is therefor deactivated by default -->
+    <arg name="add_transform_check_dynamic_updates" default="false"/> <!-- Note: dynamical updates of parameter add_transform_xyz_rpy can decrease the performance and is therefore deactivated by default -->
     <arg name="encoder_mode" default="-1"/> <!-- Encoder settings (default: -1, i.e. not set): 0: Off, 1: Single increment, 2: Direction recognition phase, 3: Direction recognition level, 4: Fixed increment speed/ticks (LMS4000 only) -->
     <arg name="tf_publish_rate" default="10.0" />                     <!-- Rate to publish TF messages in hz, use 0 to deactivate TF messages -->
     <node name="$(arg nodename)" pkg="sick_scan_xd" type="sick_generic_caller" respawn="false" output="screen" required="true">
@@ -117,7 +117,7 @@
         <param name="ros_qos" type="int" value="-1"/>  <!-- Default QoS=-1, i.e. do not overwrite, use qos=rclcpp::SystemDefaultsQoS() on ROS-2 -->
 
         <!-- 
-        On ROS 2, sick_scan_xd publishes TF messsages to map a given base frame (i.e. base coordinates system) to the lidar frame (i.e. lidar coordinates system) and vice versa.
+        On ROS 2, sick_scan_xd publishes TF messages to map a given base frame (i.e. base coordinates system) to the lidar frame (i.e. lidar coordinates system) and vice versa.
         The default base frame id is "map" (which is the default frame in rviz). 
         The default 6D pose is (x,y,z,roll,pitch,yaw) = (0,0,0,0,0,0) defined by position (x,y,z) in meter and (roll,pitch,yaw) in radians.
         This 6D pose (x,y,z,roll,pitch,yaw) is the transform T[base,lidar] with parent "base" and child "lidar".
@@ -155,7 +155,7 @@
         -150    -2.617993878
         -145    -2.530727415
         -140    -2.443460953
-        -137.5  -2,3998277
+        -137.5  -2.3998277
         -135    -2.35619449
         -130    -2.268928028
         -125    -2.181661565

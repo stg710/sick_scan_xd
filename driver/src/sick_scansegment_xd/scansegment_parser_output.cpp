@@ -1,6 +1,6 @@
 /*
  * @brief class ScanSegmentParserOutput is the output container for unpacked and converted msgpack and compact data for multiScan136 and picoScan.
- * In case of multiScan136, ScanSegmentParserOutput has 16 groups (layers), each group has 3 echos, each echo has a list of LidarPoint data in catesian coordinates
+ * In case of multiScan136, ScanSegmentParserOutput has 16 groups (layers), each group has 3 echos, each echo has a list of LidarPoint data in cartesian coordinates
  * (x, y, z in meter and intensity). In case of picoScan, ScanSegmentParserOutput has 1 layer.
  *
  * Usage example for msgpack data:
@@ -84,7 +84,7 @@
 /*
 * @brief Default constructor of class ScanSegmentParserOutput. 
 * ScanSegmentParserOutput is the container for unpacked and converted msgpack and compact data for multiScan136 and picoScan.
-* In case of multiScan136, ScanSegmentParserOutput has 16 groups (layers), each group has 3 echos, each echo has a list of LidarPoint data in catesian coordinates
+* In case of multiScan136, ScanSegmentParserOutput has 16 groups (layers), each group has 3 echos, each echo has a list of LidarPoint data in cartesian coordinates
 * (x, y, z in meter and intensity). In case of picoScan, ScanSegmentParserOutput has 1 layer.
 */
 sick_scansegment_xd::ScanSegmentParserOutput::ScanSegmentParserOutput() : timestamp(""), timestamp_sec(0), timestamp_nsec(0), segmentIndex(0), telegramCnt(0) 
@@ -110,11 +110,11 @@ std::string sick_scansegment_xd::Timestamp(uint32_t sec, uint32_t nsec)
 std::string sick_scansegment_xd::Timestamp(const std::chrono::system_clock::time_point& now)
 {
 	std::time_t cur_time = std::chrono::system_clock::to_time_t(now);
-	std::chrono::milliseconds milliseonds = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()) % 1000;
+	std::chrono::milliseconds milliseconds = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()) % 1000;
 	struct tm local_time;
 	localtime_s(&local_time, &cur_time);
 	std::stringstream time_stream;
-	time_stream << std::put_time(&local_time, "%F %T") << "." << std::setfill('0') << std::setw(3) << milliseonds.count();
+	time_stream << std::put_time(&local_time, "%F %T") << "." << std::setfill('0') << std::setw(3) << milliseconds.count();
 	return time_stream.str();
 }
 

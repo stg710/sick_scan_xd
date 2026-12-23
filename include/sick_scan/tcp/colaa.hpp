@@ -54,7 +54,7 @@ UINT32 decodeXByte(std::string* rxData, UINT16 len);
 std::string decodeString(std::string* rxData, UINT16 len = 0);
 std::string convertRxBufferToString(UINT8* buffer, UINT16 bufferLen);
 
-/// set of more efficient functions that do not copy strings (should be prefered in use together with the colaa::tokenizer)
+/// set of more efficient functions that do not copy strings (should be preferred in use together with the colaa::tokenizer)
 double decodeReal(const std::string& rxData);
 INT16 decodeINT16(const std::string& rxData);
 INT32 decodeINT32(const std::string& rxData);
@@ -83,19 +83,6 @@ template<> inline UINT32 read<UINT32>(const std::string& rxData) { return decode
 template<> inline UINT16 read<UINT16>(const std::string& rxData) { return decodeUINT16(rxData); }
 template<> inline std::string read<std::string>(const std::string& rxData) { return rxData; }
 }
-
-//
-// Lese ein XByte-Array bekannter Laenge (1..4 Bytes) und verpacke es als UINT32-Wert.
-// Das 1. empfangene Byte steht in den unteren 8 Bit des Ergebniswerts, usw.
-//
-// HINWEIS: der Iterator wird weitergeschoben len-1 mal. Um das naechste Element zu lesen
-//          muss vorher ++tok aufgerufen werden.
-//
-// @param begin = Startpunkt, von wo aus einzelne Stringtokens in Zahlen verwandelt werden
-// @param end = Ende des containers, ueber den iteriert wird
-// @param len = Anzahl der Bytes (= Array-Elemente)
-//
-//UINT32 decodeXByte(tokenizer::const_iterator& tok, const tokenizer::const_iterator& end, UINT16 len);
 
 } // END namespace colaa
 #endif

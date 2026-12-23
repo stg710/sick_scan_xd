@@ -132,7 +132,7 @@ struct Definition< ::sick_scan_xd::SickLocForceUpdateSrvRequest_<ContainerAlloca
   static const char* value()
   {
     return "# Definition of ROS service SickLocForceUpdate for sick localization\n"
-"# Forces an update of the map localization with the next scan. This should be used with care because it is not garanteed that this converges to the correct pose. Moving the LiDAR instead should be preferred because it produces more robust updates.\n"
+"# Forces an update of the map localization with the next scan. This should be used with care because it is not guaranteed that this converges to the correct pose. Moving the LiDAR instead should be preferred because it produces more robust updates.\n"
 "# Example call (ROS1):\n"
 "# rosservice call SickLocForceUpdate \"{}\"\n"
 "# Example call (ROS2):\n"

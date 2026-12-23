@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:include filename="sick_common.urdf.xacro" />
+
+  <!-- LMS1000: 275 degree with 0.75 degree resolution (not interlaced). The mount link is the center of the base plate on the rotation axis. -->
+  <xacro:macro name="sick_lms_1xxx" params="name ros_topic gaussian_noise:=0.03">
+    <xacro:sick_housing name="${name}" link="${name}_laser" xyz="0 0 0.0438"
+      mesh="sick_lms_1xxx" color="0.75 0.75 0.78 1.0"
+      length="0.1519" width="0.15" height="0.0926" center_xyz="0.0024 0 0.0463" mass="1.2" />
+    <xacro:sick_lidar_sensor name="${name}" link="${name}_laser" ros_topic="${ros_topic}"
+      update_rate="150" samples="367" min_angle="-137.25" max_angle="137.25"
+      min_range="0.2" max_range="64.0" gaussian_noise="${gaussian_noise}" />
+  </xacro:macro>
+</robot>

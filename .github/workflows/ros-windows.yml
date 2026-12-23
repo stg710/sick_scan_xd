@@ -1,0 +1,111 @@
+# Builds the ROS 2 package for one distribution on Windows and tests the installed node in a job of its own.
+# The ROS 2 binaries come from RoboStack (conda-forge), the compiler is the runner's Visual Studio.
+name: ROS 2 on Windows
+on:
+  workflow_call:
+    inputs:
+      distro:
+        description: ROS 2 distribution, e.g. jazzy
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  build:
+    name: Build
+    runs-on: windows-2025
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: cmd /C call {0}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: src/sick_scan_xd
+          persist-credentials: false
+      - name: Install ROS 2
+        uses: ./src/sick_scan_xd/.github/actions/robostack
+        with:
+          distro: ${{ inputs.distro }}
+      - name: Compile
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          if %errorlevel% neq 0 exit /b 1
+          colcon build --merge-install --event-handlers console_cohesion+ --cmake-args -G Ninja -DROS_VERSION=2 -DBUILD_DEBUG_TARGET=OFF -DCMAKE_BUILD_TYPE=RelWithDebInfo -DPython3_EXECUTABLE="%CONDA_PREFIX%\python.exe" -DPYTHON_EXECUTABLE="%CONDA_PREFIX%\python.exe" -DPython_EXECUTABLE="%CONDA_PREFIX%\python.exe"
+          if %errorlevel% neq 0 exit /b 1
+      - name: Run package tests (colcon test)
+        timeout-minutes: 10
+        run: |
+          call install\setup.bat
+          colcon test --merge-install --return-code-on-test-failure
+          if %errorlevel% neq 0 exit /b 1
+      - name: Print package test results
+        if: ${{ !cancelled() }}
+        run: colcon test-result --verbose
+      - name: Upload install space
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ros-windows-${{ inputs.distro }}
+          # The debug symbols are used to print crash stacks.
+          path: |
+            install
+            build/sick_scan_xd/*.pdb
+          retention-days: 3
+  test:
+    name: Test node
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: cmd /C call {0}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: src/sick_scan_xd
+          persist-credentials: false
+      - name: Install ROS 2
+        uses: ./src/sick_scan_xd/.github/actions/robostack
+        with:
+          distro: ${{ inputs.distro }}
+      - name: Download install space
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: ros-windows-${{ inputs.distro }}
+      - name: Find the node in the package
+        run: |
+          call install\setup.bat
+          ros2 pkg executables sick_scan_xd | findstr sick_generic_caller
+          if %errorlevel% neq 0 exit /b 1
+      - name: Run node tests
+        id: node
+        timeout-minutes: 15
+        # Crashes exit with negative codes (e.g. 0xC0000005), which "if errorlevel 1" does not catch.
+        run: |
+          call install\setup.bat
+          python -u -X faulthandler src\sick_scan_xd\test\python\ros2_regression.py
+          if %errorlevel% neq 0 exit /b 1
+      - name: Print crash stacks
+        # Diagnostics only: rerun the tests with Windows Error Reporting dumps enabled and print the crash stacks.
+        # The runner's error mode (inherited by child processes) suppresses WER, so it is reset first.
+        if: failure() && steps.node.outcome == 'failure'
+        timeout-minutes: 15
+        run: |
+          set "DUMPS=%RUNNER_TEMP%\dumps"
+          mkdir "%DUMPS%"
+          set "WER=HKLM\SOFTWARE\Microsoft\Windows\Windows Error Reporting"
+          reg add "%WER%" /v Disabled /t REG_DWORD /d 0 /f
+          reg add "%WER%" /v DontShowUI /t REG_DWORD /d 1 /f
+          reg add "%WER%\LocalDumps" /v DumpFolder /t REG_EXPAND_SZ /d "%DUMPS%" /f
+          reg add "%WER%\LocalDumps" /v DumpType /t REG_DWORD /d 2 /f
+          reg add "%WER%\LocalDumps" /v DumpCount /t REG_DWORD /d 4 /f
+          sc config WerSvc start= demand
+          net start WerSvc
+          call install\setup.bat
+          python -u -c "import ctypes, runpy, sys; k = ctypes.windll.kernel32; print('error mode', k.GetErrorMode()); k.SetErrorMode(0); sys.argv = ['ros2_regression']; runpy.run_path(r'src\sick_scan_xd\test\python\ros2_regression.py', run_name='__main__')"
+          timeout /t 10 /nobreak > nul
+          dir "%DUMPS%"
+          for %%f in ("%DUMPS%\*.dmp") do "%ProgramFiles(x86)%\Windows Kits\10\Debuggers\x64\cdb.exe" -z "%%f" -lines -y "srv*%RUNNER_TEMP%\sym*https://msdl.microsoft.com/download/symbols;%GITHUB_WORKSPACE%\build\sick_scan_xd" -c ".ecxr; kn 40; q"
+          exit /b 0

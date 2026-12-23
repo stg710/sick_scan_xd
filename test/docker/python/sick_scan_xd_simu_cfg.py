@@ -25,7 +25,7 @@ class SickScanXdSimuConfig:
         if not os.path.exists(self.data_folder):
             os.makedirs(self.data_folder, exist_ok=True)
             print(f"[INFO] Extracting archive '{self.data_zip}' to '{self.data_folder}' ...")
-            # Keep the upstream recording bundle intact. Only install active replay sets.
+            # Extract the recordings of the supported devices
             prefixes = ("lms1xx_", "lms1xxx_", "lms4xxx_", "lms5xx_", "lrs4xxx_", "mrs1xxx_",
                         "multiscan_", "picoscan_", "rmsxxxx_", "tim240_", "tim4xx_", "tim5xx_",
                         "tim7xx_", "tim7xxs_", "20260518_multiscan_", "sopas_tcp_")

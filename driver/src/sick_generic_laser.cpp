@@ -789,7 +789,7 @@ void mainGenericLaserInternal(int argc, char **argv, std::string nodeName, rosNo
   {
 #ifdef ROSSIMU
       nhPriv->setParam("name", scannerName);
-    rossimu_settings(*nhPriv);  // just for tiny simulations under Visual C++
+    rossimu_settings(*nhPriv);  // settings for the simulation build (ROSSIMU)
 #else
       rosSetParam(nhPriv, "hostname", "192.168.0.1");
       rosSetParam(nhPriv, "imu_enable", false);
@@ -978,16 +978,8 @@ void mainGenericLaserInternal(int argc, char **argv, std::string nodeName, rosNo
   sick_scan_xd::SickScanServices* services = 0;
   exit_code = sick_scan_xd::ExitError;
 
-  //sick_scan_xd::SickScanConfig cfg;
-  //std::chrono::system_clock::time_point timestamp_rosOk = std::chrono::system_clock::now();
-
   while (rosOk() && s_runState != scanner_finalize)
   {
-    //if (rosOk())
-    //  timestamp_rosOk = std::chrono::system_clock::now();
-    //else if (std::chrono::duration<double>(std::chrono::system_clock::now() - timestamp_rosOk).count() > 2 * 1000) // 2 seconds timeout to stop the scanner
-    //  s_runState = scanner_finalize;
-
     switch (s_runState)
     {
       case scanner_init:
@@ -1001,7 +993,7 @@ void mainGenericLaserInternal(int argc, char **argv, std::string nodeName, rosNo
         }
         else
         {
-          ROS_ERROR("TCP is not switched on. Probably hostname or port not set. Check the launch file.");
+          ROS_ERROR("TCP is not enabled. Check hostname and port in the launch file.");
           exit(-1);
         }
 
@@ -1030,8 +1022,6 @@ void mainGenericLaserInternal(int argc, char **argv, std::string nodeName, rosNo
         }
 
         s_isInitialized = true;
-        // signal(SIGINT, SIG_DFL); // change back to standard signal handler after initialising
-
         if (exit_code == sick_scan_xd::ExitSuccess) // OK -> loop again
         {
           if (changeIP)
@@ -1088,7 +1078,7 @@ void mainGenericLaserInternal(int argc, char **argv, std::string nodeName, rosNo
 
       case scanner_finalize:
         setDiagnosticStatus(SICK_DIAGNOSTIC_STATUS::EXIT, "sick_scan_xd exit");
-        break; // ExitError or similiar -> interrupt while-Loop
+        break; // ExitError or similar -> interrupt while-Loop
 
       default:
         ROS_ERROR("Invalid run state in main loop");
@@ -1106,7 +1096,7 @@ void mainGenericLaserInternal(int argc, char **argv, std::string nodeName, rosNo
   DELETE_PTR(scan_msg_monitor);
   DELETE_PTR(pointcloud_monitor);
   DELETE_PTR(services);
-  DELETE_PTR(s_scanner); // close connnect
+  DELETE_PTR(s_scanner); // close connection
   return;
 }
 

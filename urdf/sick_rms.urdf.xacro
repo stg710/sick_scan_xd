@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:include filename="sick_common.urdf.xacro" />
+
+  <!-- RMS1000 and RMS2000: The housing is identical. The mount link is the center of the rear side, the frame
+       "${name}_radar" is the center of the front side. Gazebo has no radar sensor, so the model provides no measurements. -->
+  <xacro:macro name="sick_rms_xxxx" params="name">
+    <xacro:sick_housing name="${name}" link="${name}_radar" xyz="0.034 0 0"
+      mesh="sick_rms_xxxx" mesh_xyz="0.034 0 0" color="0.75 0.75 0.78 1.0"
+      length="0.034" width="0.097" height="0.080" center_xyz="0.017 0 0" mass="0.3" />
+  </xacro:macro>
+</robot>

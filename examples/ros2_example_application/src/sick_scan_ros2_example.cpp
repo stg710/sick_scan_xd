@@ -142,7 +142,7 @@ int main(int argc, char** argv)
     rclcpp::NodeOptions node_options;
     node_options.allow_undeclared_parameters(true);
     rclcpp::Node::SharedPtr node = rclcpp::Node::make_shared("sick_scan_ros2_example", "", node_options);
-    std::string sick_scan_msg_topic = "/sick_tim_7xx"; // Example for tim7xx: messages publiched on topic "/cloud", "/sick_tim_7xx/lferec" and "/sick_tim_7xx/lidoutputstate"
+    std::string sick_scan_msg_topic = "/sick_tim_7xx"; // Example for tim7xx: messages published on topic "/cloud", "/sick_tim_7xx/lferec" and "/sick_tim_7xx/lidoutputstate"
     for (int i = 0; i < argc; i++)
     {
         if (strncmp(argv[i], "topics:=", 8) == 0)

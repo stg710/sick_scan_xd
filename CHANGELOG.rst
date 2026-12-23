@@ -2,22 +2,49 @@
 Changelog for package sick_scan_xd
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
-* Remove LD-LRS, LD-OEM, LD-MRS, NAV2xx, NAV3xx and MRS6124 drivers and their dedicated interfaces.
-* Retire ROS 1 and obsolete platform targets. See doc/migration.md for breaking changes.
-* Bound SOPAS token parsing and replace fixed location-name buffers.
-* multiScan/picoScan: accept scan and IMU UDP datagrams only from the lidar's address by default. New parameter ``udp_accept_any_sender`` restores the previous behavior. See doc/migration.md.
-* Validate frame lengths, channel layouts and element counts in SOPAS, LMDscandata, msgpack and compact scan data before use. Bound the receive queue and the point cloud collector.
-* Replace ``gethostbyname`` with ``getaddrinfo``. Fix a dangling exit-code pointer in the API and lifecycle startup.
-* CI: add an ASan/UBSan regression job and pin ``actions/checkout`` by commit.
-* Fix unaligned reads in the compact scan data parser.
-* Tests: parse SICK's ScanSegmentAPI sample segments, replay recorded multiScan/picoScan UDP data and the samples through the driver, and check the UDP sender filter. The test UDP players send to 127.0.0.1 by default.
-* CI: run the native regression on Windows and for pull requests into any branch. ``sick_generic_caller`` stops cleanly on Ctrl+Break on Windows.
-* ROS 2: fix a crash at shutdown (static callback registries, the diagnostic updater and the IMU parser kept the node alive until after ``rclcpp::shutdown()``; the node is now destroyed before shutdown) and use-after-frees in the diagnostic updater and the IMU parser after a scanner reconnect. Wait one second between failed connection attempts.
-* ROS 2 on Windows: fix a crash at shutdown with diagnostic_updater builds that export all symbols but construct the updater inline (e.g. Humble from RoboStack). The updater is now destroyed without a virtual call.
-* Build: remove characters from the git commit subject that broke the compiler command line (e.g. ``;``).
-* Tests and CI: ROS 2 smoke tests (LMS1xx replay, multiScan SICK samples and recording with IMU, clean shutdown) on Linux, and a ROS 2 build and test job on Windows for Humble, Jazzy and Lyrical (RoboStack).
+4.0.0 (2026-12-23)
+------------------
+Version 4.0.0 is a major release with breaking changes. See doc/migration.md before upgrading.
+
+Removed:
+
+* Support for LD-LRS, LD-OEM, LD-MRS, NAV2xx, NAV3xx and MRS6124, including their launch files, messages and API functions
+* Support for ROS 1 and for ROS 2 distributions other than Humble, Jazzy and Lyrical
+* The radar file simulation and unused network code
+* The URDF macro ``sick_tim_1xxx``, which did not match any product, and three unused meshes
+
+Changed:
+
+* multiScan/picoScan: scan and IMU data are accepted only from the IP address of the lidar. The new parameter ``udp_accept_any_sender`` restores the previous behavior.
+* multiScan/picoScan: the driver requests a UDP receive buffer of 1 MiB.
+* Launch files with an invalid IP address, an invalid port or an unknown scanner type are rejected with an error message.
+* The driver waits one second between failed connection attempts.
+* Password hashes are no longer written to the log.
+* Simulation: new 3D model of the picoScan100 with a separate collision model and corrected dimensions. The previous model contained the scan field as a solid body.
+* Simulation: new URDF macro ``sick_mrs_1xxx`` with a 3D model of the MRS1000
+* Simulation: new 3D models of the TiM5xx, with a separate collision model, and of the LMS5xx. The scan plane height and the mass of the TiM5xx match the data sheet.
+* Simulation: URDF macros for all products supported by the driver. New are the 3D models and macros for TiM240, LMS1000, LMS4000, LRS4000, multiScan100 and RMS1000/RMS2000, and the macros for TiM4xx, TiM7xx and TiM7xxS. The RMS model contains no simulated radar data.
+* Simulation: the URDF files support ROS 2 only.
+* The repository is smaller: unused images, recordings of removed devices and duplicates are gone, the other images are compressed without loss.
+* Test servers and test players use the local host by default. See the options ``--host`` and ``--dst_ip``.
+
+Fixed:
+
+* Lengths, counts and layouts are validated in all received telegrams (SOPAS, LMDscandata, msgpack, compact format, field monitoring, IMU, radar and device state)
+* Crashes at shutdown and after a reconnect with ROS 2 on Linux and Windows
+* ``sick_generic_caller`` stops cleanly on Ctrl+C on Linux and Ctrl+Break on Windows
+* The z component of radar velocities in the API and the column index of partial point clouds
+* Unaligned memory access in the compact format parser
+* Simulation: the scans use the link of the sensor as frame, and scans of multi-layer lidars contain the number of layers
+* Build errors caused by special characters in the subject of the latest git commit
+
+Build and tests:
+
+* Stack protection and read-only relocations on Linux
+* The native driver can be built with clang
+* Regression tests for Linux (x86-64 and ARM64) and Windows, with and without ROS 2, including malformed telegrams, AddressSanitizer and UndefinedBehaviorSanitizer
+* Test of the URDF models of all products in Gazebo Sim
+* Automated checks for Markdown, spelling, internal links and workflows, and static analysis with clang-tidy and cppcheck
 
 3.10.0 (2026-10-20)
 -------------------
@@ -112,13 +139,13 @@ Forthcoming
 3.4.0 (2024-04-18)
 ------------------
 * Release v3.4.0
-  * add: azimut angle table for MRS-1xxx and LMS-1xxx with firmware 2.2.0 oder newer
+  * add: azimuth angle table for MRS-1xxx and LMS-1xxx with firmware 2.2.0 or newer
   * add: dockertests for MRS-1xxx, multiScan and picoScan with ROS-2
-  * add: API-funktion SickScanApiSendSOPAS to send SOPAS commands (e.g. "sRN SCdevicestate" or "sRN ContaminationResult")
+  * add: API function SickScanApiSendSOPAS to send SOPAS commands (e.g. "sRN SCdevicestate" or "sRN ContaminationResult")
   * add: generation of TF messages
   * add: Option to deactivate initialization sequence for TiM-7xxS devices
   * add: Documented option "-b master"  to clone the release version
-  * fix: #316 API re-init nach close
+  * fix: #316 API re-init after close
 
 3.3.0 (2024-03-04)
 ------------------
@@ -164,7 +191,7 @@ Forthcoming
   * add: Official ARM64 support
   * add: ROS module name consistency
   * add: Service for requesting contamination detection information
-  * add: Improvements from customer tickets and documentation enhancements
+  * add: Improvements based on user feedback and documentation enhancements
 * Contributors: Manuel Aiple
 
 2.10.2 (2023-09-01)
@@ -188,7 +215,7 @@ Forthcoming
 * Merge feature/RMSxxxx into develop
 * chore: revert picoScan references
 * NAV350 support integrated
-* chore: change mrs100 occurences into multiScan
+* chore: change mrs100 occurrences into multiScan
 * Correct cmake option handling and adapt documentation
 * Merge branch 'master' into develop
   # Conflicts:
@@ -268,7 +295,7 @@ Forthcoming
 2.8.8 (2022-10-06 13:47)
 ------------------------
 * optimized ASCII rms1xxx support
-* galatic support added
+* galactic support added
 * Contributors: Michael Lehning
 
 2.8.7 (2022-10-06 12:10)
@@ -438,7 +465,7 @@ Forthcoming
   feat/MinorImprovements
 * Fixing logging for increments. Allowing nodename to be externally customized to allow multiple concurrent nodes.
 * Bugfix LMS1xx mLMPsetscancfg `#39 <https://github.com/SICKAG/sick_scan_xd/issues/39>`_
-  Bugfix for LMS1xx error at startup (settting mLMPsetscancfg, `#39 <https://github.com/SICKAG/sick_scan_xd/issues/39>`_)
+  Bugfix for LMS1xx error at startup (setting mLMPsetscancfg, `#39 <https://github.com/SICKAG/sick_scan_xd/issues/39>`_)
 * Merge pull request `#38 <https://github.com/SICKAG/sick_scan_xd/issues/38>`_ from SICKAG/feature/rms_support
   Update RMS support `#37 <https://github.com/SICKAG/sick_scan_xd/issues/37>`_ (configuration, documentation)
 * Update RMS support `#37 <https://github.com/SICKAG/sick_scan_xd/issues/37>`_ (configuration, documentation)
@@ -508,7 +535,7 @@ Forthcoming
 ------------------
 * V2.4.3: LMS111 support, switch Cola-A/Cola-B
   LMS111 support with 25+50 Hz `#13 <https://github.com/SICKAG/sick_scan_xd/issues/13>`_, optional switch Cola-A / Cola-B after startup `#11 <https://github.com/SICKAG/sick_scan_xd/issues/11>`_
-* Added faq howto run muliple sensors concurrently
+* Added faq howto run multiple sensors concurrently
 * Added faq hints about compiler errors
 * Contributors: rostest
 
@@ -537,7 +564,7 @@ Forthcoming
 * radar info. updated
 * added multi echo support for LMS 5xx
 * Merge remote-tracking branch 'origin/master' into devel
-* finshed LRS 36x0 and LRS 36x1 support
+* finished LRS 36x0 and LRS 36x1 support
 * Update README.md
   fixes `#7 <https://github.com/SICKAG/sick_scan_xd/issues/7>`_
 * Fix dynamic reconfig permissions

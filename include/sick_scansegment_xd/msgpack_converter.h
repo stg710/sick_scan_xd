@@ -111,7 +111,7 @@ namespace sick_scansegment_xd
    protected:
 
        /*
-        * @brief Thread callback, runs the converter. Pops msgpack data from the input fifo, converts them und pushes ScanSegmentParserOutput data to the output fifo.
+        * @brief Thread callback, runs the converter. Pops msgpack data from the input fifo, converts them and pushes ScanSegmentParserOutput data to the output fifo.
         */
        bool Run(void);
 
@@ -132,8 +132,8 @@ namespace sick_scansegment_xd
        bool m_run_converter_thread = false;                         // flag to start and stop the udp converter thread
        bool m_msgpack_validator_enabled = false;                    // true: check msgpack data for out of bounds and missing scan data, false: no msgpack validation
        sick_scansegment_xd::MsgPackValidator m_msgpack_validator;   // msgpack validation, see MsgPackValidator for details
-       bool m_discard_msgpacks_not_validated;                       // true: msgpacks are discarded if scan data out of bounds detected, false: error message if a msgpack is not validated
-       int m_msgpack_validator_check_missing_scandata_interval;     // check msgpack for missing scandata after collecting N msgpacks, default: N = 12 segments. Increase this value to tolerate udp packet drops. Use 12 to check each full scan.
+       bool m_discard_msgpacks_not_validated = false;               // true: msgpacks are discarded if scan data out of bounds detected, false: error message if a msgpack is not validated
+       int m_msgpack_validator_check_missing_scandata_interval = 12; // check msgpack for missing scandata after collecting N msgpacks, default: N = 12 segments. Increase this value to tolerate udp packet drops. Use 12 to check each full scan.
        sick_scan_xd::SickCloudTransform m_add_transform_xyz_rpy;    // Apply an additional transform to the cartesian pointcloud, default: "0,0,0,0,0,0" (i.e. no transform)
 	};  // class MsgPackConverter
 

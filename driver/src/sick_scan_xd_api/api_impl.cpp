@@ -287,10 +287,10 @@ static SickScanRadarScan convertRadarScanMsg(const sick_scan_msg::RadarScan& src
         dst_msg.objects.buffer[n].last_seen_nsec = nsec(src_msg.objects[n].last_seen);
         dst_msg.objects.buffer[n].velocity_linear.x = src_msg.objects[n].velocity.twist.linear.x;
         dst_msg.objects.buffer[n].velocity_linear.y = src_msg.objects[n].velocity.twist.linear.y;
-        dst_msg.objects.buffer[n].velocity_linear.z = src_msg.objects[n].velocity.twist.linear.y;
+        dst_msg.objects.buffer[n].velocity_linear.z = src_msg.objects[n].velocity.twist.linear.z;
         dst_msg.objects.buffer[n].velocity_angular.x = src_msg.objects[n].velocity.twist.angular.x;
         dst_msg.objects.buffer[n].velocity_angular.y = src_msg.objects[n].velocity.twist.angular.y;
-        dst_msg.objects.buffer[n].velocity_angular.z = src_msg.objects[n].velocity.twist.angular.y;
+        dst_msg.objects.buffer[n].velocity_angular.z = src_msg.objects[n].velocity.twist.angular.z;
         for(int m = 0; m < 36; m++)
             dst_msg.objects.buffer[n].velocity_covariance[m] = src_msg.objects[n].velocity.covariance[m];
         dst_msg.objects.buffer[n].bounding_box_center_position.x = src_msg.objects[n].bounding_box_center.position.x;
@@ -574,7 +574,11 @@ SickScanApiHandle SickScanApiCreate(int argc, char** argv)
         ROS_INFO_STREAM(versionInfo);
 
         if (argc > 0 && argv != 0 && argv[0] != 0)
+        {
+            // The constructor of ros::NodeHandle initializes the object.
+            // cppcheck-suppress uninitdata
             s_api_caller[apiHandle] = argv[0];
+        }
         return apiHandle;
     }
     catch(const std::exception& e)
@@ -1388,7 +1392,7 @@ int32_t SickScanApiWaitNextCartesianPointCloudMsg(SickScanApiHandle apiHandle, S
         }
         rosNodePtr node = castApiHandleToNode(apiHandle);
         if (!sick_scan_xd::isCartesianPointcloudListenerRegistered(node, sick_scan_xd::WaitForCartesianPointCloudMessageHandler::messageCallback))
-            sick_scan_xd::addCartesianPointcloudListener(node, sick_scan_xd::WaitForCartesianPointCloudMessageHandler::messageCallback); // registrate static SickWaitForMessageHandler callback once
+            sick_scan_xd::addCartesianPointcloudListener(node, sick_scan_xd::WaitForCartesianPointCloudMessageHandler::messageCallback); // register static SickWaitForMessageHandler callback once
         sick_scan_xd::WaitForCartesianPointCloudMessageHandler wait_message_handler;
         sick_scan_xd::WaitForCartesianPointCloudMessageHandler::addWaitForMessageHandlerHandler(&wait_message_handler);
         sick_scan_xd::PointCloud2withEcho ros_msg;
@@ -1438,7 +1442,7 @@ int32_t SickScanApiWaitNextPolarPointCloudMsg(SickScanApiHandle apiHandle, SickS
         }
         rosNodePtr node = castApiHandleToNode(apiHandle);
         if (!sick_scan_xd::isPolarPointcloudListenerRegistered(node, sick_scan_xd::WaitForPolarPointCloudMessageHandler::messageCallback))
-            sick_scan_xd::addPolarPointcloudListener(node, sick_scan_xd::WaitForPolarPointCloudMessageHandler::messageCallback); // registrate static SickWaitForMessageHandler callback once
+            sick_scan_xd::addPolarPointcloudListener(node, sick_scan_xd::WaitForPolarPointCloudMessageHandler::messageCallback); // register static SickWaitForMessageHandler callback once
         sick_scan_xd::WaitForPolarPointCloudMessageHandler wait_message_handler;
         sick_scan_xd::WaitForPolarPointCloudMessageHandler::addWaitForMessageHandlerHandler(&wait_message_handler);
         sick_scan_xd::PointCloud2withEcho ros_msg;

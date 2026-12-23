@@ -80,18 +80,21 @@
 #include <msgpack11.hpp>
 #include "sick_scan/softwarePLL.h"
 #include "sick_scansegment_xd/config.h"
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 #include "sick_scansegment_xd/msgpack_parser.h"
 
+/** Returns false for angles which can't be measured by the lidar, i.e. nan, inf or more than two revolutions */
+static bool isValidAngle(float angle_rad)
+{
+	return std::isfinite(angle_rad) && std::fabs(angle_rad) <= (float)(4.0 * M_PI);
+}
+
 /** normalizes an angle to [ -PI , +PI ] */
 static float normalizeAngle(float angle_rad)
 {
-	while (angle_rad > (float)(M_PI))
-		angle_rad -= (float)(2.0 * M_PI);
-	while (angle_rad < (float)(-M_PI))
-		angle_rad += (float)(2.0 * M_PI);
-	return angle_rad;
+	return std::remainder(angle_rad, (float)(2.0 * M_PI));
 }
 
  /*
@@ -99,49 +102,6 @@ static float normalizeAngle(float angle_rad)
   */
 int sick_scansegment_xd::MsgPackParser::messageCount = 0;
 uint64_t sick_scansegment_xd::MsgPackParser::telegramCount = 0;
-
-/*
- * @brief Returns the tokenized integer of a msgpack key.
- * Example: MsgpackKeyToInt("data") returns 0x11.
- */
-/* static int MsgpackKeyToInt(const std::string& key)
-{
-	static std::map<std::string, int> s_msgpack_keys = {
-		{"class" , 0x10},
-		{"data" , 0x11},
-		{"numOfElems" , 0x12},
-		{"elemSz" , 0x13},
-		{"endian" , 0x14},
-		{"elemTypes" , 0x15},
-		{"little" , 0x30},
-		{"float32" , 0x31},
-		{"uint16" , 0x34},
-		{"ChannelTheta" , 0x50},
-		{"ChannelPhi" , 0x51},
-		{"DistValues" , 0x52},
-		{"RssiValues" , 0x53},
-		{"PropertiesValues" , 0x54},
-		{"Scan" , 0x70},
-		{"TimestampStart" , 0x71},
-		{"TimestampStop" , 0x72},
-		{"ThetaStart" , 0x73},
-		{"ThetaStop" , 0x74},
-		{"ScanNumber" , 0x75},
-		{"ModuleId" , 0x76},
-		{"BeamCount" , 0x77},
-		{"EchoCount" , 0x78},
-		{"ScanSegment" , 0x90},
-		{"SegmentCounter" , 0x91},
-		{"FrameNumber" , 0x92},
-		{"Availability" , 0x93},
-		{"SenderId" , 0x94},
-		{"SegmentSize" , 0x95},
-		{"SegmentData" , 0x96},
-		{"TelegramCounter" , 0xB0},
-		{"TimestampTransmit" , 0xB1}
-	};
-	return s_msgpack_keys[key];
-} */
 
 /*
  * @brief Define msgpack keys by precompiler define (faster than calling sick_scansegment_xd::MsgpackKeyToInt)
@@ -200,49 +160,6 @@ public:
 static MsgPackKeyValues s_msgpack_keys;
 
 /*
- * @brief Returns the name of a tokenized msgpack key.
- * Example: MsgpackKeyToStr(0x11) returns "data".
- */
-/* static std::string MsgpackKeyToStr(int key)
-{
-	static std::map<int, std::string> s_msgpack_keys = {
-		{0x10 , "class"},
-		{0x11 , "data"},
-		{0x12 , "numOfElems"},
-		{0x13 , "elemSz"},
-		{0x14 , "endian"},
-		{0x15 , "elemTypes"},
-		{0x30 , "little"},
-		{0x31 , "float32"},
-		{0x34 , "uint16"},
-		{0x50 , "ChannelTheta"},
-		{0x51 , "ChannelPhi"},
-		{0x52 , "DistValues"},
-		{0x53 , "RssiValues"},
-		{0x54 , "PropertiesValues"},
-		{0x70 , "Scan"},
-		{0x71 , "TimestampStart"},
-		{0x72 , "TimestampStop"},
-		{0x73 , "ThetaStart"},
-		{0x74 , "ThetaStop"},
-		{0x75 , "ScanNumber"},
-		{0x76 , "ModuleId"},
-		{0x77 , "BeamCount"},
-		{0x78 , "EchoCount"},
-		{0x90 , "ScanSegment"},
-		{0x91 , "SegmentCounter"},
-		{0x92 , "FrameNumber"},
-		{0x93 , "Availability"},
-		{0x94 , "SenderId"},
-		{0x95 , "SegmentSize"},
-		{0x96 , "SegmentData"},
-		{0xB0 , "TelegramCounter"},
-		{0xB1 , "TimestampTransmit"}
-	};
-	return s_msgpack_keys[key];
-} */
-
-/*
  * Prints MsgPack raw data to string (debug and development only)
  */
 static std::string printMsgPack(const msgpack11::MsgPack& msg)
@@ -283,7 +200,7 @@ static std::string printMsgPack(const msgpack11::MsgPack& msg)
 
 /*
  * @brief class MsgPackElement is a quadruple of MsgPack
- * for data, size, type and endianess of a MsgPack element.
+ * for data, size, type and endianness of a MsgPack element.
  * Note: For performance reasons, the pointer to the objects
  * are stored. The caller has to insure objects are allocated
  * properly while accessing MsgPackElement members.
@@ -359,11 +276,11 @@ public:
 			FLOAT_4BYTE_UNION elem_buffer;
 			for (size_t n = 0; n + 4 <= binary_size; n += 4)
 			{
-				if (srcIsBigEndian == dstIsBigEndian) // src and dst have identical endianess: reinterprete 4 bytes as float
+				if (srcIsBigEndian == dstIsBigEndian) // src and dst have identical endianness: reinterpret 4 bytes as float
 				{
 					memcpy(elem_buffer.u8_bytes, &binary_items[n], 4);
 				}
-				else // src and dst have different endianess: reorder 4 bytes and interprete as float
+				else // src and dst have different endianness: reorder 4 bytes and interpret as float
 				{
 					elem_buffer.u8_bytes[3] = binary_items[n + 0];
 					elem_buffer.u8_bytes[2] = binary_items[n + 1];
@@ -378,11 +295,11 @@ public:
 			UINT_2BYTE_UNION elem_buffer;
 			for (size_t n = 0; n + 2 <= binary_size; n += 2)
 			{
-				if (srcIsBigEndian == dstIsBigEndian) // src and dst have identical endianess: reinterprete 2 bytes as uint16 and convert to float
+				if (srcIsBigEndian == dstIsBigEndian) // src and dst have identical endianness: reinterpret 2 bytes as uint16 and convert to float
 				{
 					memcpy(elem_buffer.u8_bytes, &binary_items[n], 2);
 				}
-				else // src and dst have different endianess: reorder 2 bytes (uint16) and convert to float
+				else // src and dst have different endianness: reorder 2 bytes (uint16) and convert to float
 				{
 					elem_buffer.u8_bytes[1] = binary_items[n + 0];
 					elem_buffer.u8_bytes[0] = binary_items[n + 1];
@@ -571,12 +488,10 @@ bool sick_scansegment_xd::MsgPackParser::Parse(std::istream& msgpack_istream, fi
 		return false;
 	}
 
-	// Get endianess of the system (destination target)
+	// Get endianness of the system (destination target)
 	bool dstIsBigEndian = sick_scansegment_xd::Config::SystemIsBigEndian();
 
-	// Parse the unpacked msgpack data, see sick_scansegment_xd/python/polarscan_reader_test/polarscan_receiver_test.py for multiScan136 message format
-    // and https://github.com/SICKAG/msgpack11/blob/master/msgpack11.hpp or https://github.com/SICKAG/msgpack11/blob/master/example.cpp
-	// for details about decoding and paring MsgPack data.
+	// Parse the unpacked msgpack data,
 	try
 	{
 		sick_scansegment_xd::MsgPackValidatorData msgpack_validator_data;
@@ -726,7 +641,8 @@ bool sick_scansegment_xd::MsgPackParser::Parse(std::istream& msgpack_istream, fi
 			// Validate the group before converting: one elevation, at least one azimuth, and per echo as many distance and rssi values as azimuth values
 			iEchoCount = std::max(0, std::min(iEchoCount, std::min((int)distValues.size(), (int)rssiValues.size())));
 			bool group_valid = channelPhi.valid() && channelTheta.valid() && channelPhi.data().size() == 1 && !channelTheta.data().empty()
-				&& std::isfinite(channelPhi.data()[0]);
+				&& isValidAngle(channelPhi.data()[0])
+				&& std::all_of(channelTheta.data().begin(), channelTheta.data().end(), isValidAngle);
 			for (int n = 0; group_valid && n < iEchoCount; n++)
 			{
 				group_valid = distValues[n].valid() && rssiValues[n].valid()

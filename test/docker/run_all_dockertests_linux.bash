@@ -96,7 +96,7 @@ function run_docker_test()
   return $docker_status_final
 }
 
-# Create a summary and convert reports to htlm
+# Create a summary and convert reports to html
 function create_report()
 {
   export_folder=$1
@@ -158,7 +158,7 @@ run_docker_test sick_scan_xd/ros2_humble sick_scan_xd_simu_humble "--ros=humble 
 dockertest_humble_exit_status=$?
 
 #
-# Create summary and convert reports to htlm
+# Create summary and convert reports to html
 #
 
 create_report sick_scan_xd_simu_cpp_api $dockertest_cpp_api_exit_status

@@ -47,11 +47,11 @@ def getScannerXML():
                          socket.SOCK_DGRAM)  # UDP
     sock.settimeout(ANSWERTIMEOUT - 5)
     sock.bind((HOST, UDP_PORT))
-    # broadcast rechte holen
+    # allow broadcast
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
     sock.sendto(MESSAGE, (UDP_IP, UDP_PORT))
     while True:
-        DATA, addr = sock.recvfrom(2048) # buffer size is 1024 bytes
+        DATA, addr = sock.recvfrom(2048)
         if(DEBUGMSGENABLED):
             print("received message: {data}".format(data=DATA))
         rawData.append(DATA)
@@ -100,7 +100,7 @@ def getIpFromXmlData(DataListInput):
                         DHCPClientEnabled=v
                     if (k=='FirmwareVersion'):
                         FirmwareVersion=v		   
-            print("Device type = "+DeviceType+" SN = "+SerialNumber+" IP = "+ipAddress+" IPMask = "+IPMask+" Gatway = "+IPGateway+" DHCPEnable = "+DHCPClientEnabled+"Firmwarevers.= "+FirmwareVersion)
+            print("Device type = "+DeviceType+" SN = "+SerialNumber+" IP = "+ipAddress+" IPMask = "+IPMask+" Gateway = "+IPGateway+" DHCPEnable = "+DHCPClientEnabled+"Firmwarevers.= "+FirmwareVersion)
 
 
 

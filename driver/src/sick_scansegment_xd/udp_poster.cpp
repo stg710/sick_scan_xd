@@ -140,5 +140,5 @@ bool sick_scansegment_xd::UdpPoster::Post(const std::string& request, std::strin
     size_t byte_received = m_receiver_impl->Receive(response_data);
     response_data.resize(byte_received);
     response = std::string(response_data.begin(), response_data.end());
-    return true; // todo
+    return true;
 }

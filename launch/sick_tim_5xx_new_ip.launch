@@ -1,12 +1,6 @@
 <?xml version="1.0"?>
 <!--
-     !!!EXPERIMENTAL!!!
-     !!! ONLY BINARY COMMAND SUPPORT !!!
-     **********************************************
-     Lanch File for setting new ip address
-     **********************************************
-    This is an experimental launch file to set a new ip address in the scanner.
-    Maybe one should add a EEPROM-write command. But in our tests this was not necessary.
+    Sets a new IP address in the lidar (experimental feature). Requires the binary SOPAS protocol (CoLa-B).
 -->
 
 <launch>
@@ -16,7 +10,7 @@
   <arg name="laserscan_topic" default="scan"/>
   <arg name="frame_id" default="cloud" />
   <arg name="add_transform_xyz_rpy" default="0,0,0,0,0,0"/>
-  <arg name="add_transform_check_dynamic_updates" default="false"/> <!-- Note: dynamical updates of parameter add_transform_xyz_rpy can decrease the performance and is therefor deactivated by default -->
+  <arg name="add_transform_check_dynamic_updates" default="false"/> <!-- Note: dynamical updates of parameter add_transform_xyz_rpy can decrease the performance and is therefore deactivated by default -->
   <node name="sick_tim_5xx" pkg="sick_scan_xd" type="sick_generic_caller"  respawn="false" output="screen" required="true">
     <param name="scanner_type" type="string" value="sick_tim_5xx" />
     <!-- -135 deg -->

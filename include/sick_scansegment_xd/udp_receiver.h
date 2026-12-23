@@ -119,8 +119,8 @@ namespace sick_scansegment_xd
         std::vector<uint8_t> m_udp_msg_start_seq; // any udp message from multiScan136 starts with 15 byte ".....class.Scan"
         double m_udp_timeout_recv_nonblocking;    // in normal mode we receive udp datagrams non-blocking with timeout to enable sync with msgpack start
         double m_udp_sender_timeout;              // if no udp packages received within some seconds, we switch to blocking udp receive
-        bool m_export_udp_msg;                    // true : export binary udpand msgpack data to file(*.udpand* .msg), default: false
-        int m_scandataformat;                     // ScanDataFormat: 1 for msgpack or 2 for compact scandata, default: 1
+        bool m_export_udp_msg;                    // true : export binary udp and msgpack data to file (*.udp and *.msg), default: false
+        int m_scandataformat = 1;                 // ScanDataFormat: 1 for msgpack or 2 for compact scandata, default: 1
 
         /*
          * Member data to run a udp receiver

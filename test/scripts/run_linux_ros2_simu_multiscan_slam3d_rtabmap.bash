@@ -112,7 +112,7 @@ sleep 3 ; python3 ./src/sick_scan_xd/test/python/multiscan_pcap_player.py --pcap
 # Settings in sick_multiscan.launch for 20240604_multiscan_03_moving_planar_anglefilter_-45_45deg.pcapng with +/-45 deg angle filter:
 # <arg name="host_LFPangleRangeFilter" default="1 -45.0 +45.0 -90.0 +90.0 1" />
 # <arg name="host_set_LFPangleRangeFilter" default="True" />
-# Default settings in sick_multiscan.launch for all other pcang-files:
+# Default settings in sick_multiscan.launch for all other pcapng-files:
 # <arg name="host_LFPangleRangeFilter" default="0 -180.0 +179.0 -90.0 +90.0 1" />
 # <arg name="host_set_LFPangleRangeFilter" default="False" />
 

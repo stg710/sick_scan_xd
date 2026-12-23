@@ -76,7 +76,7 @@ static char* readNextAsciiHexValue(char* msg_ptr, uint32_t* value)
         if(1 != sscanf(msg_ptr, "%x", value))
             return 0; // read error
         msg_ptr = strchr(msg_ptr, ' ');
-        while (msg_ptr && isspace(*msg_ptr))
+        while (msg_ptr && isspace((unsigned char)*msg_ptr))
             msg_ptr++;
     }
     return msg_ptr;
@@ -101,7 +101,7 @@ static char* readNextAsciiHexValue(char* msg_ptr, uint32_t* value)
  */
 bool sick_scan_xd::SickScanMessages::parseLIDoutputstateMsg(const rosTime& timeStamp, uint8_t* receiveBuffer, int receiveLength, bool useBinaryProtocol, const std::string& frame_id, sick_scan_msg::LIDoutputstateMsg& output_msg)
 {
-    if(useBinaryProtocol) // Cola-A support in release 3.6
+    if(useBinaryProtocol)
     {
         // parse and convert LIDoutputstate message
         int dbg_telegram_length = receiveLength;
@@ -129,7 +129,7 @@ bool sick_scan_xd::SickScanMessages::parseLIDoutputstateMsg(const rosTime& timeS
         {
             timestamp_status = (receiveBuffer[receiveLength - 14] << 8) | (receiveBuffer[receiveLength - 13]); // 2 byte before receiveBuffer[receiveLength-12] = (11 byte timestamp) + (1 byte CRC)
             number_of_output_states = (msg_parameter_length - 6 - 2 - 11) / 5; // each output state has 1 byte state enum + 4 byte counter = 5 byte
-            if(msg_parameter_length == 6 + number_of_output_states * 5 + 2 + 11 && timestamp_status > 0)
+            if(number_of_output_states >= 0 && msg_parameter_length == 6 + number_of_output_states * 5 + 2 + 11 && timestamp_status > 0)
             {
                 parameter_format_ok = true;
                 ROS_DEBUG_STREAM("SickScanMessages::parseLIDoutputstateMsg(): " << number_of_output_states << " output states and timestamp" );
@@ -202,7 +202,6 @@ bool sick_scan_xd::SickScanMessages::parseLIDoutputstateMsg(const rosTime& timeS
 
         // Debug messages
         std::stringstream state_str;
-        assert(output_msg.output_state.size() == output_msg.output_state.size());
         state_str << number_of_output_states << " output states received" << (timestamp_status?" with":", no") << " timestamp\n";
         for(int state_cnt = 0; state_cnt < output_msg.output_count.size(); state_cnt++)
             state_str << "state[" << state_cnt << "]: " << (uint32_t)output_msg.output_state[state_cnt] << ", count=" << (uint32_t)output_msg.output_count[state_cnt] << "\n";
@@ -218,9 +217,13 @@ bool sick_scan_xd::SickScanMessages::parseLIDoutputstateMsg(const rosTime& timeS
     }
     else // i.e. RMS-2xxx
     {
-        // ROS_ERROR_STREAM("## ERROR SickScanMessages::parseLIDoutputstateMsg not implemented for Cola-A messages(" << __FILE__ << ":" << __LINE__ << ")");        
         int msg_offset = 20;  // Cola-A: 1 byte STX + 19 byte "sSN LIDoutputstate " = 20 byte
-        char* msg_ptr = (char*)(msg_offset < receiveLength ? (receiveBuffer + msg_offset) : 0);
+        if (receiveLength <= msg_offset)
+        {
+            ROS_ERROR_STREAM("## ERROR SickScanMessages::parseLIDoutputstateMsg(): received " << receiveLength << " byte, expected more than " << msg_offset << " byte (" << __FILE__ << ":" << __LINE__ << ")");
+            return false;
+        }
+        char* msg_ptr = (char*)(receiveBuffer + msg_offset);
         // Parse version_number and system_counter
         uint32_t version_number = 0, system_counter = 0;
         msg_ptr = readNextAsciiHexValue(msg_ptr, &version_number);
@@ -284,11 +287,11 @@ bool sick_scan_xd::SickScanMessages::parseLIDoutputstateMsg(const rosTime& timeS
 /*
  * @brief parses and converts a lidar LFErec message to a ros LFErec message
  * 
- * Example LIDoutputstate message from 20210111_sick_tim781s_lferec_elephant.pcapng.json:
+ * Example LFErec message from 20210111_sick_tim781s_lferec_elephant.pcapng.json:
  * "tcp.description": "........sSN LFErec ........................0..............3...........................0..............4....P......................0..............35.....",
  * "tcp.payload": "02:02:02:02:00:00:00:8e:73:53:4e:20:4c:46:45:72:65:63:20:00:03:00:01:01:00:00:00:00:3f:80:00:00:00:00:00:00:00:00:0d:05:ff:f9:22:30:00:00:00:00:00:00:00:00:01:07:b2:01:01:08:33:2e:00:09:ac:90:00:01:02:00:00:00:00:3f:80:00:00:00:00:00:00:00:00:0d:05:ff:f9:22:30:01:00:00:00:00:00:00:00:01:07:b2:01:01:08:34:02:00:06:9f:50:00:01:03:00:00:00:00:3f:80:00:00:00:00:00:00:00:00:0d:05:ff:f9:22:30:01:00:00:00:00:00:00:00:01:07:b2:01:01:08:33:35:00:09:ac:90:ac"
  * 131 byte LFErec payload after "sSN LFErec ": "00:03:00:01:01:00:00:00:00:3f:80:00:00:00:00:00:00:00:00:0d:05:ff:f9:22:30:00:00:00:00:00:00:00:00:01:07:b2:01:01:08:33:2e:00:09:ac:90:00:01:02:00:00:00:00:3f:80:00:00:00:00:00:00:00:00:0d:05:ff:f9:22:30:01:00:00:00:00:00:00:00:01:07:b2:01:01:08:34:02:00:06:9f:50:00:01:03:00:00:00:00:3f:80:00:00:00:00:00:00:00:00:0d:05:ff:f9:22:30:01:00:00:00:00:00:00:00:01:07:b2:01:01:08:33:35:00:09:ac:90"
- * LFErec payload starts with 16 byte fields_number "00:03" -> 3 fields, each field has (131-2)/3 = 43 byte
+ * LFErec payload starts with 16 bit fields_number "00:03" -> 3 fields, each field has (131-2)/3 = 43 byte
  * Each field contains a field_index (1,2,3) and field_result (0: invalid/incorrect, 1: free/clear, 2: infringed)
  * Note: field indices are sorted in reverse order, i.e. with 2 fields configured, we have typically
  * output_msg.fields[0].field_index = 1, output_msg.fields[0].field_result_mrs = 0 (invalid)

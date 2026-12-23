@@ -107,17 +107,17 @@ bool sick_scansegment_xd::UdpReceiver::Init(const std::string& udp_sender, int u
 {
     if (m_socket_impl || m_fifo_impl || m_receiver_thread)
         Close();
-    // Receive \x02\x02\x02\x02 | 4Bytes Laenge des Payloads inkl. CRC | Payload | CRC32
+    // Receive \x02\x02\x02\x02 | 4Bytes payload length incl. CRC | Payload | CRC32
     m_udp_recv_buffer_size = 64 * 1024; // size of buffer to receive udp packages
-    m_udp_msg_start_seq = { 0x02, 0x02,  0x02,  0x02 }; // { 0xDC, 0x00, 0x10, 0x82, 0xA5, 'c', 'l', 'a', 's', 's', 0xA4, 'S', 'c', 'a', 'n' }; // any udp message from multiScan136 starts with 15 byte ".....class.Scan"
+    m_udp_msg_start_seq = { 0x02, 0x02,  0x02,  0x02 };
     m_udp_timeout_recv_nonblocking = 1.0; // in normal mode we receive udp datagrams non-blocking with timeout to enable sync with msgpack start
 #if defined RASPBERRY && RASPBERRY > 0    
-    m_udp_timeout_recv_nonblocking = -1.0; // read upd packets in blocking mode on raspberry to prevent timeout in case of high network of system load
+    m_udp_timeout_recv_nonblocking = -1.0; // read udp packets in blocking mode on raspberry to prevent timeout in case of high network or system load
 #endif    
     m_udp_sender_timeout = 2.0;           // if no udp packages received within 2 second, we switch to blocking udp receive
     m_verbose = verbose;
-    m_export_udp_msg = export_udp_msg;    // true : export binary udpand msgpack data to file(*.udp and* .msg), default: false
-    m_scandataformat = scandataformat;    // ScanDataFormat: 1 for msgpack or 2 for compact scandata, default: 1
+    m_export_udp_msg = export_udp_msg;    // true : export binary udp and msgpack data to file (*.udp and *.msg), default: false
+    m_scandataformat = scandataformat;    // ScanDataFormat: 1 for msgpack or 2 for compact scandata, default: 2
     if (m_scandataformat != SCANDATA_MSGPACK && m_scandataformat != SCANDATA_COMPACT)
     {
         ROS_ERROR_STREAM("## ERROR UdpReceiver::Init(): invalid scandataformat configuration, unsupported scandataformat=" << m_scandataformat
@@ -414,7 +414,7 @@ bool sick_scansegment_xd::UdpReceiver::Run(void)
                     if (m_verbose && do_print)
                     {
                         ROS_INFO_STREAM("UdpReceiver::Run(): " << bytes_received << " bytes received: " << ToPrintableString(udp_payload, bytes_received));
-                        ROS_INFO_STREAM("UdpReceiver::Run(): " << fifo_length << " messages currently in paylod buffer, totally received " << udp_recv_counter << " udp packages");
+                        ROS_INFO_STREAM("UdpReceiver::Run(): " << fifo_length << " messages currently in payload buffer, totally received " << udp_recv_counter << " udp packages");
                         timestamp_last_print = chrono_system_clock::now();
                     }
                 }

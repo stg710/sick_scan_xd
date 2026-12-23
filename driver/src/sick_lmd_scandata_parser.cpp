@@ -185,10 +185,10 @@ namespace sick_scan_xd
           double drop_rate = (double)packets_dropped / (double)packets_received;
           ROS_WARN_STREAM("" << SoftwarePLL::instance().packets_dropped << " of " << SoftwarePLL::instance().packets_received << " packets dropped ("
             << std::fixed << std::setprecision(1) << (100*drop_rate) << " perc.), maxAbsDeltaTime=" << std::fixed << std::setprecision(3) << SoftwarePLL::instance().max_abs_delta_time);
-          ROS_WARN_STREAM("More packages than expected were dropped!!\n"
+          ROS_WARN_STREAM("More packets than expected were dropped.\n"
                   "Check the network connection.\n"
                   "Check if the system time has been changed in a leap.\n"
-                  "If the problems can persist, disable the software PLL with the option sw_pll_only_publish=False  !");
+                  "If the problem persists, disable the software PLL with the option sw_pll_only_publish=False.");
         }
       }
     }
@@ -233,7 +233,7 @@ namespace sick_scan_xd
    *
    * @param[out] msg                        The LaserScan message to populate with angle parameters.
    * @param[in]  startAngle                 The start angle of the scan in degrees.
-   * @param[in]  sizeOfSingleAngularStep    The angular resolution (step size) in degress.
+   * @param[in]  sizeOfSingleAngularStep    The angular resolution (step size) in degrees.
    * @param[in]  numberOfItems              The number of scan points (data items) in the scan.
    * @param[in]  parser                     Pointer to the parser providing scanner-specific parameters.
    */
@@ -278,7 +278,7 @@ namespace sick_scan_xd
         wrapAvoid = true;
       }
 
-      if (wrapAvoid)
+      if (wrapAvoid && numberOfItems > 1)
       {
         msg.angle_increment = (msg.angle_max - msg.angle_min) / (numberOfItems - 1);
       }
@@ -306,7 +306,7 @@ namespace sick_scan_xd
                   int numberOf16BitChannels = 0;
                   int numberOf8BitChannels = 0;
                   uint32_t SystemCountScan = 0;
-                  static uint32_t lastSystemCountScan = 0;// this variable is used to ensure that only the first time stamp of an multi layer scann is used for PLL updating
+                  static uint32_t lastSystemCountScan = 0;// this variable is used to ensure that only the first time stamp of an multi layer scan is used for PLL updating
                   uint32_t SystemCountTransmit = 0;
                   static uint32_t lastSystemCountTransmit = 0;
 
@@ -322,7 +322,7 @@ namespace sick_scan_xd
                   memcpy(&SystemCountScan, receiveBuffer + 0x26, 4); // 0x26 = 38 dec
                   swap_endian((unsigned char *) &SystemCountScan, 4);
 
-                  // Time of transmission in microseconds: Time in μs when the complete scan is transmitted to the buffer for data output; starting with 0 at scanner bootup.
+                  // Time of transmission in microseconds: Time in μs when the complete scan is transmitted to the buffer for data output; starting with 0 at scanner startup.
                   memcpy(&SystemCountTransmit, receiveBuffer + 0x2A, 4);
                   swap_endian((unsigned char *) &SystemCountTransmit, 4);
 
@@ -361,7 +361,6 @@ namespace sick_scan_xd
                   double DeltaTime = timestampfloat - timestampfloat_coor;
                   // ROS_DEBUG_STREAM("recvTimeStamp after software-pll correction: " << recvTimeStamp);
                   //ROS_INFO("%F,%F,%u,%u,%F",timestampfloat,timestampfloat_coor,SystemCountTransmit,SystemCountScan,DeltaTime);
-                  //TODO Handle return values
                   if (config_sw_pll_only_publish == true)
                   {
                     incSoftwarePLLPacketReceived();
@@ -370,7 +369,7 @@ namespace sick_scan_xd
 #ifdef DEBUG_DUMP_ENABLED
                   double elevationAngleInDeg = elevationAngleInRad / deg2rad_const;
                   // DataDumper::instance().pushData((double)SystemCountScan, "LAYER", elevationAngleInDeg);
-                  //DataDumper::instance().pushData((double)SystemCountScan, "LASESCANTIME", SystemCountScan);
+                  //DataDumper::instance().pushData((double)SystemCountScan, "LASERSCANTIME", SystemCountScan);
                   //DataDumper::instance().pushData((double)SystemCountTransmit, "LASERTRANSMITTIME", SystemCountTransmit);
                   //DataDumper::instance().pushData((double)SystemCountScan, "LASERTRANSMITDELAY", debug_duration.toSec());
 #endif
@@ -385,7 +384,7 @@ namespace sick_scan_xd
                   swap_endian((unsigned char *) &measurementFrequencyDiv100, 4);
 
 
-                  msg.scan_time = (float)(1.0 / (scanFrequencyX100 / 100.0));
+                  msg.scan_time = (scanFrequencyX100 > 0) ? (float)(1.0 / (scanFrequencyX100 / 100.0)) : 0.0f;
 
                   //due firmware inconsistency
                   if (measurementFrequencyDiv100 > 10000)
@@ -422,7 +421,7 @@ namespace sick_scan_xd
                       swap_endian((unsigned char *) &EncoderSpeed[EncoderNum], 2);
                     }
                   }
-                  //TODO handle multi encoder with multiple encode msg or different encoder msg definition now using only first encoder
+                  // Only the first encoder is published
                   EncoderMsg.enc_position = EncoderPosTicks[0];
                   EncoderMsg.enc_speed = EncoderSpeed[0];
                   memcpy(&numberOf16BitChannels, receiveBuffer + 62 + encoderDataOffset, 2);
@@ -660,7 +659,7 @@ namespace sick_scan_xd
                               configureAngleParameters(msg, startAngle, sizeOfSingleAngularStep, numberOfItems, parser_);
                               ROS_DEBUG_STREAM("process_dist: msg.angle_min=" << (msg.angle_min*180/M_PI) << ", msg.angle_max=" << (msg.angle_max*180/M_PI) << ", msg.angle_increment=" << (msg.angle_increment*180/M_PI) << ", scaleFactor=" << scaleFactor << ", scaleFactorOffset=" << scaleFactorOffset);
 
-                              // Avoid 2*PI wrap around, if (msg.angle_max - msg.angle_min - 2*PI) is slightly above 0.0 due to floating point arithmetics
+                              // Avoid 2*PI wrap around, if (msg.angle_max - msg.angle_min - 2*PI) is slightly above 0.0 due to floating point arithmetic
                               bool wrap_avoid = false;
                               bool ret = check_near_plus_minus_pi(&(msg.angle_min));
                               if (ret)
@@ -673,7 +672,7 @@ namespace sick_scan_xd
                                 wrap_avoid = true; 
                               }
 
-                              // in the case of slighlty modified min/max angles,
+                              // in the case of slightly modified min/max angles,
                               // we recalculate the angle_increment.
                               if (wrap_avoid)
                               {

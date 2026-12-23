@@ -14,12 +14,6 @@ start "rviz2 multiscan 360" ros2 run rviz2 rviz2 -d ./src/sick_scan_xd/test/emul
 @timeout /t 3
 
 REM 
-REM Start multiscan emulator
-REM 
-
-rem call run_win64_multiscan_emulator.cmd
-
-REM 
 REM Start sick_scan_xd on ROS-2 Windows
 REM 
 

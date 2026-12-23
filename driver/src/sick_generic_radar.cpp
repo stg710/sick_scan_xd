@@ -63,6 +63,7 @@
 #pragma warning(disable: 4267)
 #endif
 
+#include <cmath>
 #include <sick_scan/sick_ros_wrapper.h>
 
 #include <sick_scan/sick_scan_common_tcp.h>
@@ -173,7 +174,7 @@ namespace sick_scan_xd
     int32_t i32_val[1];
   };
   
-  // Convert a hex string to 32, 16 or 8 bit signed integer (2er compliment)
+  // Convert a hex string to 32, 16 or 8 bit signed integer (two's complement)
   static int getHexValue_32_16_8_signed(std::string str)
   {
     INT_4BYTE_UNION conv;
@@ -194,7 +195,7 @@ namespace sick_scan_xd
     return 0;
   }
 
-  // Convert a hex string to 32 or 16 bit signed integer (2er compliment)
+  // Convert a hex string to 32 or 16 bit signed integer (two's complement)
   static int getHexValue_32_16_signed(std::string str)
   {
     INT_4BYTE_UNION conv;
@@ -215,14 +216,14 @@ namespace sick_scan_xd
 
   int getHexValue(std::string str)
   {
-    // Hexvalues < 0x8000 are always positiv (unsigned), but hexvalues >= 0x8000 are interpreted as signed values (2er compliment)
+    // Hexvalues < 0x8000 are always positive (unsigned), but hexvalues >= 0x8000 are interpreted as signed values (two's complement)
     return getHexValue_32_16_signed(str);
     // return getHexValue_32_16_8_signed(str);
     // return getHexValue_32_signed(str);
   }
 
 #if 0 // Basic unittests, disabled by default
-  // Basic unittest for hex string to signed integer conversion (8, 16 or 32 bit signed values in 2er compliment).
+  // Basic unittest for hex string to signed integer conversion (8, 16 or 32 bit signed values in two's complement).
   static void unittestHex2Int_32_16_8_signed(const char* hexstr, int value)
   {
     int val = getHexValue_32_16_8_signed(hexstr);
@@ -231,7 +232,7 @@ namespace sick_scan_xd
     else
       std::cerr << "## ERROR: " << hexstr << " = " << val << ", expected " << value << std::endl;
   }
-  // Basic unittest for hex string to signed integer conversion (16 or 32 bit signed values in 2er compliment).
+  // Basic unittest for hex string to signed integer conversion (16 or 32 bit signed values in two's complement).
   static void unittestHex2Int_32_16_signed(const char* hexstr, int value)
   {
     int val = getHexValue_32_16_signed(hexstr);
@@ -240,7 +241,7 @@ namespace sick_scan_xd
     else
       std::cerr << "## ERROR: " << hexstr << " = " << val << ", expected " << value << std::endl;
   }
-  // Some basic unittests for hex string to signed integer conversion (8, 16 or 32 bit signed values in 2er compliment). 
+  // Some basic unittests for hex string to signed integer conversion (8, 16 or 32 bit signed values in two's complement).
   // See online converter e.g. https://www.rapidtables.com/convert/number/hex-to-decimal.html
   static void unittestsHex2Int()
   {
@@ -378,7 +379,6 @@ namespace sick_scan_xd
 
   static int32_t radarFieldToInt32(const RadarDatagramField& field, bool useBinaryProtocol)
   {
-    // unittestsHex2Int(); // Basic unittests, disabled by default
     int32_t i32_value = 0;
     if(useBinaryProtocol)
     {
@@ -472,7 +472,7 @@ namespace sick_scan_xd
       return std::vector<RadarDatagramField>(); // unrecoverable parse error
     }
     // Command, 12 byte + space
-    if(datagram_length >= 4 && memcmp(datagram, "LMDradardata ", 13) == 0)
+    if(datagram_length >= 13 && memcmp(datagram, "LMDradardata ", 13) == 0)
     {
       fields.push_back(RadarDatagramField(datagram, 12));
       datagram += 13;
@@ -503,21 +503,27 @@ namespace sick_scan_xd
     success = success && appendRadarDatagramField(datagram, datagram_length, 2, fields); // 2 byte Encoder speed
     // Append 16 bit channels
     success = success && appendRadarDatagramField(datagram, datagram_length, 2, fields); // 2 byte Amount of 16 bit channels
+    if(!success)
+    {
+      ROS_WARN_STREAM("splitBinaryRadarDatagramToFields(): incomplete radar datagram header");
+      return std::vector<RadarDatagramField>(); // unrecoverable parse error
+    }
     uint16_t num_16_bit_channels = 0;
     fields.back().toInteger(num_16_bit_channels);
     // if(num_16_bit_channels > 4) // max 4 16-bit channel in case of RMSxxxx
     // {
     //   return std::vector<RadarDatagramField>(); // unrecoverable parse error
     // }
-    for(int channel_idx = 0; channel_idx < num_16_bit_channels; channel_idx++)
+    for(int channel_idx = 0; success && channel_idx < num_16_bit_channels; channel_idx++)
     {
       success = success && appendRadarDatagramField(datagram, datagram_length, 5, fields); // 5 byte Content string (identifier)
       success = success && appendRadarDatagramField(datagram, datagram_length, 4, fields); // 4 byte scale factor (float)
       success = success && appendRadarDatagramField(datagram, datagram_length, 4, fields); // 4 byte scale factor offset (float)
       success = success && appendRadarDatagramField(datagram, datagram_length, 2, fields); // 2 byte Amount of data
       uint16_t amount_of_data = 0;
-      fields.back().toInteger(amount_of_data);
-      for(int data_field_idx = 0; data_field_idx < amount_of_data; data_field_idx++)
+      if(success)
+        fields.back().toInteger(amount_of_data);
+      for(int data_field_idx = 0; success && data_field_idx < amount_of_data; data_field_idx++)
       {
         success = success && appendRadarDatagramField(datagram, datagram_length, 2, fields); // 2 byte output data
       }
@@ -525,20 +531,22 @@ namespace sick_scan_xd
     // Append 8 bit channels
     success = success && appendRadarDatagramField(datagram, datagram_length, 2, fields); // 2 byte Amount of 8 bit channels
     uint16_t num_8_bit_channels = 0;
-    fields.back().toInteger(num_8_bit_channels);
+    if(success)
+      fields.back().toInteger(num_8_bit_channels);
     if(num_8_bit_channels > 4) // max 4 8-bit channel
     {
       return std::vector<RadarDatagramField>(); // unrecoverable parse error
     }
-    for(int channel_idx = 0; channel_idx < num_8_bit_channels; channel_idx++)
+    for(int channel_idx = 0; success && channel_idx < num_8_bit_channels; channel_idx++)
     {
       success = success && appendRadarDatagramField(datagram, datagram_length, 5, fields); // 5 byte Content string (identifier)
       success = success && appendRadarDatagramField(datagram, datagram_length, 4, fields); // 4 byte scale factor (float)
       success = success && appendRadarDatagramField(datagram, datagram_length, 4, fields); // 4 byte scale factor offset (float)
       success = success && appendRadarDatagramField(datagram, datagram_length, 2, fields); // 2 byte Amount of data
       uint16_t amount_of_data = 0;
-      fields.back().toInteger(amount_of_data);
-      for(int data_field_idx = 0; data_field_idx < amount_of_data; data_field_idx++)
+      if(success)
+        fields.back().toInteger(amount_of_data);
+      for(int data_field_idx = 0; success && data_field_idx < amount_of_data; data_field_idx++)
       {
         success = success && appendRadarDatagramField(datagram, datagram_length, 1, fields); // 1 byte output data
       }
@@ -546,7 +554,8 @@ namespace sick_scan_xd
     // Append position
     success = success && appendRadarDatagramField(datagram, datagram_length, 2, fields); // 2 byte Output of position data
     uint16_t position_data_available = 0;
-    fields.back().toInteger(position_data_available);
+    if(success)
+      fields.back().toInteger(position_data_available);
     if(position_data_available)
     {
       success = success && appendRadarDatagramField(datagram, datagram_length, 4, fields); // 4 byte X-coordinate (float)
@@ -561,7 +570,8 @@ namespace sick_scan_xd
     // Append device name
     success = success && appendRadarDatagramField(datagram, datagram_length, 2, fields); // 2 byte name is transmitted
     uint16_t device_name_available = 0;
-    fields.back().toInteger(device_name_available);
+    if(success)
+      fields.back().toInteger(device_name_available);
     if(device_name_available)
     {
       success = success && appendRadarDatagramField(datagram, datagram_length, 1, fields);  // 1 byte length of name
@@ -570,7 +580,8 @@ namespace sick_scan_xd
     // Append comment
     success = success && appendRadarDatagramField(datagram, datagram_length, 2, fields); // 2 byte comment is transmitted
     uint16_t comment_available = 0;
-    fields.back().toInteger(comment_available);
+    if(success)
+      fields.back().toInteger(comment_available);
     if(comment_available)
     {
       success = success && appendRadarDatagramField(datagram, datagram_length, 1, fields);  // 1 byte length of comment
@@ -579,7 +590,8 @@ namespace sick_scan_xd
     // Append timestamp
     success = success && appendRadarDatagramField(datagram, datagram_length, 2, fields); // 2 byte timestamp is transmitted
     uint16_t timestamp_available = 0;
-    fields.back().toInteger(timestamp_available);
+    if(success)
+      fields.back().toInteger(timestamp_available);
     if(timestamp_available)
     {
       success = success && appendRadarDatagramField(datagram, datagram_length, 2, fields);  // 2 byte Year
@@ -593,7 +605,8 @@ namespace sick_scan_xd
     // Append eventinfo
     success = success && appendRadarDatagramField(datagram, datagram_length, 2, fields); // 2 byte eventinfo is transmitted
     uint16_t eventinfo_available = 0;
-    fields.back().toInteger(eventinfo_available);
+    if(success)
+      fields.back().toInteger(eventinfo_available);
     if(eventinfo_available)
     {
       success = success && appendRadarDatagramField(datagram, datagram_length, 4, fields);  // 4 byte type (string)
@@ -627,29 +640,17 @@ namespace sick_scan_xd
                                                  int verboseLevel)
   {
     int exitCode = ExitSuccess;
-    bool dumpData = false;
-
-    // !!!!!
-    // verboseLevel = 1;
-    int HEADER_FIELDS = 32;
 
     // Reserve sufficient space
     std::vector<RadarDatagramField> fields;
-
-    // ----- only for debug output
-    std::vector<char> datagram_copy_vec;
-    datagram_copy_vec.resize(datagram_length + 1); // to avoid using malloc. destructor frees allocated mem.
-    char *datagram_copy = &(datagram_copy_vec[0]);
 
     if (verboseLevel > 0)
     {
       sick_scan_xd::SickScanCommon::dumpDatagramForDebugging((unsigned char *)datagram, datagram_length, useBinaryProtocol);
     }
 
-    strncpy(datagram_copy, datagram, datagram_length); // datagram will be changed by strtok
-    datagram_copy[datagram_length] = 0;
-
     // ----- tokenize
+    std::vector<char> ascii_datagram; // zero terminated copy, modified by strtok
     if(useBinaryProtocol)
     {
       fields = splitBinaryRadarDatagramToFields(datagram, datagram_length, verboseLevel);
@@ -657,7 +658,9 @@ namespace sick_scan_xd
     else
     {
       fields.reserve(datagram_length / 2); // max. datagram_length/2 in ascii mode
-      char* cur_field = strtok(datagram, " ");
+      ascii_datagram.assign(datagram, datagram + datagram_length);
+      ascii_datagram.push_back('\0');
+      char* cur_field = strtok(ascii_datagram.data(), " ");
       while (cur_field != NULL)
       {
         fields.push_back(RadarDatagramField(cur_field, strlen(cur_field)));
@@ -733,14 +736,6 @@ namespace sick_scan_xd
 
         PREHADERR_TOKEN_FIX_NUM};  // Number of fix token (excluding aEncoderBlock)
 */
-    /*
-     * To read a single unsigned byte, use the %hhx modifier.
-     * %hx is for an unsigned short,
-     * %x is for an unsigned int,
-     * %lx is for an unsigned long,
-     * and %llx is for an `unsigned long long.
-     *
-     */
     if (count < PREHADERR_TOKEN_FIX_NUM)
     {
       ROS_WARN_STREAM("parseRadarDatagram: " << count << " fields in datagram, at least " << PREHADERR_TOKEN_FIX_NUM << " fields required");
@@ -829,6 +824,11 @@ namespace sick_scan_xd
         {
           UINT16 u16NumberOfBlock = (UINT16) (uliDummy & 0xFFFF);
 
+          if ((size_t)PREHEADER_NUM_ENCODER_BLOCKS + 2 * (size_t)u16NumberOfBlock >= count)
+          {
+            ROS_WARN_STREAM("parseRadarDatagram: " << count << " fields in datagram are not sufficient for " << u16NumberOfBlock << " encoder blocks, datagram ignored");
+            return ExitError;
+          }
           if (u16NumberOfBlock > 0)
           {
             msgPtr->radarpreheader.radarpreheaderarrayencoderblock.resize(u16NumberOfBlock);
@@ -903,9 +903,9 @@ namespace sick_scan_xd
               // keyWordList.push_back(OBJLEN_KEYWORD);
               keyWordList.push_back(OBJID_KEYWORD);
               break;
-            default: // unsupported
-            assert(0);
-            break;
+            default:
+              ROS_ERROR_STREAM("## ERROR parseRadarDatagram(): unsupported radar type " << (int)this->radarType);
+              return ExitError;
           }
 
           break;
@@ -953,8 +953,21 @@ namespace sick_scan_xd
       }
       else
       {
-
-        entriesNum = (int)radarFieldToInt32(fields[keyWordPos[0] + 3], useBinaryProtocol); // getHexValue(fields[keyWordPos[0] + 3].data);
+        // Each keyword is followed by scale factor, scale offset, number of values and the values
+        if ((size_t)keyWordPos[0] + 3 >= fields.size())
+        {
+          ROS_WARN_STREAM("parseRadarDatagram(): no data after keyword " << keyWordList[0] << ", datagram ignored");
+          return ExitError;
+        }
+        entriesNum = (int)radarFieldToInt32(fields[keyWordPos[0] + 3], useBinaryProtocol);
+        for (int i = 0; i < numKeyWords; i++)
+        {
+          if (entriesNum < 0 || (keyWordPos[i] >= 0 && (size_t)keyWordPos[i] + 4 + (size_t)entriesNum > fields.size()))
+          {
+            ROS_WARN_STREAM("parseRadarDatagram(): number of values (" << entriesNum << ") exceeds datagram for keyword " << keyWordList[i] << ", datagram ignored");
+            return ExitError;
+          }
+        }
         for (int i = 0; i < numKeyWords; i++)
         {
           if (keyWordPos[i] == -1)
@@ -1037,7 +1050,7 @@ namespace sick_scan_xd
                 if (token.compare(MODE1_KEYWORD) == 0)
                 {
                   int modeRaw = (int)radarFieldToInt32(fields[dataRowIdx], useBinaryProtocol); // getHexValue(fields[dataRowIdx].data);
-                  mode = (int) (convertScaledIntValue(modeRaw, keyWordScale[j], keyWordScaleOffset[j]) + 0.5);
+                  mode = (int) std::lround(convertScaledIntValue(modeRaw, keyWordScale[j], keyWordScaleOffset[j]));
                 }
                 if (token.compare(AMPL1_KEYWORD) == 0)
                 {
@@ -1096,7 +1109,7 @@ namespace sick_scan_xd
                 if (isPy)    py = scaledVal * 0.001f;  // mm -> m
                 if (isVx)    vx = scaledVal;           // m/s
                 if (isVy)    vy = scaledVal;           // m/s
-                if (isObjId) objId = static_cast<int>(rawInt * keyWordScale[j] + 0.5f); // rounded
+                if (isObjId) objId = static_cast<int>(std::lround(rawInt * keyWordScale[j])); // rounded
               }
 
               // Store parsed object into output list
@@ -1125,9 +1138,8 @@ namespace sick_scan_xd
 
     // end
     std::string header = "\x2sSN LMDradardata 1 1 112F6E9 0 0 DFB6 B055 6E596002 6E5AE0E5 0 0 0 0 0 0 1 0 0 ";
-    // std::string header =   "\x2sSN LMDradardata 10 20 30 5 6 40 50 60 70 90 A0 B0 C0 D0 E0 1 A000 FFFFFF00 ";
     int channel16BitCnt = 4;
-    // Faktoren fuer Rohziele: 40.0 0.16 0.04 1.00 1.00
+    // factors for raw targets: 40.0 0.16 0.04 1.00 1.00
     float rawTargetFactorList[] = {40.0f, 0.16f, 0.04f, 1.00f, 1.00f};
     float objectFactorList[] = {64.0f, 64.0f, 0.1f, 0.1f, 0.75f, 1.0f};
 
@@ -1171,8 +1183,6 @@ namespace sick_scan_xd
     int channel8BitCnt = channel8BitID.size();
     int objectChannel16BitCnt = 5;
     channel16BitCnt = channel16BitID.size();
-    //float x = 20.0;
-    //float speed = 50.0; // [m/s]
     std::vector<SickScanRadarRawTarget> rawTargetList;
 
 #if 0 // simulate railway crossing
@@ -1208,7 +1218,7 @@ namespace sick_scan_xd
         y = (float)(iY * 2.0f);
         float speed = y * 10.0f; // [m/s]
         vehicle.V3Dx(speed); // +/- 20 m/s
-        vehicle.V3Dy(0.1f); // just for testing
+        vehicle.V3Dy(0.1f);
 
         float xOff = 20.0;
         if (speed < 0.0)
@@ -1345,8 +1355,7 @@ namespace sick_scan_xd
         int16_t shortVal = (int16_t) (val);
 
         sprintf(szDummy, "%08x", shortVal);
-        strcpy(szDummy, szDummy + 4);  // remove first 4 digits due to integer / short
-        resultStr += szDummy;
+        resultStr += (szDummy + 4);  // remove first 4 digits due to integer / short
         resultStr += " ";
       }
     }
@@ -1405,8 +1414,7 @@ namespace sick_scan_xd
         int8_t shortVal = (int8_t) (val);
 
         sprintf(szDummy, "%08x", shortVal);
-        strcpy(szDummy, szDummy + 6);  // remove first 6 digits due to integer / short
-        resultStr += szDummy;
+        resultStr += (szDummy + 6);  // remove first 6 digits due to integer / short
         resultStr += " ";
       }
     }
@@ -1417,108 +1425,14 @@ namespace sick_scan_xd
     strcpy((char *) receiveBuffer, resultStr.c_str());
   }
 
-  void SickScanRadarSingleton::simulateAsciiDatagramFromFile(unsigned char *receiveBuffer, int *pActual_length,
-                                                             std::string filePattern)
-  {
-    static int callCnt = 0;
-    FILE *fin;
-    char szLine[1024] = {0};
-    char szDummyWord[1024] = {0};
-    int actual_length = 0;
-    int cnt = 0;
-    char szFileName[1024] = {0};
-
-    receiveBuffer[0] = '\x02';
-    actual_length++;
-
-    for (int iLoop = 0; iLoop < 2; iLoop++)
-    {
-      sprintf(szFileName, filePattern.c_str(), callCnt);
-      callCnt++;
-      fin = fopen(szFileName, "r");
-
-      if ((fin == NULL) && (iLoop == 0))
-      {
-        callCnt = 0;  // reset to 0. This enables a loop over recorded raw data
-      }
-      else
-      {
-        break;
-      }
-
-      if ((iLoop == 1) && (fin == NULL))
-      {
-        ROS_ERROR_STREAM("Can not find simulation file corresponding to pattern " << filePattern);
-      }
-    }
-
-    while (fgets(szLine, 1024, fin) != NULL)
-    {
-      char *ptr = strchr(szLine, '\n');;
-      if (ptr != NULL)
-      {
-        *ptr = '\0';
-      }
-
-      ptr = strchr(szLine, ':');
-      if (ptr != NULL)
-      {
-        if (1 == sscanf(ptr + 2, "%s", szDummyWord))
-        {
-          if (cnt > 0)
-          {
-            receiveBuffer[actual_length++] = ' ';
-          }
-          strcpy((char *) receiveBuffer + actual_length, szDummyWord);
-          actual_length += strlen(szDummyWord);
-        }
-        cnt++;
-      }
-    }
-    receiveBuffer[actual_length] = (char) '\x03';
-    actual_length++;
-    receiveBuffer[actual_length] = (char) '\x00';
-    actual_length++;
-    *pActual_length = actual_length;
-    fclose(fin);
-  }
-
   int SickScanRadarSingleton::parseDatagram(rosTime timeStamp, unsigned char *receiveBuffer, int actual_length,
                                             bool useBinaryProtocol)
   {
     int exitCode = ExitSuccess;
 
-    enum enumSimulationMode
-    {
-      EMULATE_OFF, EMULATE_SYN, EMULATE_FROM_FILE_TRAIN, EMULATE_FROM_FILE_CAR
-    };
-
-    int simulationMode = EMULATE_OFF;
-
     if (this->getEmulation())
     {
-      simulationMode = EMULATE_SYN;
-
-    }
-    switch (simulationMode)
-    {
-      case EMULATE_OFF: // do nothing - use real data
-        break;
-      case EMULATE_SYN:
-        simulateAsciiDatagram(receiveBuffer, &actual_length);
-        break;
-      case EMULATE_FROM_FILE_TRAIN:
-        simulateAsciiDatagramFromFile(receiveBuffer, &actual_length,
-                                      "/mnt/hgfs/development/ros/bags/raw/trainSeq/tmp%06d.txt");
-        break;
-      case EMULATE_FROM_FILE_CAR:
-        simulateAsciiDatagramFromFile(receiveBuffer, &actual_length,
-                                      "/mnt/hgfs/development/ros/bags/raw/carSeq/tmp%06d.txt");
-        break;
-
-      default:
-        printf("Simulation Mode unknown\n");
-
+      simulateAsciiDatagram(receiveBuffer, &actual_length);
     }
 
     ros_sensor_msgs::PointCloud2 cloud_;
@@ -1541,13 +1455,14 @@ namespace sick_scan_xd
       char *dstart = NULL;
       char *dend = NULL;
       size_t dlength = 0;
+      size_t buffer_length = (actual_length > 0) ? (size_t)actual_length : 0;
 
       if (useBinaryProtocol)
       {
         // Decode binary: {4 byte STX} + {4 byte payload length} + {binary payload} + {1 byte CRC}
         uint32_t binary_stx = 0x02020202;
-        dstart = strchr(buffer_pos, 0x02);
-        if(dstart != 0 && memcmp(dstart, &binary_stx, sizeof(binary_stx)) == 0)
+        dstart = (char *) memchr(buffer_pos, 0x02, buffer_length);
+        if(dstart != 0 && buffer_length - (size_t)(dstart - buffer_pos) >= 8 && memcmp(dstart, &binary_stx, sizeof(binary_stx)) == 0)
         {
           dstart += 4; // {4 byte STX}
           memcpy(&dlength, dstart, 4); // read length indicator
@@ -1558,10 +1473,10 @@ namespace sick_scan_xd
       }
       else
       {
-        dstart = strchr(buffer_pos, 0x02);
+        dstart = (char *) memchr(buffer_pos, 0x02, buffer_length);
         if (dstart != NULL)
         {
-          dend = strchr(dstart + 1, 0x03);
+          dend = (char *) memchr(dstart, 0x03, buffer_length - (size_t)(dstart - buffer_pos));
         }
         if ((dstart != NULL) && (dend != NULL))
         {
@@ -1608,7 +1523,7 @@ namespace sick_scan_xd
               {
                 channelList.push_back(channelRawTargetId[i]);
               }
-              frameId = "radar"; // TODO - move to param list
+              frameId = "radar";
               break;
             case RADAR_PROC_TRACK:
               numTargets = objectList.size();
@@ -1616,7 +1531,7 @@ namespace sick_scan_xd
               {
                 channelList.push_back(channelObjectId[i]);
               }
-              frameId = "radar"; // TODO - move to param list
+              frameId = "radar";
               break;
           }
           if (numTargets == 0)
@@ -1693,7 +1608,6 @@ namespace sick_scan_xd
             }
             if (iLoop == RADAR_PROC_RAW_TARGET)
             {
-              // is this a deep copy ???
               radarMsg_.targets = cloud_;
             }
           }
@@ -1759,7 +1673,7 @@ namespace sick_scan_xd
         for (int ii = 0; ii < 6; ii++)
         {
           int mainDiagOffset = ii * 6 + ii;  // build eye-matrix
-          radarMsg_.objects[i].object_box_center.covariance[mainDiagOffset] = 1.0;  // it is a little bit hacky ...
+          radarMsg_.objects[i].object_box_center.covariance[mainDiagOffset] = 1.0;  // fixed variance, not provided by the radar
           radarMsg_.objects[i].velocity.covariance[mainDiagOffset] = 1.0;
         }
         radarMsg_.objects[i].object_box_center.pose = radarMsg_.objects[i].bounding_box_center;

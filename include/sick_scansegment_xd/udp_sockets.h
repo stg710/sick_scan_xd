@@ -119,14 +119,7 @@ namespace sick_scansegment_xd
                     ROS_ERROR_STREAM("## ERROR UdpReceiverSocketImpl::Init(" << m_udp_sender << ":" << m_udp_port << "): can't open socket, error: " << getErrorMessage());
                     return false;
                 }
-                // #if defined WIN32 || defined _MSC_VER
-                // char broadcast_opt = 1, reuse_addr_opt = 1, reuse_port_opt = 1;
-                // #else
-                // int broadcast_opt = 1, reuse_addr_opt = 1, reuse_port_opt = 1;
-                // #endif
-                // setsockopt(m_udp_socket, SOL_SOCKET, SO_BROADCAST, &broadcast_opt, sizeof(broadcast_opt));
-                // setsockopt(m_udp_socket, SOL_SOCKET, SO_REUSEADDR, &reuse_addr_opt, sizeof(reuse_addr_opt));
-                // setsockopt(m_udp_socket, SOL_SOCKET, SO_REUSEPORT, &reuse_port_opt, sizeof(reuse_port_opt));
+                setReceiveBufferSize();
                 struct sockaddr_in sim_servaddr = { 0 };
                 if(m_udp_sender.empty())
                     sim_servaddr.sin_addr.s_addr = htonl(INADDR_ANY);
@@ -250,6 +243,32 @@ namespace sick_scansegment_xd
 
     protected:
 
+        static const int RECEIVE_BUFFER_SIZE = 1024 * 1024; // requested size of the socket receive buffer in byte
+
+        /** Returns the size of the socket receive buffer in byte, or -1 on error */
+        int receiveBufferSize() const
+        {
+            int size = -1;
+#           ifdef _MSC_VER
+            int size_len = sizeof(size);
+#           else
+            socklen_t size_len = sizeof(size);
+#           endif
+            return (getsockopt(m_udp_socket, SOL_SOCKET, SO_RCVBUF, (char*)&size, &size_len) == 0) ? size : -1;
+        }
+
+        /** Enlarges the socket receive buffer, so that datagrams are not lost while the receiver thread waits for cpu time */
+        void setReceiveBufferSize()
+        {
+            if (receiveBufferSize() >= RECEIVE_BUFFER_SIZE)
+                return;
+            const int size = RECEIVE_BUFFER_SIZE;
+            setsockopt(m_udp_socket, SOL_SOCKET, SO_RCVBUF, (const char*)&size, sizeof(size));
+            if (receiveBufferSize() < RECEIVE_BUFFER_SIZE)
+                ROS_INFO_STREAM("UdpReceiverSocketImpl: the system limits the udp receive buffer to " << receiveBufferSize() << " byte, requested " << RECEIVE_BUFFER_SIZE
+                    << " byte. In case of lost datagrams, increase the limit (Linux: sysctl net.core.rmem_max)");
+        }
+
         static const int64_t DATAGRAM_DROPPED = -2; // returned by receiveFromSender if a datagram was dropped by the sender filter
 
         /** Receives one datagram. Returns the number of bytes received, -1 on error or no data, or DATAGRAM_DROPPED if the datagram was not sent by the accepted sender. */
@@ -302,7 +321,7 @@ namespace sick_scansegment_xd
          * @param[in] udp_port udp port
          */
         UdpSenderSocketImpl(const std::string& server_address = "192.168.0.1", int udp_port = 2115)
-            : m_socket_opened(false), m_udp_socket(INVALID_SOCKET) 
+            : m_udp_socket(INVALID_SOCKET)
         {
             try
             {
@@ -412,7 +431,6 @@ namespace sick_scansegment_xd
 
     protected:
 
-        bool m_socket_opened;         // true if the udp socket is opened and ready to send, or false otherwise
         std::string m_server_address; // ip address
         int m_udp_port;               // udp port
         SOCKET m_udp_socket;          // udp raw socket

@@ -4,7 +4,7 @@
 # by sending cola command LocRequestTimestamp ("sMN LocRequestTimestamp").
 #
 # The service receives and decodes the current timestamp (uint32 timestamp in milliseconds)
-# and calculates the time offset with the following formular:
+# and calculates the time offset with the following formula:
 #
 # delta_time_ms := mean_time_vehicle_ms - timestamp_lidar_ms
 # mean_time_vehicle_ms := (send_time_vehicle + receive_time_vehicle) / 2

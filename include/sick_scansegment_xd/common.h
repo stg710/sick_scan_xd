@@ -157,7 +157,7 @@ namespace sick_scansegment_xd
             return (::_mkdir(path.c_str()) == 0);
             #else
             std::replace(path.begin(), path.end(), '\\', '/');
-            return (mkdir(path.c_str(), 0777) == 0);
+            return (mkdir(path.c_str(), 0755) == 0);
             #endif
         }
         return false;

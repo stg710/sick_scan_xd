@@ -3,7 +3,7 @@
 #define _UNISTD_H    1
 
 /* This is intended as a drop-in replacement for unistd.h on Windows.
- * Please add functionality as neeeded.
+ * Please add functionality as needed.
  * https://stackoverflow.com/a/826027/1202830
  */
 

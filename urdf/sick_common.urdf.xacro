@@ -1,0 +1,88 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <!-- Macros shared by the models of the sensors -->
+
+  <!-- Housing: "${name}_mount_link" with the meshes, and the sensor frame "${link}" at the position xyz in the mount link.
+       The box length, width, height with its center at center_xyz approximates the inertia. -->
+  <xacro:macro name="sick_housing" params="name link xyz mesh mesh_xyz:='0 0 0' color length width height center_xyz mass">
+    <link name="${name}_mount_link">
+      <visual>
+        <origin xyz="${mesh_xyz}" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://sick_scan_xd/meshes/${mesh}.stl" />
+        </geometry>
+        <material name="${name}_color">
+          <color rgba="${color}" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="${mesh_xyz}" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://sick_scan_xd/meshes/${mesh}_collision.stl" />
+        </geometry>
+      </collision>
+      <inertial>
+        <mass value="${mass}" />
+        <origin xyz="${center_xyz}" />
+        <inertia ixx="${mass / 12 * (width * width + height * height)}" ixy="0.0" ixz="0.0"
+          iyy="${mass / 12 * (length * length + height * height)}" iyz="0.0"
+          izz="${mass / 12 * (length * length + width * width)}" />
+      </inertial>
+    </link>
+
+    <joint name="${name}_joint" type="fixed">
+      <parent link="${name}_mount_link" />
+      <child link="${link}" />
+      <origin xyz="${xyz}" rpy="0 0 0" />
+    </joint>
+
+    <link name="${link}">
+      <inertial>
+        <mass value="0.001" />
+        <origin xyz="0 0 0" />
+        <inertia ixx="0.000001" ixy="0.0" ixz="0.0" iyy="0.000001" iyz="0.0" izz="0.000001" />
+      </inertial>
+    </link>
+  </xacro:macro>
+
+  <!-- Simulated lidar in the frame "${link}", angles in degree, ranges and noise in m -->
+  <xacro:macro name="sick_lidar_sensor" params="name link ros_topic update_rate samples min_angle max_angle
+      layers:=1 min_elevation:=0 max_elevation:=0 min_range max_range gaussian_noise">
+    <gazebo reference="${link}">
+      <sensor type="gpu_lidar" name="${name}">
+        <pose>0 0 0 0 0 0</pose>
+        <topic>${ros_topic}</topic>
+        <gz_frame_id>${link}</gz_frame_id>
+        <update_rate>${update_rate}</update_rate>
+        <ray>
+          <scan>
+            <horizontal>
+              <samples>${samples}</samples>
+              <resolution>1</resolution>
+              <min_angle>${radians(min_angle)}</min_angle>
+              <max_angle>${radians(max_angle)}</max_angle>
+            </horizontal>
+            <vertical>
+              <samples>${layers}</samples>
+              <resolution>1</resolution>
+              <min_angle>${radians(min_elevation)}</min_angle>
+              <max_angle>${radians(max_elevation)}</max_angle>
+            </vertical>
+          </scan>
+          <range>
+            <min>${min_range}</min>
+            <max>${max_range}</max>
+            <resolution>0.01</resolution>
+          </range>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>${gaussian_noise}</stddev>
+          </noise>
+        </ray>
+        <always_on>1</always_on>
+        <visualize>false</visualize>
+      </sensor>
+    </gazebo>
+  </xacro:macro>
+</robot>

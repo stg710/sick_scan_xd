@@ -1,0 +1,25 @@
+name: ROS 2 for Windows
+description: Installs the ROS 2 binaries for Windows from RoboStack (conda-forge)
+inputs:
+  distro:
+    description: ROS 2 distribution, e.g. jazzy
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39 # v3.2.1
+      with:
+        environment-name: ros
+        init-shell: cmd.exe
+        condarc: |
+          channels:
+            - robostack-${{ inputs.distro }}
+            - conda-forge
+          channel_priority: strict
+        create-args: >-
+          ros-${{ inputs.distro }}-ros-base
+          ros-${{ inputs.distro }}-diagnostic-updater
+          colcon-common-extensions
+          cmake
+          ninja
+          numpy

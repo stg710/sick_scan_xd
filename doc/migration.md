@@ -1,6 +1,6 @@
-# Migrating to the reduced driver
+# Migrating to version 4
 
-This branch breaks source and binary compatibility for device-specific clients. For rollback, retain the previous binary, launch configuration and matching API bindings together. The [pre-change fork revision](https://github.com/stg710/sick_scan_xd/tree/130e703bd96595b68395f35e8ff5ab3b16d3f09f) records the old interfaces.
+Version 4.0.0 breaks source and binary compatibility for device-specific clients. For a rollback, keep the binary, the launch configuration and the matching API bindings of the previous version together. Version 3.10.0 is the last version with the old interfaces.
 
 ## Device and application changes
 
@@ -39,6 +39,8 @@ The scan data and IMU receivers for multiScan and picoScan now accept UDP datagr
 
 The test players `multiscan_pcap_player.py` and `multiscan_perftest_player.py` now send to 127.0.0.1 by default instead of broadcasting, because broadcast datagrams carry the host's interface address as their source. To send to another host, pass `--dst_ip`, and start the driver there with `udp_accept_any_sender:=True`.
 
+The test servers `sopas_json_test_server.py`, `multiscan_sopas_test_server.py` and `test/emulator/test_server.py` listen on 127.0.0.1 by default. Pass `--host 0.0.0.0` if the driver runs on another computer.
+
 ## Verification
 
 Run the following on Linux from the repository root with Python 3 and NumPy available.
@@ -52,4 +54,4 @@ for model in mrs1xxx lrs4xxx tim7xx; do
 done
 ```
 
-The tests use local SOPAS replays. For deployments, also check timestamps, coordinate frames, field services and shutdown on the actual device. See the [validation report](retirement-report.md) for coverage and outstanding tests.
+The tests use local SOPAS replays. For deployments, also check timestamps, coordinate frames, field services and shutdown on the actual device.

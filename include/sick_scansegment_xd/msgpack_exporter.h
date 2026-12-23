@@ -2,7 +2,7 @@
 /**
  * @file msgpack_exporter.h
  * @brief msgpack_exporter runs a background thread to consume and export msgpack data from the sick 3D lidar multiScan136
- * to optionally csv file or plotted diagram
+ * and to export them optionally to csv files
  *
  * Copyright (C) 2020-2026, SICK AG, Waldkirch
  * Copyright (C) 2020-2026, Ing.-Buero Dr. Michael Lehning, Hildesheim
@@ -50,7 +50,7 @@ namespace sick_scansegment_xd
 
 	/*
      * @brief class MsgPackExporter runs a background thread to consume and export msgpack data from the sick 3D lidar multiScan136
-     * to optionally csv file or plotted diagram
+     * and to export them optionally to csv files
      */
 	class MsgPackExporter
 	{
@@ -64,7 +64,7 @@ namespace sick_scansegment_xd
         /*
          * @brief Initializing constructor
          * @param[in] udp_fifo fifo buffering udp packages (for informational messages only)
-         * @param[in] msgpack_fifo fifo buffering ScanSegmentParserOutput data from multiScan136 (for csv export and visualization)
+         * @param[in] msgpack_fifo fifo buffering ScanSegmentParserOutput data from multiScan136 (for csv export)
          * @param[in] logfolder output folder for optional csv-files
          * @param[in] export_csv true: export ScanSegmentParserOutput data to csv files
          * @param[in] verbose true: enable debug output, false: quiet mode (default)
@@ -78,7 +78,7 @@ namespace sick_scansegment_xd
         ~MsgPackExporter();
 
         /*
-         * @brief Starts a background thread to pops msgpack data packages from the input fifo and optionally export them to csv and/or plot the lidar points.
+         * @brief Starts a background thread to pop msgpack data packages from the input fifo and exports them optionally to csv files.
          */
         bool Start(void);
 
@@ -106,12 +106,7 @@ namespace sick_scansegment_xd
     protected:
 
        /*
-        * @brief Plots lidar points (x, y, z) and intensity i using matplotlib via Python-API
-        */
-       static void PlotXYZI(const std::vector<float>& x, const std::vector<float>& y, const std::vector<float>& z, const std::vector<int>& i);
-
-       /*
-        * @brief Thread callback, runs the exporter. Pops msgpack data packages from the input fifo and optionally export them to csv and/or plot the lidar points.
+        * @brief Thread callback, runs the exporter. Pops msgpack data packages from the input fifo and exports them optionally to csv files.
         */
        bool RunCb(void);
 
@@ -132,7 +127,7 @@ namespace sick_scansegment_xd
         * Member data to run the exporter
         */
        sick_scansegment_xd::PayloadFifo* m_udp_fifo;                         // fifo buffering udp packages (for informational messages only)
-       sick_scansegment_xd::Fifo<ScanSegmentParserOutput>* m_msgpack_fifo;       // input fifo buffering ScanSegmentParserOutput data from multiScan136 (for csv export and visualization)
+       sick_scansegment_xd::Fifo<ScanSegmentParserOutput>* m_msgpack_fifo;       // input fifo buffering ScanSegmentParserOutput data from multiScan136 (for csv export)
        std::thread* m_exporter_thread;                                // background thread to export ScanSegmentParserOutput data
        bool m_run_exporter_thread;                                    // flag to start and stop the exporter thread
        std::list< sick_scansegment_xd::MsgPackExportListenerIF*> m_listener; // list of export listener, which will be notified calling listener->HandleMsgPackData() after successful conversion of received msgpack data

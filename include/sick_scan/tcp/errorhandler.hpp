@@ -1,6 +1,6 @@
 #include "sick_scan/sick_scan_base.h" /* Base definitions included in all header files, added by add_sick_scan_base_header.py. Do not edit this line. */
 /**
- * Fehler-Handler.
+ * Error handler.
  *
  */
 #ifndef ERRORHANDLER_HPP
@@ -13,7 +13,7 @@
 
 #define printInfoMessage(a, b)  (b ? infoMessage(a, b):doNothing())
 
-// Fehler-"behandlung": Schreibe die Fehlermeldung und beende das Programm.
+// Error "handling": prints the error message and exits.
 void dieWithError(std::string errorMessage);
 
 void infoMessage(std::string message, bool print = true);

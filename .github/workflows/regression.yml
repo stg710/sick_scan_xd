@@ -11,150 +11,35 @@ concurrency:
   cancel-in-progress: true
 jobs:
   native:
+    name: Native ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, ubuntu-24.04, ubuntu-26.04, windows-2025]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - run: cmake -S . -B build -DROS_VERSION=0 -DBUILD_DEBUG_TARGET=OFF
-      - run: cmake --build build --parallel 3 --config Release
-      - run: cmake --install build --prefix stage --config Release
-      - if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y python3-numpy
-          timeout -k 5 300 /usr/bin/python3 test/python/native_regression.py build
-      - if: runner.os == 'Windows'
-        run: python -m pip install numpy
-      - if: runner.os == 'Windows'
-        timeout-minutes: 10
-        run: python test/python/native_regression.py build
+        os: [ubuntu-22.04, ubuntu-24.04, ubuntu-26.04, ubuntu-24.04-arm, windows-2025]
+    uses: ./.github/workflows/native.yml
+    with:
+      os: ${{ matrix.os }}
   sanitizers:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    env:
-      SANITIZER_FLAGS: -g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined
-      ASAN_OPTIONS: detect_leaks=0:abort_on_error=1
-      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - run: |
-          cmake -S . -B build-sanitizers -DROS_VERSION=0 -DBUILD_DEBUG_TARGET=OFF \
-            -DCMAKE_C_FLAGS="$SANITIZER_FLAGS" -DCMAKE_CXX_FLAGS="$SANITIZER_FLAGS" \
-            -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined" \
-            -DCMAKE_SHARED_LINKER_FLAGS="-fsanitize=address,undefined"
-      - run: cmake --build build-sanitizers --parallel 3
-      - run: |
-          sudo apt-get update
-          sudo apt-get install -y python3-numpy
-          # The python test loads the sanitized shared library, so the ASan runtime must be preloaded.
-          LD_PRELOAD="$(gcc -print-file-name=libasan.so)" timeout -k 5 300 /usr/bin/python3 test/python/native_regression.py build-sanitizers
-  ros:
-    runs-on: ubuntu-24.04
+    name: Sanitizers
+    uses: ./.github/workflows/native.yml
+    with:
+      os: ubuntu-24.04
+      sanitizers: true
+  ros-linux:
+    name: ROS 2 ${{ matrix.distro }} Linux
     strategy:
       fail-fast: false
       matrix:
         distro: [humble, jazzy, lyrical]
-    container: ros:${{ matrix.distro }}-ros-base
-    timeout-minutes: 40
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          path: src/sick_scan_xd
-          persist-credentials: false
-      - run: |
-          source /opt/ros/"$ROS_DISTRO"/setup.bash
-          apt-get update
-          rosdep update --rosdistro "$ROS_DISTRO"
-          rosdep install --from-paths src --ignore-src -y
-          colcon build --parallel-workers 1 --cmake-args -DROS_VERSION=2
-          source install/setup.bash
-          ros2 pkg executables sick_scan_xd | grep sick_generic_caller
-          colcon test --return-code-on-test-failure
-          colcon test-result --verbose
-          apt-get install -y python3-numpy
-          timeout -k 5 600 python3 src/sick_scan_xd/test/python/ros2_regression.py
-        env:
-          CMAKE_BUILD_PARALLEL_LEVEL: 3
+    uses: ./.github/workflows/ros-linux.yml
+    with:
+      distro: ${{ matrix.distro }}
   ros-windows:
-    # ROS 2 binaries for Windows from RoboStack (conda-forge), built with the runner's Visual Studio.
-    runs-on: windows-2025
+    name: ROS 2 ${{ matrix.distro }} Windows
     strategy:
       fail-fast: false
       matrix:
         distro: [humble, jazzy, lyrical]
-    timeout-minutes: 75
-    defaults:
-      run:
-        shell: cmd /C call {0}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          path: src/sick_scan_xd
-          persist-credentials: false
-      - uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39 # v3.2.1
-        with:
-          environment-name: ros
-          init-shell: cmd.exe
-          condarc: |
-            channels:
-              - robostack-${{ matrix.distro }}
-              - conda-forge
-            channel_priority: strict
-          create-args: >-
-            ros-${{ matrix.distro }}-ros-base
-            ros-${{ matrix.distro }}-diagnostic-updater
-            colcon-common-extensions
-            cmake
-            ninja
-            numpy
-      - name: Build
-        run: |
-          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
-          if %errorlevel% neq 0 exit /b 1
-          colcon build --merge-install --event-handlers console_cohesion+ --cmake-args -G Ninja -DROS_VERSION=2 -DBUILD_DEBUG_TARGET=OFF -DCMAKE_BUILD_TYPE=RelWithDebInfo -DPython3_EXECUTABLE="%CONDA_PREFIX%\python.exe" -DPYTHON_EXECUTABLE="%CONDA_PREFIX%\python.exe" -DPython_EXECUTABLE="%CONDA_PREFIX%\python.exe"
-          if %errorlevel% neq 0 exit /b 1
-      - name: Test
-        timeout-minutes: 15
-        # Crashes exit with negative codes (e.g. 0xC0000005), which "if errorlevel 1" does not catch.
-        run: |
-          call install\setup.bat
-          ros2 pkg executables sick_scan_xd | findstr sick_generic_caller
-          if %errorlevel% neq 0 exit /b 1
-          python -u -X faulthandler src\sick_scan_xd\test\python\ros2_regression.py
-          if %errorlevel% neq 0 exit /b 1
-          colcon test --merge-install --return-code-on-test-failure
-          if %errorlevel% neq 0 exit /b 1
-          colcon test-result --verbose
-      - name: Print crash stacks
-        # Diagnostics only: rerun the tests with Windows Error Reporting dumps enabled and print the crash stacks.
-        # The runner's error mode (inherited by child processes) suppresses WER, so it is reset first.
-        if: failure()
-        timeout-minutes: 15
-        run: |
-          set "DUMPS=%RUNNER_TEMP%\dumps"
-          mkdir "%DUMPS%"
-          set "WER=HKLM\SOFTWARE\Microsoft\Windows\Windows Error Reporting"
-          reg add "%WER%" /v Disabled /t REG_DWORD /d 0 /f
-          reg add "%WER%" /v DontShowUI /t REG_DWORD /d 1 /f
-          reg add "%WER%\LocalDumps" /v DumpFolder /t REG_EXPAND_SZ /d "%DUMPS%" /f
-          reg add "%WER%\LocalDumps" /v DumpType /t REG_DWORD /d 2 /f
-          reg add "%WER%\LocalDumps" /v DumpCount /t REG_DWORD /d 4 /f
-          sc config WerSvc start= demand
-          net start WerSvc
-          call install\setup.bat
-          python -u -c "import ctypes, runpy, sys; k = ctypes.windll.kernel32; print('error mode', k.GetErrorMode()); k.SetErrorMode(0); sys.argv = ['ros2_regression']; runpy.run_path(r'src\sick_scan_xd\test\python\ros2_regression.py', run_name='__main__')"
-          timeout /t 10 /nobreak > nul
-          dir "%DUMPS%"
-          for %%f in ("%DUMPS%\*.dmp") do "%ProgramFiles(x86)%\Windows Kits\10\Debuggers\x64\cdb.exe" -z "%%f" -lines -y "srv*%RUNNER_TEMP%\sym*https://msdl.microsoft.com/download/symbols;%GITHUB_WORKSPACE%\build\sick_scan_xd" -c ".ecxr; kn 40; q"
-          exit /b 0
+    uses: ./.github/workflows/ros-windows.yml
+    with:
+      distro: ${{ matrix.distro }}

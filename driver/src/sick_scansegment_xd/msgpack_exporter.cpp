@@ -120,14 +120,13 @@ std::list<sick_scansegment_xd::MsgPackExportListenerIF*> sick_scansegment_xd::Ms
 }
 
 /*
- * @brief Starts a background thread to pops msgpack data packages from the input fifo and optionally export them to csv and/or plot the lidar points.
- * Note: If visualization is activated, export must run in the main thread, i.e. this function blocks and returns after pressing ESC, 'q' or 'Q'.
- * If visualization is NOT activated, this function starts a background thread to run the data export, i.e. this function does NOT block and returns immediately.
+ * @brief Starts a background thread to pop msgpack data packages from the input fifo and to export them optionally to csv files.
+ * This function does not block and returns immediately.
  */
 bool sick_scansegment_xd::MsgPackExporter::Start(void)
 {
     m_run_exporter_thread = true;
-    m_exporter_thread = new std::thread(&sick_scansegment_xd::MsgPackExporter::RunCb, this); // Without visualization, msgpack export runs in background thread
+    m_exporter_thread = new std::thread(&sick_scansegment_xd::MsgPackExporter::RunCb, this);
     return true;
 }
 

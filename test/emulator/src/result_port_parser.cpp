@@ -89,7 +89,7 @@ void sick_scan_xd::ResultPortParser::parseAssert(bool assertion, const std::stri
  * @param[in] binary_data binary data, at least start_byte+sizeof(value) byte binary data
  * @param[in] start_byte first byte to start copying from binary_data
  * @param[out] value destination
- * @param[in] info descriptional message, used in exception in case of errors
+ * @param[in] info descriptive message, used in exception in case of errors
  * @param[in] little_endian true: binary_data encoded in little endian format, false (default): binary_data encoded in big endian format
  * @return number of bytes decoded
  * @throws std::invalid_argument in case of parse errors
@@ -120,7 +120,7 @@ template<typename T> size_t sick_scan_xd::ResultPortParser::copyBytesToValue(con
  * @param[in] binary_data binary data, at least start_byte+sizeof(value) byte binary data
  * @param[in] start_byte first byte to start copying from binary_data
  * @param[out] dst_array destination
- * @param[in] info descriptional message, used in exception in case of errors
+ * @param[in] info descriptive message, used in exception in case of errors
  * @return number of bytes decoded := dst_array.size()
  * @throws std::invalid_argument in case of parse errors
  */
@@ -163,8 +163,8 @@ uint16_t sick_scan_xd::ResultPortParser::computeChecksum(const std::vector<uint8
   unsigned checksum1 = ::crc16ccitt_false_bit(0xFFFF, binary_data.data(), len);
   unsigned checksum2 = ::crc16ccitt_false_byte(0xFFFF, binary_data.data(), len);
   unsigned checksum3 = ::crc16ccitt_false_word(0xFFFF, binary_data.data(), len);
-  PARSE_ASSERT(checksum1 == checksum2, std::string("ResultPortParser::computeChecksum(): ambigous checksums ") + std::to_string(checksum1) + "," + std::to_string(checksum2));
-  PARSE_ASSERT(checksum1 == checksum3, std::string("ResultPortParser::computeChecksum(): ambigous checksums ") + std::to_string(checksum1) + "," + std::to_string(checksum3));
+  PARSE_ASSERT(checksum1 == checksum2, std::string("ResultPortParser::computeChecksum(): ambiguous checksums ") + std::to_string(checksum1) + "," + std::to_string(checksum2));
+  PARSE_ASSERT(checksum1 == checksum3, std::string("ResultPortParser::computeChecksum(): ambiguous checksums ") + std::to_string(checksum1) + "," + std::to_string(checksum3));
   return (uint16_t)(checksum1 & 0xFFFF);
 }
 

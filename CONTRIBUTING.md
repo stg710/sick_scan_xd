@@ -2,46 +2,53 @@
 
 Use a separate branch and describe any device, protocol, API or packaging change in the pull request. Read the [platform and migration notes](doc/migration.md) first.
 
-# Adding a new device to the driver
+## Adding a new device to the driver
 
 This driver is designed to support several sensor families from SICK. This documentation describes how to add additional devices to the driver.
 
-## Naming convention
+### Naming convention
 
 For each device type a name pattern is assigned as follows:
-``
+
+```text
 sick_<device family>_<identifier>
-``
+```
 
 The name type is used in the code to decide which lidar-specific parameters are set.
 The name type is passed as a parameter as follows:
+
 ```xml
 <param name="scanner_type" type="string" value="sick_lms_5xx" />
 ```
 
-## Launch files
+### Launch files
 
 A launch file is created for each device type, which usually has the same naming convention as the lidar type. To create a new device, it is recommended to copy, rename and edit an existing launch file.
 
-## Code modification
+### Code modification
 
-1. Hint: Construction of parser:
-    ```
-    sick_scan_xd::SickGenericParser *parser = new sick_scan_xd::SickGenericParser(scannerName);
-    ```
-2. Add string constant like the constant SICK_SCANNER_RMS_XXXX_NAME
+1. The parser is constructed with the scanner name:
 
-3. Append this constant to allowedScannerNames
-   like allowedScannerNames.push_back(SICK_SCANNER_RMS_XXXX_NAME);
-   in the file sick_generic_parser.cpp
+   ```cpp
+   sick_scan_xd::SickGenericParser *parser = new sick_scan_xd::SickGenericParser(scannerName);
+   ```
 
-4. Add new parameter block like
-	```
-	if (basicParams[i].getScannerName().compare(SICK_SCANNER_MRS_1XXX_NAME) == 0)
-	{...
-	} in the file sick_generic_parser.cpp
-	```
+2. Add a string constant like `SICK_SCANNER_RMS_XXXX_NAME`.
 
+3. Append this constant to `allowedScannerNames` in `sick_generic_parser.cpp`:
+
+   ```cpp
+   allowedScannerNames.push_back(SICK_SCANNER_RMS_XXXX_NAME);
+   ```
+
+4. Add a new parameter block in `sick_generic_parser.cpp`:
+
+   ```cpp
+   if (basicParams[i].getScannerName().compare(SICK_SCANNER_MRS_1XXX_NAME) == 0)
+   {
+     // ...
+   }
+   ```
 
 5. Reuse an existing protocol handler whenever possible. Document the launch arguments and add a replay test or a recorded hardware check.
 
@@ -57,6 +64,39 @@ colcon test-result --verbose
 ```
 
 Check the scanner startup, point cloud coordinates, timestamps, services, disconnection and shutdown. Record the model and firmware revision. For offline checks see the [emulator instructions](test/scripts/readme.txt) and [Docker tests](test/docker/docker.md).
+
+The pull request also checks formatting, spelling, links, workflows and static analysis. To run these checks locally:
+
+```sh
+npx markdownlint-cli2@0.25.0
+pipx run codespell==2.4.1
+python3 tools/check_links.py
+git ls-files -z '*.yml' '*.yaml' | xargs -0 pipx run yamllint==1.38.0 --strict
+```
+
+After a change of the files in `urdf` or `meshes`, test the models in Gazebo Sim. This requires `xacro` and `gz-sim`, no display and no GPU:
+
+```sh
+python3 test/python/gazebo_test.py
+```
+
+For static analysis, configure a build folder with clang and run clang-tidy:
+
+```sh
+cmake -S . -B build-clang -DROS_VERSION=0 -DBUILD_DEBUG_TARGET=OFF \
+  -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+git ls-files -z 'driver/src/*.cpp' ':!driver/src/tinyxml' ':!*msgpack11*' ':!*lifecycle_node*' \
+  | xargs -0 -P 4 -n 1 clang-tidy -p build-clang --quiet
+```
+
+cppcheck uses the same build folder:
+
+```sh
+cppcheck --project=build-clang/compile_commands.json --file-filter='*driver/src/*' -j 4 --quiet \
+  --enable=warning,portability --max-configs=1 --inline-suppr --suppressions-list=.cppcheck-suppressions
+```
+
+If a check reports something that is correct, add an exception with its reason to the configuration file of the tool.
 
 ## Releases
 

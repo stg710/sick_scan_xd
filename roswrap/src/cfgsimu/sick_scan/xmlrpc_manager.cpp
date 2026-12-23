@@ -333,7 +333,7 @@ XmlRpcClient* XMLRPCManager::getXMLRPCClient(const std::string &host, const int 
           i->client_->getPort() == port &&
           i->client_->getUri()  == uri)
       {
-        // hooray, it's pointing at our destination. re-use it.
+        // hooray, it's pointing at our destination. reuse it.
         c = i->client_;
         i->in_use_ = true;
         i->last_use_time_ = SteadyTime::now();
@@ -382,7 +382,7 @@ void XMLRPCManager::releaseXMLRPCClient(XmlRpcClient *c)
     {
       if (shutting_down_)
       {
-        // if we are shutting down we won't be re-using the client
+        // if we are shutting down we won't be reusing the client
         i->client_->close();
         delete i->client_;
         clients_.erase(i);

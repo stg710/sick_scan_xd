@@ -1,6 +1,6 @@
 """
     A simple sopas test server using json input. A listening tcp socket is opened, incoming connections are accepted and cola telegrams are responded on client requests.
-    After 10 seconds, datagrams are sent continously.
+    After 10 seconds, datagrams are sent continuously.
     All data (sopas responses and telegrams) are read from json file, which can be created from pcapng-file by pcap_json_converter.py
     Note: This is just a simple test server for sick_scan_xd unittests. It does not emulate any device.
 
@@ -8,7 +8,7 @@
     python sopas_json_test_server.py --tcp_port=<int> --json_file=<filepath>
     
     Example:
-    python ../test/python/sopas_test_server.py --tcp_port=2111 --json_file=../emulator/scandata/20221018_rms_1xxx_ascii_rawtarget_object.pcapng.json
+    python ../test/python/sopas_json_test_server.py --tcp_port=2111 --json_file=../emulator/scandata/20221018_rms_1xxx_ascii_rawtarget_object.pcapng.json
 
 """
 
@@ -26,8 +26,9 @@ import threading
 class SopasTestServer:
 
     # Constructor
-    def __init__(self, tcp_port = 2112, json_tcp_payloads = [], verbosity = 0):
+    def __init__(self, tcp_port = 2112, json_tcp_payloads = [], verbosity = 0, host = "127.0.0.1"):
         self.tcp_port = tcp_port
+        self.host = host
         self.json_tcp_payloads = json_tcp_payloads
         self.verbosity = verbosity
         self.run_message_loop = False
@@ -36,7 +37,7 @@ class SopasTestServer:
     def connect(self):
         self.serversocket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.serversocket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        self.serversocket.bind(("", self.tcp_port))
+        self.serversocket.bind((self.host, self.tcp_port))
         print("SopasTestServer: listening on tcp port {}".format(self.tcp_port))
         self.serversocket.listen(1)
         (clientsocket, clientaddress) = self.serversocket.accept()
@@ -92,7 +93,7 @@ class SopasTestServer:
         while self.run_message_loop:
             # Receive a cola telegram
             received_telegram, json_tcp_payload_idx = self.receiveTelegram(1)
-            if len(received_telegram) <= 0: # timeout (no message rececived)
+            if len(received_telegram) <= 0: # timeout (no message received)
                 continue
             # Lookup sopas response to sopas request
             if received_telegram[8:25] == b"sRN SCdevicestate":
@@ -151,7 +152,7 @@ if __name__ == "__main__":
     tcp_port = 2111 # tcp port to listen for tcp connections
     scandata_ids = [ "sSN LMDradardata", "sSN LMDscandata", "sSN InertialMeasurementUnit" ]
     json_file = "../emulator/scandata/20221018_rms_1xxx_ascii_rawtarget_object.pcapng.json"  # input jsonfile with sopas requests, responses and telegrams
-    repeat = 0 # number of repetions (default: 0 for endless loop)
+    repeat = 0 # number of repetitions (default: 0 for endless loop)
     verbosity = 2  # print all telegrams
     send_rate = 10 # send 10 scandata telegrams per second
     send_scandata_after = 5 # start to send scandata 5 seconds after server start 
@@ -159,10 +160,11 @@ if __name__ == "__main__":
     # Overwrite with command line arguments
     arg_parser = argparse.ArgumentParser()
     arg_parser.add_argument("--tcp_port", help="tcp port to listen for tcp connections", default=tcp_port, type=int)
+    arg_parser.add_argument("--host", help="address to listen on, use 0.0.0.0 to accept connections from other computers", default="127.0.0.1", type=str)
     arg_parser.add_argument("--json_file", help="input jsonfile with sopas requests, responses and telegrams", default=json_file, type=str)
     arg_parser.add_argument("--scandata_id", help="sopas id of scandata telegrams, e.g. \"sSN LMDradardata\"", default="", type=str)
     arg_parser.add_argument("--send_rate", help="send rate in telegrams per second", default=send_rate, type=float)
-    arg_parser.add_argument("--repeat", help="number of repetions (or 0 for endless loop)", default=repeat, type=int)
+    arg_parser.add_argument("--repeat", help="number of repetitions (or 0 for endless loop)", default=repeat, type=int)
     arg_parser.add_argument("--verbosity", help="verbosity (0, 1 or 2)", default=verbosity, type=int)
     arg_parser.add_argument("--scandata_after", help="start to send scandata after some seconds", default=send_scandata_after, type=float)
     cli_args = arg_parser.parse_args()
@@ -204,7 +206,7 @@ if __name__ == "__main__":
 
     # Run sopas test server
     print("sopas_json_test_server: running event loop ...")
-    server = SopasTestServer(tcp_port, json_tcp_payloads, verbosity)
+    server = SopasTestServer(tcp_port, json_tcp_payloads, verbosity, cli_args.host)
     server.connect()
     server.start()
 

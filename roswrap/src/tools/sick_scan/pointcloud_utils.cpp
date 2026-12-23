@@ -234,7 +234,7 @@ static void drawText(unsigned char *pixel, int wi, int hi, int numColorChannel, 
 /*
 ** Plots a pointcloud and saves to jpg and csv-file
 */
-void plotPointCloud(const ros_sensor_msgs::PointCloud2& cloud_, int intervall, const std::string & outputfolder)
+void plotPointCloud(const ros_sensor_msgs::PointCloud2& cloud_, int interval, const std::string & outputfolder)
 {
                 static int cnt = 0;
                 cnt++;
@@ -248,7 +248,7 @@ void plotPointCloud(const ros_sensor_msgs::PointCloud2& cloud_, int intervall, c
 
                 float *ptr = (float *) cloudDataPtr;
 
-                if (cnt == intervall)
+                if (cnt == interval)
                 {
                   std::string filename_tmpl = outputfolder + "/scan";
 #ifdef _MSC_VER
@@ -374,7 +374,7 @@ void plotPointCloud(const ros_sensor_msgs::PointCloud2& cloud_, int intervall, c
                   foutJpg = fopen(jpgFileName_tmp.c_str(), "wb");
                   if (foutJpg == NULL)
                   {
-                    ROS_INFO_STREAM("Demo file " << jpgFileName_tmp << " not created. Check existience of demo dir. or patch code.\n");
+                    ROS_INFO_STREAM("Demo file " << jpgFileName_tmp << " not created. Check existence of demo dir. or patch code.\n");
                   }
                   else
                   {
@@ -396,7 +396,7 @@ void plotPointCloud(const ros_sensor_msgs::PointCloud2& cloud_, int intervall, c
                   FILE *foutCsv = fopen(csvFileNameTmp.c_str(), "w");
                   if (foutCsv)
                   {
-                    // ZIEL: fprintf(foutCsv,"timestamp;range;elevation;azimuth;x;y;z;intensity\n");
+                    // columns: fprintf(foutCsv,"timestamp;range;elevation;azimuth;x;y;z;intensity\n");
                     fprintf(foutCsv,"timestamp_sec;timestamp_nanosec;range;azimuth_deg;elevation_deg;x;y;z;intensity\n");
                     const unsigned char *cloudDataPtr = &(cloud_.data[0]);
 
@@ -435,7 +435,7 @@ void plotPointCloud(const ros_sensor_msgs::PointCloud2& cloud_, int intervall, c
                   }
                   else
                   {
-                        ROS_INFO_STREAM("Demo file " << csvFileNameTmp << " not created. Check existience of demo dir. or patch code.\n");
+                        ROS_INFO_STREAM("Demo file " << csvFileNameTmp << " not created. Check existence of demo dir. or patch code.\n");
                   }
                   cnt = 0;
                 }

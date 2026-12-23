@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:include filename="sick_common.urdf.xacro" />
+
+  <!-- multiScan136: 16 layers from -22.5 degree (down) to 42.5 degree (up), 360 degree with 1 degree resolution.
+       Gazebo distributes the layers evenly and with the same resolution, the two high resolution layers are not simulated.
+       The minimum range is 0.07 m instead of 0.05 m, so that the inclined layers do not hit the housing.
+       The mount link is the center of the base plate on the rotation axis. -->
+  <xacro:macro name="sick_multiscan" params="name ros_topic gaussian_noise:=0.015">
+    <xacro:sick_housing name="${name}" link="${name}_laser" xyz="0 0 0.0589"
+      mesh="sick_multiscan" color="0.75 0.75 0.78 1.0"
+      length="0.1003" width="0.1003" height="0.0985" center_xyz="0 0 0.0493" mass="0.7" />
+    <xacro:sick_lidar_sensor name="${name}" link="${name}_laser" ros_topic="${ros_topic}"
+      update_rate="20" samples="360" min_angle="-180" max_angle="179"
+      layers="16" min_elevation="-22.5" max_elevation="42.5"
+      min_range="0.07" max_range="30.0" gaussian_noise="${gaussian_noise}" />
+  </xacro:macro>
+</robot>

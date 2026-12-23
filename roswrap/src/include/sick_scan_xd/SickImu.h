@@ -98,11 +98,6 @@ namespace message_traits
 
 
 
-// BOOLTRAITS {'IsFixedSize': False, 'IsMessage': True, 'HasHeader': True}
-// {'sensor_msgs': ['/opt/ros/melodic/share/sensor_msgs/cmake/../msg'], 'geometry_msgs': ['/opt/ros/melodic/share/geometry_msgs/cmake/../msg'], 'std_msgs': ['/opt/ros/melodic/share/std_msgs/cmake/../msg'], 'sick_scan': ['/home/rosuser/catkin_sick_scan/src/sick_scan/msg']}
-
-// !!!!!!!!!!! ['__class__', '__delattr__', '__dict__', '__doc__', '__eq__', '__format__', '__getattribute__', '__hash__', '__init__', '__module__', '__ne__', '__new__', '__reduce__', '__reduce_ex__', '__repr__', '__setattr__', '__sizeof__', '__str__', '__subclasshook__', '__weakref__', '_parsed_fields', 'constants', 'fields', 'full_name', 'has_header', 'header_present', 'names', 'package', 'parsed_fields', 'short_name', 'text', 'types']
-
 
 
 
@@ -169,7 +164,7 @@ struct Definition< ::sick_scan_xd::SickImu_<ContainerAllocator> >
     return "# This message contains the IMU data of a Sick laser scanner as an IMU message.\n"
 "# The ticks correspond to the internal time stamps of the laser scanner and increase linearly with time, the tickcounter overflows.\n"
 "# The quaternion_accuracy has the unit rad.\n"
-"# The accuracy measures for Lienar acceleration and angular velocity are abitre values, where higher values are better.\n"
+"# The accuracy measures for Linear acceleration and angular velocity are arbitrary values, where higher values are better.\n"
 "# \n"
 "#\n"
 "Header header\n"

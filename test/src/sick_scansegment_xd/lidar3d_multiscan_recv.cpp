@@ -53,7 +53,7 @@
  *
  */
 #include "sick_scan/sick_ros_wrapper.h"
-#include "sick_scansegment_xd/scansegement_threads.h"
+#include "sick_scansegment_xd/scansegment_threads.h"
 
 /*
  * main runs lidar3d_multiscan_recv:

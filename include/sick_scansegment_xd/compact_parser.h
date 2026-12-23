@@ -1,7 +1,7 @@
 #include "sick_scan/sick_scan_base.h" /* Base definitions included in all header files, added by add_sick_scan_base_header.py. Do not edit this line. */
 /**
  * @file compact_parser.h
- * @brief compact_parser parses and convertes scandata in compact format
+ * @brief compact_parser parses and converts scandata in compact format
  *
  * Copyright (C) 2020-2026, SICK AG, Waldkirch
  * Copyright (C) 2020-2026, Ing.-Buero Dr. Michael Lehning, Hildesheim
@@ -43,7 +43,7 @@ namespace sick_scansegment_xd
         uint32_t commandId = 0;           // Telegram type, expected value: 1 for scan data, 2 for imu data
         uint64_t telegramCounter = 0;     // Incrementing telegram counter, starting with 1, number of telegrams since power on
         uint64_t timeStampTransmit = 0;   // Sensor timestamp in microseconds since 1.1.1970 00:00 UTC
-        uint32_t telegramVersion = 0;     // Telegram version, expected value: 3
+        uint32_t telegramVersion = 0;     // Telegram version, supported values: 3 and 4
         uint32_t sizeModule0 = 0;         // Size of first module in byte
         CompactImuData imudata;               // IMU data in case of commandId == 2;
         bool isImu() const { return commandId == 2 && imudata.valid; } // true if the telegram is imu data
@@ -69,7 +69,7 @@ namespace sick_scansegment_xd
         std::vector<float> ThetaStop;          // Array of azimuth angles in radians for last beam of each layer in this module, number of elements is numberOfLinesInModule
         float DistanceScalingFactor = 1;       // Scaling factor for 16-bit distance values: distance_mm = DistanceScalingFactor * distance_16bit_sensor
         uint32_t NextModuleSize = 0;           // Size of the next module (or 0 if this module is the last one)
-        uint8_t Availability = 0;              // Reserved for futher use (flag indication distortion in scan data)
+        uint8_t Availability = 0;              // Reserved for further use (flag indication distortion in scan data)
         uint8_t DataContentEchos = 0;          // Bitarray: (DataContentEchos & 0x01) == 0x01 if distance values available, (DataContentEchos & 0x02) == 0x02 if RSSI values available, (DataContentEchos & 0x03) == 0x03: distance and RSSI values available
         uint8_t DataContentBeams = 0;          // Bitarray: (DataContentBeams & 0x01) == 0x01 if beam properties available, (DataContentBeams & 0x02) == 0x02 if azimuth angle per beam available, (DataContentBeams & 0x03) == 0x03: both available
         uint8_t reserved = 0;                  // Reserved for 32 bit alignment
@@ -174,7 +174,7 @@ namespace sick_scansegment_xd
         static void SetLayerElevationTable(const std::vector<int>& layer_elevation_table_mdeg);
 
         /*
-        * @brief Return a layer-id from a given elevation angle. See compact scanformat documention:
+        * @brief Return a layer-id from a given elevation angle. See compact scanformat documentation:
         * The line/layer index in the figure below is not a layer id according to layer numbering for multi layer sensors.
         * Therefore this functions returns a layer-id from the elevation angle in rad.
         * @param[in] layer_elevation_rad layer_elevation in radians

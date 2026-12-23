@@ -22,7 +22,7 @@ namespace colab
  *  Stores the given stringValue to the given buffer. The string is inserted at position pos,
  *  and pos is increased by the number of bytes that were written.
  *  If the length of stringValue is longer than the remaining space of the buffer,
- *  than filling stopps at the end of buffer.
+ *  than filling stops at the end of buffer.
  *
  *  
  */
@@ -92,14 +92,12 @@ UINT16 decodeUINT16(BYTE* buffer);
 // -----------------------------------------------------------------------------------------------------------------
 
 
-// FIXME: use template functions from types.hpp instead !!! (memread/memwrite)
-
 /**
  *  Accepts all integer types (any bit width and sign).
  *  If width of intValue is greater than given type T, the higher bytes are truncated.
  *
  *  The intValue will be stored in BigEndian byte order (as required for CoLaB).
- * 	pos points then to the first byte of the next data field..
+ * 	pos points then to the first byte of the next data field.
  */
 template<typename T>
 void addIntegerToBuffer(UINT8* buffer, UINT16& pos, T intValue)
@@ -125,8 +123,6 @@ template<typename T>
 T getIntegerFromBuffer(UINT8* buffer, UINT16& pos)
 {
 	UINT16 width = sizeof(T);
-//		UINT8* buffer2 = buffer;
-//		T intValue = memread<T>(buffer2);
 
 	T intValue = 0;
 
@@ -138,27 +134,6 @@ T getIntegerFromBuffer(UINT8* buffer, UINT16& pos)
 	pos += width;
 	return intValue;
 }
-
-
-
-/**
- *  NOT IMPLEMENTED YET!!! It's only a skeleton.
- *
- *  Accepts float and double.
- *
- *  The floatValue will be stored in BigEndian byte order (as required for CoLaB).
- * 	pos points then to the first byte of the next data field.
- */
-template<typename T>
-void addFloatToBuffer(UINT8* buffer, UINT16& pos, T floatValue)
-{
-	UINT16 width = sizeof(T);
-
-
-
-	pos += width;
-}
-
 
 } // END namespace colab
 #endif

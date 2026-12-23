@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <!-- LAUNCH FILE                                     -->
-<!-- SCANNER: MRS1104 and similiar                   -->
+<!-- SCANNER: MRS1104 and similar                   -->
 <!-- Call:  ros2 launch sick_scan_xd sick_mrs_1xxx.launch.py -->
-<!-- start and stop angle is given in [rad] in the ROS coordinate sstem-->
+<!-- start and stop angle is given in [rad] in the ROS coordinate system-->
 <!-- 
 default min_angle for this scanner type is  -137.5 degree. 
 default max_angle for this scanner type is +137.5 degree.
@@ -18,10 +18,10 @@ default max_angle for this scanner type is +137.5 degree.
     <arg name="imu_frame_id" default="imu_link"/> 
     <arg name="nodename" default="sick_mrs_1xxx"/>
     <arg name="add_transform_xyz_rpy" default="0,0,0,0,0,0"/>
-    <arg name="add_transform_check_dynamic_updates" default="false"/> <!-- Note: dynamical updates of parameter add_transform_xyz_rpy can decrease the performance and is therefor deactivated by default -->
+    <arg name="add_transform_check_dynamic_updates" default="false"/> <!-- Note: dynamical updates of parameter add_transform_xyz_rpy can decrease the performance and is therefore deactivated by default -->
     <arg name="ang_res" default="0" />                   <!-- Supported values are "0.0625", "0.125" and "0.25". Default: "0", i.e. do not set or overwrite angular resolution and scan frequency -->
     <arg name="scan_freq" default="0" />                 <!-- Supported values are "12.5", "25" and "50". Default: "0", i.e. do not set or overwrite angular resolution and scan frequency -->
-    <arg name="scan_layer_filter" default="4 1 1 1 1"/>  <!-- Optional ScanLayerFilter settings: "<number of layers> <layer 1: on/off> … <layer N: on/off>", e.g. "4 1 1 1 1" (default) for all layers,  "4 0 1 0 0" for layer 2 at 0 deg ot "" to disable ScanLayerFilter settings --> 
+    <arg name="scan_layer_filter" default="4 1 1 1 1"/>  <!-- Optional ScanLayerFilter settings: "<number of layers> <layer 1: on/off> … <layer N: on/off>", e.g. "4 1 1 1 1" (default) for all layers,  "4 0 1 0 0" for layer 2 at 0 deg or "" to disable ScanLayerFilter settings --> 
     <arg name="tf_publish_rate" default="10.0" />        <!-- Rate to publish TF messages in hz, use 0 to deactivate TF messages -->
     <node name="$(arg nodename)" pkg="sick_scan_xd" type="sick_generic_caller" respawn="false" output="screen" required="true">
         <!-- launch-prefix="gdb -ex run - -args" -->
@@ -77,7 +77,7 @@ default max_angle for this scanner type is +137.5 degree.
         
         <param name="ang_res" type="double" value="$(arg ang_res)" />     <!-- Supported values are "0.0625", "0.125" and "0.25". Default: "0", i.e. do not set or overwrite angular resolution and scan frequency -->
         <param name="scan_freq" type="double" value="$(arg scan_freq)" /> <!-- Supported values are "12.5", "25" and "50". Default: "0", i.e. do not set or overwrite angular resolution and scan frequency -->
-        <!-- Setting a scan configuation by parameter "ang_res" and "scan_freq" requires MRS1000 firmware version >= 2.x and hardware version 2 -->
+        <!-- Setting a scan configuration by parameter "ang_res" and "scan_freq" requires MRS1000 firmware version >= 2.x and hardware version 2 -->
 
         <!-- MRS-1000 scan layer activation mask (parameter for sopas command "sWN ScanLayerFilter"): "<number of layers> <layer 1: on/off> … <layer N: on/off>" --> 
         <!-- default: all layer activated by value="4 1 1 1 1", example: use "4 0 1 0 0" to activate layer 2 at 0 deg, use empty string "" to disable scan layer activation -->        
@@ -115,7 +115,7 @@ default max_angle for this scanner type is +137.5 degree.
         <param name="ros_qos" type="int" value="-1"/>  <!-- Default QoS=-1, i.e. do not overwrite, use qos=rclcpp::SystemDefaultsQoS() on ROS-2 -->
 
         <!-- 
-        On ROS 2, sick_scan_xd publishes TF messsages to map a given base frame (i.e. base coordinates system) to the lidar frame (i.e. lidar coordinates system) and vice versa.
+        On ROS 2, sick_scan_xd publishes TF messages to map a given base frame (i.e. base coordinates system) to the lidar frame (i.e. lidar coordinates system) and vice versa.
         The default base frame id is "map" (which is the default frame in rviz). 
         The default 6D pose is (x,y,z,roll,pitch,yaw) = (0,0,0,0,0,0) defined by position (x,y,z) in meter and (roll,pitch,yaw) in radians.
         This 6D pose (x,y,z,roll,pitch,yaw) is the transform T[base,lidar] with parent "base" and child "lidar".

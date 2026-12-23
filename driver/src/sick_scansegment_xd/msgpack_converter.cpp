@@ -80,7 +80,7 @@ sick_scansegment_xd::MsgPackConverter::MsgPackConverter() : m_verbose(false), m_
  * @param[in] parser_config configuration and settings for multiScan and picoScan parser
  * @param[in] add_transform_xyz_rpy Apply an additional transform to the cartesian pointcloud, default: "0,0,0,0,0,0" (i.e. no transform)
  * @param[in] input_fifo input fifo buffering udp packages
- * @param[in] scandataformat ScanDataFormat: 1 for msgpack or 2 for compact scandata, default: 1
+ * @param[in] scandataformat ScanDataFormat: 1 for msgpack or 2 for compact scandata, default: 2
  * @param[in] msgpack_output_fifolength max. output fifo length (-1: unlimited, default: 20 for buffering 1 second at 20 Hz), elements will be removed from front if number of elements exceeds the fifo_length
  * @param[in] verbose true: enable debug output, false: quiet mode (default)
  */
@@ -151,7 +151,7 @@ void sick_scansegment_xd::MsgPackConverter::SetValidator(sick_scansegment_xd::Ms
 
 
 /*
- * @brief Thread callback, runs the converter. Pops msgpack data from the input fifo, converts them und pushes ScanSegmentParserOutput data to the output fifo.
+ * @brief Thread callback, runs the converter. Pops msgpack data from the input fifo, converts them and pushes ScanSegmentParserOutput data to the output fifo.
  */
 bool sick_scansegment_xd::MsgPackConverter::Run(void)
 {
