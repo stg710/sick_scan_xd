@@ -74,6 +74,12 @@ python3 tools/check_links.py
 git ls-files -z '*.yml' '*.yaml' | xargs -0 pipx run yamllint==1.38.0 --strict
 ```
 
+After a change of the files in `urdf` or `meshes`, test the models in Gazebo Sim. This requires `xacro` and `gz-sim`, no display and no GPU:
+
+```sh
+python3 test/python/gazebo_test.py
+```
+
 For static analysis, configure a build folder with clang and run clang-tidy:
 
 ```sh

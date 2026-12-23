@@ -77,7 +77,7 @@
       <sensor type="gpu_lidar" name="${name}">
         <pose>0 0 0 0 0 0</pose>
         <topic>${ros_topic}</topic>
-        <frame_id>${name}</frame_id>
+        <gz_frame_id>${link}</gz_frame_id>
         <update_rate>${update_rate}</update_rate>
         <ray>
           <scan>
@@ -89,7 +89,7 @@
             </horizontal>
             <vertical>
               <samples>1</samples>
-              <resolution>0.01</resolution>
+              <resolution>1</resolution>
               <min_angle>0</min_angle>
               <max_angle>0</max_angle>
             </vertical>

@@ -34,6 +34,7 @@ Fixed:
 * ``sick_generic_caller`` stops cleanly on Ctrl+C on Linux and Ctrl+Break on Windows
 * The z component of radar velocities in the API and the column index of partial point clouds
 * Unaligned memory access in the compact format parser
+* Simulation: the scans use the link of the sensor as frame, and scans of multi-layer lidars contain the number of layers
 * Build errors caused by special characters in the subject of the latest git commit
 
 Build and tests:
@@ -41,6 +42,7 @@ Build and tests:
 * Stack protection and read-only relocations on Linux
 * The native driver can be built with clang
 * Regression tests for Linux (x86-64 and ARM64) and Windows, with and without ROS 2, including malformed telegrams, AddressSanitizer and UndefinedBehaviorSanitizer
+* Test of the URDF models in Gazebo Sim
 * Automated checks for Markdown, spelling, internal links and workflows, and static analysis with clang-tidy and cppcheck
 
 3.10.0 (2026-10-20)
