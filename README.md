@@ -91,22 +91,22 @@ Main features and characteristics:
 This fork targets native builds and ROS 2. See the [migration guide](doc/migration.md) before upgrading an existing deployment.
 
 ```sh
-git clone -b remove-retired-lidar-drivers https://github.com/stg710/sick_scan_xd.git
+git clone https://github.com/stg710/sick_scan_xd.git
 ```
 
 ## Supported SICK devices
 
-| Product                      | Type     | ROS 2 Linux | ROS 2 Windows |                                       C++ (non-ROS) Linux                                        |                                      C++ (non-ROS) Windows                                       |
-| ---------------------------- | -------- | :---------: | :-----------: | :----------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------: |
-| **picoScan100** <sup>1</sup> | 2D LiDAR |      ✅      |       ✅       | [sick_perception_sdk](https://github.com/SICKAG/sick_perception_sdk)<sup>2)</sup><br>recommended | [sick_perception_sdk](https://github.com/SICKAG/sick_perception_sdk)<sup>2)</sup><br>recommended |
-| **LRS4000**                  | 2D LiDAR |      ✅      |       ✅       | [sick_perception_sdk](https://github.com/SICKAG/sick_perception_sdk)<sup>2)</sup><br>recommended | [sick_perception_sdk](https://github.com/SICKAG/sick_perception_sdk)<sup>2)</sup><br>recommended |
-| **LMS5xx**                   | 2D LiDAR |      ✅      |       ✅       |                                                ✅                                                 |                                                ✅                                                 |
-| **LMS1000**                  | 2D LiDAR |      ✅      |       ✅       |                                                ✅                                                 |                                                ✅                                                 |
-| **LMS4000**                  | 2D LiDAR |      ✅      |       ✅       |                                                ✅                                                 |                                                ✅                                                 |
-| **multiScan100**             | 3D LiDAR |      ✅      |       ✅       | [sick_perception_sdk](https://github.com/SICKAG/sick_perception_sdk)<sup>2)</sup><br>recommended | [sick_perception_sdk](https://github.com/SICKAG/sick_perception_sdk)<sup>2)</sup><br>recommended |
-| **MRS1000**                  | 3D LiDAR |      ✅      |       ✅       |                                                ✅                                                 |                                                ✅                                                 |
-| **RMS1000**                  | RADAR    |      ✅      |       ✅       |                                                ✅                                                 |                                                ✅                                                 |
-| **RMS2000**                  | RADAR    |      ✅      |       ✅       |                                                ✅                                                 |                                                ✅                                                 |
+| Product | Type | ROS 2 Linux | ROS 2 Windows | C++ (non-ROS) Linux | C++ (non-ROS) Windows |
+| --- | --- | :---: | :---: | :---: | :---: |
+| **picoScan100** <sup>1</sup> | 2D LiDAR | ✅ | ✅ | [sick_perception_sdk](https://github.com/SICKAG/sick_perception_sdk)<sup>2)</sup><br>recommended | [sick_perception_sdk](https://github.com/SICKAG/sick_perception_sdk)<sup>2)</sup><br>recommended |
+| **LRS4000** | 2D LiDAR | ✅ | ✅ | [sick_perception_sdk](https://github.com/SICKAG/sick_perception_sdk)<sup>2)</sup><br>recommended | [sick_perception_sdk](https://github.com/SICKAG/sick_perception_sdk)<sup>2)</sup><br>recommended |
+| **LMS5xx** | 2D LiDAR | ✅ | ✅ | ✅ | ✅ |
+| **LMS1000** | 2D LiDAR | ✅ | ✅ | ✅ | ✅ |
+| **LMS4000** | 2D LiDAR | ✅ | ✅ | ✅ | ✅ |
+| **multiScan100** | 3D LiDAR | ✅ | ✅ | [sick_perception_sdk](https://github.com/SICKAG/sick_perception_sdk)<sup>2)</sup><br>recommended | [sick_perception_sdk](https://github.com/SICKAG/sick_perception_sdk)<sup>2)</sup><br>recommended |
+| **MRS1000** | 3D LiDAR | ✅ | ✅ | ✅ | ✅ |
+| **RMS1000** | RADAR | ✅ | ✅ | ✅ | ✅ |
+| **RMS2000** | RADAR | ✅ | ✅ | ✅ | ✅ |
 
 > [!NOTE]
 >
@@ -200,12 +200,12 @@ nc: connect to 192.168.0.110 port 2112 (tcp) failed: Connection refused
 
 Target platforms are 64-bit Ubuntu 22.04 (Humble), 24.04 (Jazzy), 26.04 (Lyrical) and Windows 11. Native builds require no ROS installation. Use one ROS 2 environment per terminal.
 
-| **Target**      | **CMake settings**           | **Build script**                                                         |
-| --------------- | ---------------------------- | ------------------------------------------------------------------------ |
-| Linux, native   | ROS_VERSION=0 | `cd test/scripts && chmod a+x ./*.bash && ./makeall_linux.bash` |
-| Linux, ROS 2    | ROS_VERSION=2 | `cd test/scripts && chmod a+x ./*.bash && ./makeall_ros2.bash`  |
-| Windows, native | ROS_VERSION=0 | `cd test\\scripts && make_win64_vs2019.cmd`                                     |
-| Windows, ROS 2  | ROS_VERSION=2 | `cd test\\scripts && make_ros2.cmd`                                      |
+| **Target** | **CMake settings** | **Build script** |
+| --- | --- | --- |
+| Linux, native | ROS_VERSION=0 | `cd test/scripts && chmod a+x ./*.bash && ./makeall_linux.bash` |
+| Linux, ROS 2 | ROS_VERSION=2 | `cd test/scripts && chmod a+x ./*.bash && ./makeall_ros2.bash` |
+| Windows, native | ROS_VERSION=0 | `cd test\\scripts && make_win64_vs2019.cmd` |
+| Windows, ROS 2 | ROS_VERSION=2 | `cd test\\scripts && make_ros2.cmd` |
 
 If you are using ROS, set your ROS-environment before running one of these scripts, e.g.
 
@@ -247,7 +247,7 @@ Run the following steps to build sick_scan_xd on Linux with ROS 2:
    ```sh
    mkdir ./src
    pushd ./src
-   git clone -b remove-retired-lidar-drivers https://github.com/stg710/sick_scan_xd.git
+   git clone https://github.com/stg710/sick_scan_xd.git
    popd
    ```
 
@@ -491,7 +491,7 @@ cd src
 ##### 5.2 Clone repositories
 
 ```bat
-git clone -b remove-retired-lidar-drivers https://github.com/stg710/sick_scan_xd.git
+git clone https://github.com/stg710/sick_scan_xd.git
 ```
 
 ##### 5.3 Verify environment
@@ -561,11 +561,11 @@ ros2 launch sick_scan_xd sick_multiscan.launch.py ^
 
 ##### 5.8 Environment Notes
 
-| Variable            | Purpose                              | Typical Content                   |
-| ------------------- | ------------------------------------ | --------------------------------- |
+| Variable | Purpose | Typical Content |
+| --- | --- | --- |
 | `CMAKE_PREFIX_PATH` | Where CMake finds installed packages | ROS 2 install and workspace paths |
-| `AMENT_PREFIX_PATH` | ROS 2’s ament-specific search path   | Similar to CMAKE_PREFIX_PATH      |
-| `colcon`            | ROS 2 build tool                     | Uses both variables automatically |
+| `AMENT_PREFIX_PATH` | ROS 2’s ament-specific search path | Similar to CMAKE_PREFIX_PATH |
+| `colcon` | ROS 2 build tool | Uses both variables automatically |
 
 ##### 5.9 Cleanup to ensure complete rebuild
 
@@ -646,7 +646,7 @@ Run the following steps to build sick_scan_xd on Linux (no ROS required):
 2. Clone this branch:
 
    ```sh
-   git clone -b remove-retired-lidar-drivers https://github.com/stg710/sick_scan_xd.git
+   git clone https://github.com/stg710/sick_scan_xd.git
    ```
 
 3. Build sick_generic_caller and libsick_scan_xd_shared_lib.so:
@@ -693,7 +693,7 @@ To install sick_scan_xd on Windows, follow the steps below:
 3. Clone this branch:
 
    ```sh
-   git clone -b remove-retired-lidar-drivers https://github.com/stg710/sick_scan_xd.git
+   git clone https://github.com/stg710/sick_scan_xd.git
    ```
 
 4. Build sick_generic_caller and sick_scan_xd_shared_lib.dll with cmake and Visual Studio 2019 or Visual Studio 2022:
@@ -1006,55 +1006,56 @@ ros2 lifecycle set /sick_scan configure
 ros2 lifecycle set /sick_scan activate
 ```
 
-
 #### Understanding Lifecycle States
 
 The ROS 2 Lifecycle Node follows a standardized state machine with four primary states.
 
-   For the official ROS 2 lifecycle state machine diagram and detailed explanation, see:
-   
-   * [ROS 2 Lifecycle Design Document](https://design.ros2.org/articles/node_lifecycle.html)
-   * [ROS 2 Lifecycle Demonstration](https://docs.ros.org/en/rolling/p/lifecycle/)
+For the official ROS 2 lifecycle state machine diagram and detailed explanation, see:
+
+* [ROS 2 Lifecycle Design Document](https://design.ros2.org/articles/node_lifecycle.html)
+* [ROS 2 Lifecycle Demonstration](https://docs.ros.org/en/rolling/p/lifecycle/)
 
 ##### State Diagram
 
+```text
+┌─────────────────┐
+│  Unconfigured   │  ← Initial state, no resources allocated
+└────────┬────────┘
+         │ configure
+         ▼
+┌─────────────────┐
+│    Inactive     │  ← Parameters loaded, ready for activation
+└────────┬────────┘
+         │ activate
+         ▼
+┌─────────────────┐
+│     Active      │  ← Scanner running, data being published
+└────────┬────────┘
+         │ deactivate
+         ▼
+┌─────────────────┐
+│    Inactive     │  ← Publishing stopped, connection maintained
+└────────┬────────┘
+         │ cleanup
+         ▼
+┌─────────────────┐
+│  Unconfigured   │  ← Resources released, ready to reconfigure
+└─────────────────┘
 
-    ┌─────────────────┐
-    │  Unconfigured   │  ← Initial state, no resources allocated
-    └────────┬────────┘
-             │ configure
-             ▼
-    ┌─────────────────┐
-    │    Inactive     │  ← Parameters loaded, ready for activation
-    └────────┬────────┘
-             │ activate
-             ▼
-    ┌─────────────────┐
-    │     Active      │  ← Scanner running, data being published
-    └────────┬────────┘
-             │ deactivate
-             ▼
-    ┌─────────────────┐
-    │    Inactive     │  ← Publishing stopped, connection maintained
-    └────────┬────────┘
-             │ cleanup
-             ▼
-    ┌─────────────────┐
-    │  Unconfigured   │  ← Resources released, ready to reconfigure
-    └─────────────────┘
-
-    Additional transitions:
-    - shutdown: From any state → Finalized (emergency stop)
-    - error handling: Automatic transition to appropriate error state
+Additional transitions:
+- shutdown: From any state → Finalized (emergency stop)
+- error handling: Automatic transition to appropriate error state
+```
 
 ##### State Descriptions
 
 | State | Description | Resources | Publishing |
-|-------|-------------|-----------|------------|
+| --- | --- | --- | --- |
 | **Unconfigured** | Initial state, no initialization | None | No |
 | **Inactive** | Configured but not active | Parameters loaded, ready for connection | No |
 | **Active** | Fully operational | All resources active | Yes |
 | **Finalized** | Shutdown complete | All released | No |
+
 ---
 
 #### Enabling Lifecycle Mode
@@ -1085,91 +1086,94 @@ ros2 launch sick_scan_xd sick_multiscan.launch.py lifecycle_managed_node:=true
 ros2 launch sick_scan_xd sick_picoscan.launch.py lifecycle_managed_node:=true
 ```
 
-
 #### State Transitions
 
 ##### Configure (Unconfigured → Inactive)
 
 The **configure** transition prepares the driver for operation without starting communication with the scanner.
 
-**Actions performed**
+Actions performed:
 
-- Synchronize parameters from the lifecycle node to the internal driver
-- Validate the scanner configuration
-- Prepare the internal driver for hardware communication
+* Synchronize parameters from the lifecycle node to the internal driver
+* Validate the scanner configuration
+* Prepare the internal driver for hardware communication
 
 > **Note**
 >
 > The hardware connection (TCP/UDP) is **not** established during this step.
 > The connection is opened during the subsequent **activate** transition.
 
-**Command**
+Command:
 
 ```bash
 ros2 lifecycle set /sick_scan configure
 ```
+
 ---
 
 ##### Activate (Inactive → Active)
 
 The **activate** transition starts normal scanner operation.
 
-**Actions performed**
+Actions performed:
 
-- Establish the hardware connection
-- Initialize the scanner
-- Start data acquisition
-- Enable all publishers
+* Establish the hardware connection
+* Initialize the scanner
+* Start data acquisition
+* Enable all publishers
 
-**Command**
+Command:
 
 ```bash
 ros2 lifecycle set /sick_scan activate
 ```
 
-**Verify**
+Verify:
 
 ```bash
 ros2 topic echo /scan
 ```
+
 ---
 
 ##### Deactivate (Active → Inactive)
 
 The **deactivate** transition stops data publication while keeping the scanner connection alive.
 
-**Actions performed**
+Actions performed:
 
-- Stop publishing sensor data
-- Keep the hardware connection established
+* Stop publishing sensor data
+* Keep the hardware connection established
 
-**Command**
+Command:
 
 ```bash
 ros2 lifecycle set /sick_scan deactivate
 ```
+
 ---
 
 ##### Cleanup (Inactive → Unconfigured)
 
 The **cleanup** transition releases all allocated resources and returns the node to its initial state.
 
-**Actions performed**
+Actions performed:
 
-- Stop all scanner threads gracefully
-- Close the hardware connection (TCP/UDP)
-- Release all allocated resources
-- Return to the **Unconfigured** state
+* Stop all scanner threads gracefully
+* Close the hardware connection (TCP/UDP)
+* Release all allocated resources
+* Return to the **Unconfigured** state
 
 > **Important**
 >
 > For **multiScan100** and **picoScan100**, this transition includes an enhanced shutdown sequence that prevents thread deadlocks during cleanup. Background threads (including the MsgPack exporter) are now signaled to terminate before they are joined, ensuring a reliable and deterministic shutdown.
 
-**Command**
+Command:
 
 ```bash
 ros2 lifecycle set /sick_scan cleanup
 ```
+
 ---
 
 #### Supported Devices
@@ -1179,6 +1183,7 @@ Lifecycle mode works with **all** sick_scan_xd compatible devices:
 * **2D LiDAR**: TiM series, LMS series
 * **3D LiDAR**: multiScan100, picoScan100, MRS1000, LRS4000
 * **RADAR**: RMS series
+
 ---
 
 #### Command Reference
@@ -1200,6 +1205,7 @@ ros2 lifecycle set /sick_scan activate
 ros2 lifecycle set /sick_scan deactivate
 ros2 lifecycle set /sick_scan cleanup
 ```
+
 ---
 
 #### Additional Resources
@@ -1212,20 +1218,20 @@ ros2 lifecycle set /sick_scan cleanup
 
 For the launch file settings and the tag/values pairs the following keywords are supported:
 
-| Parameter                    | Description                                                                                               | Default value         |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------- |
-| `scanner_type`               | Name of the used device and used to differentiate between the device properties within the software code. |                       |
-| `min_ang`                    | Start scan angle in `rad`                                                                                 | -2.3998277            |
-| `max_ang`                    | End scan angle in `rad`                                                                                   | +2.3998277            |
-| `use_binary_protocol`        | Switch between SOPAS Binary and SOPAS ASCII protocol                                                      |                       |
-| `intensity`                  | Enable or disable transport of intensity values                                                           |                       |
-| `intensity_resolution_16bit` | Switch between 8Bit (false) and 16Bit (true)                                                              | false (do not change) |
-| `hostname`                   | IP address of device                                                                                      | 192.168.0.1           |
-| `port`                       | IP port of the device (default: 2112)                                                                     | 2112 (do not change)  |
-| `timelimit`                  | Time limit in `sec`                                                                                       | 5 (do not change)     |
-| `min_intensity`              | End scan angle in `rad`                                                                                   |                       |
-| `frame_id`                   | Frame id used for the published data                                                                      |                       |
-| `cloud_topic`                | Topic name of the published pointcloud2 data                                                              |                       |
+| Parameter | Description | Default value |
+| --- | --- | --- |
+| `scanner_type` | Name of the used device and used to differentiate between the device properties within the software code. | |
+| `min_ang` | Start scan angle in `rad` | -2.3998277 |
+| `max_ang` | End scan angle in `rad` | +2.3998277 |
+| `use_binary_protocol` | Switch between SOPAS Binary and SOPAS ASCII protocol | |
+| `intensity` | Enable or disable transport of intensity values | |
+| `intensity_resolution_16bit` | Switch between 8Bit (false) and 16Bit (true) | false (do not change) |
+| `hostname` | IP address of device | 192.168.0.1 |
+| `port` | IP port of the device (default: 2112) | 2112 (do not change) |
+| `timelimit` | Time limit in `sec` | 5 (do not change) |
+| `min_intensity` | End scan angle in `rad` | |
+| `frame_id` | Frame id used for the published data | |
+| `cloud_topic` | Topic name of the published pointcloud2 data | |
 
 Tag/value pairs of the command line overwrite settings in the launch file.
 The use of the parameters can be looked up in the launch files. This is also recommended as a starting point.
@@ -1299,7 +1305,7 @@ This example "ros2_example_application" contains a tiny ROS 2 example. It shows 
 
    ```sh
    pushd ./workspace/src
-   git clone -b remove-retired-lidar-drivers https://github.com/stg710/sick_scan_xd.git
+   git clone https://github.com/stg710/sick_scan_xd.git
    popd
    ```
 
@@ -1505,12 +1511,12 @@ while true ; do ros2 launch sick_scan_xd <launchfile> [<arguments>] ; done
 
 The following table summarizes the timeout parameter:
 
-| Parameter                       | Default value | Description                                                                                       |
-| ------------------------------- | ------------- | ------------------------------------------------------------------------------------------------- |
-| message_monitoring_enabled      | True          | Enable message monitoring with reconnect+reinit in case of timeouts                               |
-| read_timeout_millisec_default   | 5000          | Read timeout in operational mode (measurement mode)                                               |
-| read_timeout_millisec_startup   | 120000        | Read timeout during startup (sensor may be starting up, which can take up to 120 sec.)            |
-| read_timeout_millisec_kill_node | 150000        | Point cloud timeout, ROS node will be killed if no point cloud published within the last 150 sec. |
+| Parameter | Default value | Description |
+| --- | --- | --- |
+| message_monitoring_enabled | True | Enable message monitoring with reconnect+reinit in case of timeouts |
+| read_timeout_millisec_default | 5000 | Read timeout in operational mode (measurement mode) |
+| read_timeout_millisec_startup | 120000 | Read timeout during startup (sensor may be starting up, which can take up to 120 sec.) |
+| read_timeout_millisec_kill_node | 150000 | Point cloud timeout, ROS node will be killed if no point cloud published within the last 150 sec. |
 
 Details of timeout settings:
 
@@ -1606,7 +1612,7 @@ Run the following commands to build the shared library `libsick_scan_xd_shared_l
 
 ```sh
 # Clone repository sick_scan_xd
-git clone -b remove-retired-lidar-drivers https://github.com/stg710/sick_scan_xd.git
+git clone https://github.com/stg710/sick_scan_xd.git
 # Build libsick_scan_xd_shared_lib.so
 mkdir -p ./build
 mkdir -p ./sick_scan_xd/build
@@ -1631,7 +1637,7 @@ Run the following commands to build the shared library `sick_scan_xd_shared_lib.
 
 ```sh
 # Clone repository sick_scan_xd
-git clone -b remove-retired-lidar-drivers https://github.com/stg710/sick_scan_xd.git
+git clone https://github.com/stg710/sick_scan_xd.git
 # Build libraries sick_scan_xd_shared_lib.dll
 call "%ProgramFiles(x86)%\Microsoft Visual Studio\2019\Community\Common7\Tools\VsDevCmd.bat" -arch=amd64 -host_arch=amd64
 set _os=x64
@@ -1917,7 +1923,6 @@ python ./examples/python/minimum_sick_scan_api_client.py <launchfile> hostname:=
 ##### Complete usage example in C++
 
 A complete C/C++ usage example is implemented in [sick_scan_xd_api_test.cpp](test/src/sick_scan_xd_api/sick_scan_xd_api_test.cpp). Note that the shared library ("sick_scan_xd_shared_lib.dll" on Windows resp. "libsick_scan_xd_shared_lib.so" on Linux) has no dependencies to ROS. The usage example on the other hand supports ROS 2 and native Linux or Windows. When build on ROS, it converts the SickScanApi-messages into ROS-messages. On ROS, they can be visualized by rviz. The following screenshot shows a point cloud published by `ros2 run sick_scan_xd sick_scan_xd_api_test _sick_scan_args:="./src/sick_scan_xd/launch/sick_lms_5xx.launch"`:
-
 
 Without ROS, sick_scan_xd_api_test plots a jpeg-file to enable a simple visualization of a point cloud. E.g.:
 
@@ -2296,9 +2301,9 @@ ros2 service call /sick_lms_5xx/ColaMsg sick_scan_xd/srv/ColaMsgSrv "{request: '
 
 LFErec and LIDoutputstate messages are defined in [LFErecMsg.msg](msg/LFErecMsg.msg) and [LFErecFieldMsg.msg](msg/LFErecFieldMsg.msg) resp. [LIDoutputstateMsg.msg](msg/LIDoutputstateMsg.msg) and published on the following topics: `"/sick_lms_5xx/lferec"` resp. `"/sick_lms_5xx/lidoutputstate"`.
 
-| **Lidar** | **lferec topic**     | **lidoutputstate topic**     |
-| --------- | -------------------- | ---------------------------- |
-| lms_5xx   | /sick_lms_5xx/lferec | /sick_lms_5xx/lidoutputstate |
+| **Lidar** | **lferec topic** | **lidoutputstate topic** |
+| --- | --- | --- |
+| lms_5xx | /sick_lms_5xx/lferec | /sick_lms_5xx/lidoutputstate |
 
 To view the field monitoring messages, run
 
@@ -2542,7 +2547,7 @@ Run the following steps to build rtabmap and sick_scan_xd on ROS 2:
     ```sh
         pushd src
         git clone --branch ros2 https://github.com/introlab/rtabmap_ros.git rtabmap_ros
-        git clone -b remove-retired-lidar-drivers https://github.com/stg710/sick_scan_xd.git
+        git clone https://github.com/stg710/sick_scan_xd.git
         popd
         rosdep update && rosdep install --from-paths src --ignore-src -r -y
         rm -rf ./build ./devel ./install ./build_isolated ./devel_isolated ./install_isolated ./log
@@ -2942,14 +2947,14 @@ ros2 topic echo -n 1 /scan | grep frame_id
 
 Most lidars create non interlaced scan data by default, i.e. a scan data telegram contains all scan points measured during a full 360 degree circulation. For MRS1000 and LMS1000 lidars, parameter `ang_res` can be configured to increase the angular resolution. In this case, the scan data and point clouds are measured and published interlaced. The following table shows valid combinations of the angular resolution (parameter `ang_res`) and scan frequency (parameter `scan_freq`) for MRS1000 and LMS1000 lidars:
 
-| lidar   | ang_res `deg` | scan_freq `Hz` | interlacing    |
-| ------- | ------------- | -------------- | -------------- |
-| MRS1000 | 0.25          | 50             | non-interlaced |
-| MRS1000 | 0.125         | 25             | 2 x interlaced |
-| MRS1000 | 0.0625        | 12.5           | 4 x interlaced |
-| LMS1000 | 0.75          | 150            | non-interlaced |
-| LMS1000 | 0.375         | 75             | 2 x interlaced |
-| LMS1000 | 0.1875        | 37.5           | 4 x interlaced |
+| lidar | ang_res `deg` | scan_freq `Hz` | interlacing |
+| --- | --- | --- | --- |
+| MRS1000 | 0.25 | 50 | non-interlaced |
+| MRS1000 | 0.125 | 25 | 2 x interlaced |
+| MRS1000 | 0.0625 | 12.5 | 4 x interlaced |
+| LMS1000 | 0.75 | 150 | non-interlaced |
+| LMS1000 | 0.375 | 75 | 2 x interlaced |
+| LMS1000 | 0.1875 | 37.5 | 4 x interlaced |
 
 By default, **MRS1000 lidars** create non-interlaced scans with an angular resolution 0.25 deg.
 Using higher resolutions, the MRS1000 sends scan data interlaced.
@@ -3305,11 +3310,11 @@ aEncoderBlock
 The following example shows a multiScan100 and a picoScan100 device running simultaneously. The IP address of the multiScan100 is `192.168.0.1` (default), the IP address of the picoScan100 has been set to `192.168.0.2`. The Linux-PC running sick_scan_xd uses IP address `192.168.0.100`.
 `fping -a -q -g 192.168.0.0/24` shows all available devices in subnet `192.168.0.x`:
 
-| **device**    | **IP**       |
-| ------------- | ------------ |
-| 192.168.0.1   | multiScan100 |
-| 192.168.0.2   | picoScan100  |
-| 192.168.0.100 | Linux-PC     |
+| **device** | **IP** |
+| --- | --- |
+| 192.168.0.1 | multiScan100 |
+| 192.168.0.2 | picoScan100 |
+| 192.168.0.100 | Linux-PC |
 
 Open 192.168.0.1 and 192.168.0.2 in a browser to view the network settings with SOPASair:
 
@@ -3411,7 +3416,7 @@ Alternatively, the radar frame id and an optional transform can be configured in
 
 Also see closed issues [https://github.com/SICKAG/sick_scan_xd/issues](https://github.com/SICKAG/sick_scan_xd/issues).
 
-#### How to fix "Failed to open TCP connection"?
+### How to fix "Failed to open TCP connection"?
 
 A TCP connection is needed to receive scan data from a lidar, which requires an appropriate network setup.
 Common errors when establishing the TCP connection and possible solutions are described below.
@@ -3489,15 +3494,15 @@ Network tools can help in case of connection errors. Examples are:
 * `wireshark` to monitor and record the network traffic between PC and lidar.
 * `sudo ufw status` to see if a firewall is active. If active, disable firewalls with `sudo ufw disable`.
 
-#### How to run multiple sensors concurrently?
+### How to run multiple sensors concurrently?
 
 To support multiple sensors, sick_scan_xd has to be started multiple times, with one sick_scan_xd-node for each sensor. See [Start multiple devices / nodes](#start-multiple-devices--nodes) for details.
 
-#### What to do if the driver restarts again and again after "sFA" message?
+### What to do if the driver restarts again and again after "sFA" message?
 
 The behavior is intentional. The error message "sFA" can be caused by faulty configuration or errors in the lidar. Correct operation after this error message is not guaranteed. In this case, the driver restarts itself. It is recommended to identify and correct the error using its error number ("`sFA<hexcode>`"). The SOPAS error codes are listed in the manual.
 
-#### What to do if the driver restarts after a timeout error?
+### What to do if the driver restarts after a timeout error?
 
 The sick_scan_xd driver changes the communication protocol and restarts after a timeout error.
 The use of binary communication (Cola-B) is highly recommended due to better compatibility, lower network traffic and general support.
@@ -3506,7 +3511,7 @@ Recommendation:
 1. Set parameter "use_binary_protocol" to "true" in the launch file, and
 2. Set the lidar communication mode with the SOPAS ET software to binary and save this setting in the scanner's EEPROM.
 
-#### How can I create a ROS 2 node in python to run sick_generic_caller from a launch.py file?
+### How can I create a ROS 2 node in python to run sick_generic_caller from a launch.py file?
 
 Example to launch a LMS5xx node in ROS 2:
 
@@ -3529,7 +3534,7 @@ Example to launch a LMS5xx node in ROS 2:
 
 Thanks to user JWhitleyWork.
 
-#### What timestamp is provided in the point cloud and laserscan messages?
+### What timestamp is provided in the point cloud and laserscan messages?
 
 Details about timestamps are given in [Timestamps and synchronization (Software PLL)](#timestamps-and-synchronization-software-pll).
 
@@ -3550,13 +3555,13 @@ Summary:
 4. PC: Calculate back to system time of generation:
 System time of generation = System time of receiving - (TICK_TRANSMIT - TICK_GEN)/TICK_FREQUENCY
 
-#### Why does sick_scan_xd publish laserscan messages for with multiple frame ids?
+### Why does sick_scan_xd publish laserscan messages with multiple frame ids?
 
 By default, an echo filter is activated in the multiScan100 and picoScan100 launch file. This echo filter suppresses multiple echos, e.g. echos from an object and a protective glass pane. The default configuration is "last echo only". In this case (i.e. one echo only), the fullframe laserscan messages on topic scan_fullframe all have identical frame ids for each layer, i.e. "world_\<layer\>". For the multiScan100 lidars with 16 layers, sick_scan_xd publishes laserscan messages with frame ids "world_1", "world_2" up to "world_16". For picoScan100 lidars with 1 layer, there is just one frame id "world_1".
 In case of multiple echos (i.e. echo filter is deactivated), each echo is published by a laserscan message with different frame ids "world_\<layer\>_\<echo_idx\>". For picoScan100 lidars with 3 echos, there are 3 frame ids "world_1_0", "world_1_1", "world_1_2" published. For multiScan100 lidars with 16 layers and 3 echos, there are 48 different frame ids published "world_1_0", "world_1_1", "world_1_2", "world_2_0", "world_2_1", "world_2_2", ... , "world_16_0", "world_16_1", "world_16_2".
 This behaviour is intended, since a laserscan message can not contain multiple ranges for a single scan point at one azimuth angle. Therefore, there have to be different laserscan messages for each layer and each echo. Layer and echo of a laserscan message are identified by the frame id.
 
-#### The compiler reports errors in file `/opt/ros/<distro>/include/sick_scan_xd`. What can I do?
+### The compiler reports errors in file `/opt/ros/<distro>/include/sick_scan_xd`. What can I do?
 
 If sick_scan_xd was previously installed using `apt-get install ros-<distro>-sick-scan`, you have to remove previous versions using `apt-get purge ros-<distro>-sick-scan`. Run the following steps for a complete rebuild:
 
@@ -3564,7 +3569,7 @@ If sick_scan_xd was previously installed using `apt-get install ros-<distro>-sic
 2. Remove the folders sick_scan_xd/build, sick_scan_xd/build_isolated, sick_scan_xd/devel, sick_scan_xd/devel_isolated, sick_scan_xd/install and sick_scan_xd/install_isolated
 3. Rebuild
 
-#### cmake cannot find diagnostic_updater. What can I do?
+### cmake cannot find diagnostic_updater. What can I do?
 
 On ROS 2 humble the package diagnostic_updater needs to be installed by
 
@@ -3575,11 +3580,11 @@ sudo apt-get install ros-$ROS_DISTRO-diagnostic-updater # install diagnostic_upd
 # sudo apt-get install ros-humble-diagnostic-updater
 ```
 
-#### rviz only shows a grey point cloud. What can i do?
+### rviz only shows a grey point cloud. What can I do?
 
 Check in the launch file that the intensity flag is set to True.
 
-#### rviz shows a grey point cloud and the size of points can not be adjusted. What can I do?
+### rviz shows a grey point cloud and the size of points can not be adjusted. What can I do?
 
 Probably in this case you are running Linux in a virtual machine. In this case, OpenGL may not work correctly in the VM. rviz then chooses a kind of "fallback solution" and deactivates the colors.
 Also, changing the "Size" and "Style" display in rviz has no effect on the display of the point cloud data.
@@ -3590,11 +3595,11 @@ export LIBGL_ALWAYS_SOFTWARE=1
 rviz2
 ```
 
-#### rviz2 on Ubuntu 24 with ROS 2 jazzy crashes immediately after start. How to fix this?
+### rviz2 on Ubuntu 24 with ROS 2 jazzy crashes immediately after start. How to fix this?
 
 This can be a "wayland vs. X11 problem". Try `export QT_QPA_PLATFORM=xcb` before starting rviz2. See <https://github.com/ros-visualization/rviz/issues/1442#issuecomment-553900795> and <https://blog.martin-graesslin.com/blog/2015/07/porting-qt-applications-to-wayland/> for further information.
 
-#### The angular resolution or the scanning frequency is lower than expected. Any ideas?
+### The angular resolution or the scanning frequency is lower than expected. Any ideas?
 
 Possibly mean or median filters are activated. Use SOPAS ET to deactivate them and store this settings permanent on the device, see picture.
 
@@ -3609,11 +3614,11 @@ Mean or median filters decrease the lidar frequency. Check and configure filter 
 
 By default, filter settings are not overwritten, i.e. the filter settings stored in the lidars EEPROM apply (factory defaults resp. SOPAS ET filter settings).
 
-#### Independent of the configuration, the LMS1000 point cloud always displays 0.75 [deg] angular resolution?
+### Independent of the configuration, the LMS1000 point cloud always displays 0.75 [deg] angular resolution?
 
 Using higher resolutions the LMS1000 sends scan data interlaced. See [LMS1000 / MRS1000](#lms1000--mrs1000) for details.
 
-#### My device does not use the default IP address. What shall I do?
+### My device does not use the default IP address. What shall I do?
 
 There are two options doing this:
 
@@ -3629,7 +3634,7 @@ Temporarily: Use a command line argument in addition to the launch file argument
    hostname:=192.168.0.2
 ```
 
-#### During start the error "no answer received after 5000 ms" appears. What can I do?
+### During start the error "no answer received after 5000 ms" appears. What can I do?
 
 Full error:
 
@@ -3641,11 +3646,11 @@ In this case the driver tries to start the device in binary mode. If this is not
 The driver switches the device from ASCII mode to binary mode and then restarts communication. The messages can therefore be ignored.
 For a long-term solution, we recommend switching from ASCII to binary communication with SOPAS ET under Windows.
 
-#### How to process data with my own methods?
+### How to process data with my own methods?
 
 Search for keyword "PUBLISH_DATA:" in the code and replace the code for writing jpeg-files and CSV-files with your own source code.
 
-#### Occasionally, no scan data appear, but the lidar is still reachable (ping). What can I do?
+### Occasionally, no scan data appear, but the lidar is still reachable (ping). What can I do?
 
 This is likely to be a data capture issue. In any case it's recommend (if not already set) to use SOPAS-Binary instead of SOPAS-ASCII, because here the data rate is lower. In addition, the following measures can help to determine the source of the problems:
 
@@ -3659,11 +3664,11 @@ You can then compare the order of the timestamps of these packets to see if ther
 
 ![Wireshark screenshot](https://user-images.githubusercontent.com/33296049/124088216-01aa2280-da53-11eb-91ae-2b88b37e08eb.png)
 
-#### On Windows with ROS, cmake complains "python_d.exe not found" when running rosidl generator. How to fix this?
+### On Windows with ROS, cmake complains "python_d.exe not found" when running rosidl generator. How to fix this?
 
 Copy python.exe to python_d.exe in the python folder.
 
-#### I see curved lines on a straight wall. Why?
+### I see curved lines on a straight wall. Why?
 
 This effect occurs when the lidar has multiple planes that are tilted up or down. In this case, the laser beams of this plane do not lie on a flat plane. Rather, the beams lie on a cone. If the laser beams then hit a wall, the result is a curved course of the lidar points. If the lidar is horizontal and the wall is vertical, this is a hyperbola (see following figure):
 
@@ -3671,7 +3676,7 @@ This effect occurs when the lidar has multiple planes that are tilted up or down
 
 This image is generated using the website <https://www.intmath.com/plane-analytic-geometry/conic-sections-summary-interactive.php>.
 
-#### How should I interpret the scan rate and lidar resolution from the manual?
+### How should I interpret the scan rate and lidar resolution from the manual?
 
 The angular resolution and scan frequency is configurable in many lidars such as the LRS4000 or MRS1000. Depending on the lidar type, angular resolution and scan frequency can be set in the launch file either via the parameter "scan_cfg_list_entry" or the parameters "ang_res" and "scan_freq". Angular resolution and scan frequency are not independent of each other. If no default settings are used, the values must be selected according to the manual for the respective lidar and set in launch file.
 An increase in resolution is achieved by interlacing by a factor of N. This means that N consecutive scans are rotated by a constant angular offset. Each scan in itself still has the physically given angular resolution and frequency. By concatenating N interlaced scans, the angular resolution is increased by the factor N.
@@ -3684,7 +3689,7 @@ If you check the publishing rate of the point cloud messages of a MRS1000, you w
 
 See [LMS1000 / MRS1000](#lms1000--mrs1000) for further information.
 
-#### In Windows debug version the compiler does not stop at breakpoints. What to do?
+### In Windows debug version the compiler does not stop at breakpoints. What to do?
 
 * Use the Debug Version
 * Add `/Zi` to compiler settings
@@ -3692,13 +3697,13 @@ See [LMS1000 / MRS1000](#lms1000--mrs1000) for further information.
 
 See `https://stackoverflow.com/questions/865546/generating-symbols-in-release-binaries-with-visual-studio` for details.
 
-#### sick_scan_xd seems to drop packages, when sending msgpacks. What to do?
+### sick_scan_xd seems to drop packages, when sending msgpacks. What to do?
 
 There can be a number of reasons for dropped messages (udp or msgpacks). Besides slow network connection, there can be other pitfalls depending on the system:
 If Linux or Windows is running in a virtual machine, make sure UDP port 2115 is forwarded. See [Firewall configuration](#firewall-configuration).
 Depending on ROS 2 system settings, log messages might be buffered. To see all log messages of sick_generic_caller, terminate sick_scan_xd/sick_generic_caller (Ctrl-C or kill) and view the ROS log file by `cat ~/.ros/log/sick_scan_*.log`
 
-#### How can I convert a pcapng-file with scan data to a msgpack- or json-file?
+### How can I convert a pcapng-file with scan data to a msgpack- or json-file?
 
 Run the following steps:
 
@@ -3746,7 +3751,7 @@ popd
 
 Then paste the content of files `20220915_multiscan_msgpack_output.msgpack.hex` resp. `20210929_multiscan_token_udp.msgpack.hex` in a messagepack-to-json online-converter and save the json-output.
 
-#### Windows ROS2: AMENT_PREFIX_PATH problem
+### Windows ROS2: AMENT_PREFIX_PATH problem
 
 **Message:**  `The path 'C:\dev\ros2_humble' in AMENT_PREFIX_PATH doesn't exist`
 **Cause:** Environment still references an old Humble installation.  
@@ -3758,7 +3763,7 @@ set CMAKE_PREFIX_PATH=
 call C:\pixi_ws\ros2-windows\setup.bat
 ```
 
-#### Windows ROS2: CMAKE_PREFIX_PATH incomplete
+### Windows ROS2: CMAKE_PREFIX_PATH incomplete
 
 **Message:** `Could not find package ...` or `rclcpp not found`
 
@@ -3774,7 +3779,7 @@ echo %CMAKE_PREFIX_PATH%
 
 Ensure the output includes `C:\pixi_ws\ros2-windows`.
 
-#### Windows ROS2: Mixed ROS 2 installations
+### Windows ROS2: Mixed ROS 2 installations
 
 **Message:** Build fails or wrong include paths when mixing Humble and Jazzy.
 
@@ -3794,7 +3799,7 @@ Then source only Lyrical:
 call C:\pixi_ws\ros2-windows\setup.bat
 ```
 
-#### Windows ROS2: Header not found
+### Windows ROS2: Header not found
 
 **Message:** `fatal error: rclcpp/rclcpp.hpp: No such file or directory`  
 
@@ -3808,7 +3813,7 @@ call C:\pixi_ws\ros2-windows\setup.bat
 
 Then rebuild your workspace.
 
-#### Windows ROS2: colcon or ros2 command not found
+### Windows ROS2: colcon or ros2 command not found
 
 **Message:** `'colcon' is not recognized as an internal or external command`  
 
@@ -3820,7 +3825,7 @@ Then rebuild your workspace.
 pixi shell pixi_ros2_lyrical
 ```
 
-#### Windows ROS2: Clean build issues
+### Windows ROS2: Clean build issues
 
 **Message:** CMake or colcon cache errors.  
 
@@ -3833,7 +3838,7 @@ rmdir /s /q build install log  2>nul
 colcon build --event-handlers console_direct+
 ```
 
-#### Windows ROS2: Software PLL shows a lot of error messages
+### Windows ROS2: Software PLL shows a lot of error messages
 
 **Message:** For picoScan or multiScan the Software PLL throws a lot of error message.
 
@@ -3845,7 +3850,7 @@ colcon build --event-handlers console_direct+
         <param name="tick_to_timestamp_mode" type="int" value="2"/>
 ```
 
-#### Windows ROS2: Build fails with "C1060: compiler is out of heap space"
+### Windows ROS2: Build fails with "C1060: compiler is out of heap space"
 
 **Message:** Build of sick_scan_xd fails on Windows with errors like "fatal error C1060: compiler is out of heap space".
 
@@ -3858,14 +3863,14 @@ set CMAKE_BUILD_PARALLEL_LEVEL=1
 colcon build --executor sequential
 ```
 
-#### Windows ROS2: Pixi Cache
+### Windows ROS2: Pixi Cache
 
 **Cause:** The default ROS environment was modified. These changes persist even if you reinstall your environment.  
 **Fix:** Pixi stores installation packages in  
 `C:\Users\<username>\AppData\Local\rattler`.  
 Delete (or rename) this directory to force Pixi to download fresh packages from the internet.
 
-#### Windows ROS2: ConnectionResetError: [WinError 10054]
+### Windows ROS2: ConnectionResetError: [WinError 10054]
 
 **Cause:** If you see the following error:
 

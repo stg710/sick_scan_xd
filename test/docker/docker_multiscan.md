@@ -5,13 +5,15 @@ Step-by-step instructions for creating a new Docker test for multiScan100 LiDARs
 ## Preparation
 
 * Rebuild sick_scan_xd:
-    ```
+
+    ```sh
     . 01_clean_up.sh
     . 02_build.sh
     ```
 
 * Create the data directory for Docker test configurations, scan data, and reference data:
-    ```
+
+    ```sh
     mkdir ./src/sick_scan_xd/test/docker/data
     pushd ./src/sick_scan_xd/test/docker/data
     unzip ../data.zip "multiscan_*" "20260518_multiscan_*"
@@ -48,12 +50,12 @@ Step-by-step instructions for creating a new Docker test for multiScan100 LiDARs
     `./src/sick_scan_xd/test/docker/data/20260518_multiscan_01.json`
     exists afterwards and contains JSON data (blocks containing timestamp, port, and payload data).
 
-
 ## Generating Reference Data
 
 * Adjust the configuration in
     `./src/sick_scan_xd/test/docker/data/multiscan_compact_test01_cfg.json`:
-    ```
+
+    ```json
     "args_udp_scandata_sender": [
       "./src/sick_scan_xd/test/python/multiscan_pcap_player.py --json_filename=./src/sick_scan_xd/test/docker/data/20260518_multiscan_01.json --udp_port=-1 --repeat=1 --verbose=0 --send_rate=10"
     ],
@@ -61,7 +63,6 @@ Step-by-step instructions for creating a new Docker test for multiScan100 LiDARs
 
 * Generate reference data for subsequent Docker tests:
    `python3 ./src/sick_scan_xd/test/docker/python/sick_scan_xd_simu.py --ros=humble --save_messages_jsonfile=20260518_multiscan_01_ref.json --cfg=./src/sick_scan_xd/test/docker/data/multiscan_compact_test01_cfg.json`
-
 
    At the end, warnings will be printed (test failed). This is expected and can be ignored because the test cannot yet verify the new recording against the newly generated reference data.
 
@@ -76,13 +77,15 @@ Step-by-step instructions for creating a new Docker test for multiScan100 LiDARs
    `{ "RefLaserscanMsg": { ... }, "RefPointcloudMsg": { ... }, "RefImuMsg": { ... } }`
 
 * Copy the new reference data file into the Docker data directory:
-    ```
+
+    ```sh
     cp -f ./log/sick_scan_xd_simu/20260521_080121/20260518_multiscan_01_ref.json ./src/sick_scan_xd/test/docker/data
     ```
 
 * Adjust the configuration in
     `./src/sick_scan_xd/test/docker/data/multiscan_compact_test01_cfg.json`:
-    ```
+
+    ```json
     "info.reference_messages_jsonfile": "# Json file with reference messages. Test passed if all messages were published by sick_scan_xd. Test failed otherwise.",
     "reference_messages_jsonfile": "./src/sick_scan_xd/test/docker/data/20260518_multiscan_01_ref.json",
 
@@ -104,17 +107,18 @@ Step-by-step instructions for creating a new Docker test for multiScan100 LiDARs
 ## Test Without Docker
 
 * First verify the new test outside a Docker container:
-    ```
+
+    ```sh
     pkill -f sick
     python3 ./src/sick_scan_xd/test/docker/python/sick_scan_xd_simu.py --ros=humble --cfg=./src/sick_scan_xd/test/docker/data/multiscan_compact_test01_cfg.json
     pkill -f sick
     ```
 
-
     This is the same command as before, now using the updated configuration (including the new reference data) and without option `--save_messages_jsonfile`.
 
     At the end, the following output should appear:
-    ```
+
+    ```text
     sick_scan_xd_simu finished, messages successfully verified, TEST PASSED
     sick_scan_xd_monitor.verify_messages successful, TEST PASSED
     sick_scan_xd_simu exit status: 0, success
@@ -126,7 +130,8 @@ Step-by-step instructions for creating a new Docker test for multiScan100 LiDARs
 ## Build Docker Image
 
 * Quick Docker installation test:
-    ```
+
+    ```sh
     docker --version
     docker info
     docker run hello-world
@@ -135,7 +140,8 @@ Step-by-step instructions for creating a new Docker test for multiScan100 LiDARs
     ```
 
 * Build the Docker image with the latest sources and tests:
-    ```
+
+    ```sh
     dockerimage=sick_scan_xd/ros2_humble
     docker image ls linux_ros2_humble_develop # required to build dockerimage sick_scan_xd/ros2_humble
     dockerfile=./src/sick_scan_xd/test/docker/dockerfiles/dockerfile_linux_ros2_humble_sick_scan_xd
@@ -143,11 +149,11 @@ Step-by-step instructions for creating a new Docker test for multiScan100 LiDARs
     docker image ls ${dockerimage}
     ```
 
-
 ## Run Docker Test
 
 * Run the same test (same simulation) inside the Docker container:
-    ```
+
+    ```sh
     dockerimage=sick_scan_xd/ros2_humble
     export_folder=sick_scan_xd_simu_humble
     simu_args="--ros=humble --api=none"
@@ -162,7 +168,8 @@ Step-by-step instructions for creating a new Docker test for multiScan100 LiDARs
     ```
 
     At the end, the following output should appear again:
-    ```
+
+    ```text
     sick_scan_xd_simu finished, messages successfully verified, TEST PASSED
     sick_scan_xd_monitor.verify_messages successful, TEST PASSED
     sick_scan_xd_simu exit status: 0, success
@@ -171,7 +178,8 @@ Step-by-step instructions for creating a new Docker test for multiScan100 LiDARs
     Additionally, `$docker_exit_status` must be 0 (successful test).
 
 * If required, reports and log files can be exported from the Docker container:
-    ```
+
+    ```sh
     container_id=$(docker ps -aqf "name=$container_name")
     docker cp $container_id:/workspace/log/sick_scan_xd_simu ./log # export log files from container workspace to local folder ./log/sick_scan_xd_simu
     ```
@@ -184,21 +192,22 @@ Step-by-step instructions for creating a new Docker test for multiScan100 LiDARs
 ## FAQ
 
 * No reference data is generated:
-    * No LiDAR may be connected
-    * Terminate all sick processes before conversion: `pkill -f sick`
-    * Activate the virtual Python environment for scapy, pcapng, etc.
+  * No LiDAR may be connected
+  * Terminate all sick processes before conversion: `pkill -f sick`
+  * Activate the virtual Python environment for scapy, pcapng, etc.
 
 * Update to a new ROS version:
-    * In sources under `docker/python`, replace `"humble"` with `"humble, jazzy or lyrical"` (`ros2_supported_versions=["humble", "jazzy","lyrical"]`)
-    * Create a Docker image with jazzy installation:
-        * Replace `humble` with `jazzy` in `dockerfile_linux_ros2_humble_sick_scan_xd` and `dockerfile_linux_ros2_humble_develop` and rename accordingly
-    * For "lyrical" replace "jazzy" with "lyrical"
+  * In sources under `docker/python`, replace `"humble"` with `"humble, jazzy or lyrical"` (`ros2_supported_versions=["humble", "jazzy","lyrical"]`)
+  * Create a Docker image with jazzy installation:
+    * Replace `humble` with `jazzy` in `dockerfile_linux_ros2_humble_sick_scan_xd` and `dockerfile_linux_ros2_humble_develop` and rename accordingly
+  * For "lyrical" replace "jazzy" with "lyrical"
 
 * Test data has been updated. To update the repository, zip folder
     `./src/sick_scan_xd/test/docker/data`
     into
     `./src/sick_scan_xd/test/docker/data.zip`:
-    ```
+
+    ```sh
     pushd ./src/sick_scan_xd/test/docker/data
     zip ../data_new.zip ./*
     mv -f ../data_new.zip ../data.zip
