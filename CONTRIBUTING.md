@@ -86,7 +86,7 @@ git ls-files -z 'driver/src/*.cpp' ':!driver/src/tinyxml' ':!*msgpack11*' ':!*li
 cppcheck uses the same build folder:
 
 ```sh
-cppcheck --project=build-clang/compile_commands.json --file-filter='*/driver/src/*' -j 4 --quiet \
+cppcheck --project=build-clang/compile_commands.json --file-filter='*driver/src/*' -j 4 --quiet \
   --enable=warning,portability --max-configs=1 --inline-suppr --suppressions-list=.cppcheck-suppressions
 ```
 

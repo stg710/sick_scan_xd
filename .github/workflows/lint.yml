@@ -90,7 +90,7 @@ jobs:
         run: cmake -S . -B build -DROS_VERSION=0 -DBUILD_DEBUG_TARGET=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
       - name: Run cppcheck
         run: >
-          cppcheck --project=build/compile_commands.json --file-filter='*/driver/src/*' -j "$(nproc)" --quiet
+          cppcheck --project=build/compile_commands.json --file-filter='*driver/src/*' -j "$(nproc)" --quiet
           --enable=warning,portability --max-configs=1 --inline-suppr --suppressions-list=.cppcheck-suppressions --error-exitcode=1
   inventory:
     name: Source inventory

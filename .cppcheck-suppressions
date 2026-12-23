@@ -1,8 +1,8 @@
 // Bundled third-party code
-*:*/driver/src/tinyxml/*
-*:*/include/tinyxml/*
-*:*/msgpack11/*
-*:*/roswrap/*
+*:*driver/src/tinyxml/*
+*:*include/tinyxml/*
+*:*msgpack11/*
+*:*roswrap/*
 // float and double are IEEE 754 on all supported systems. The parsers and point clouds rely on it.
 invalidPointerCast
 memsetClassFloat
