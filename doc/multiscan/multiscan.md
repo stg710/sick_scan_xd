@@ -5,7 +5,7 @@
 | Aspect | multiScan136 | multiScan165 |
 | --- | --- | --- |
 | Vertical aperture (total) | **65°** | **42°** |
-| Vertical angle range (φ) | +22.5° (up) … −42.5° (down) | +7.5° (up) … −35° (down) |
+| Vertical angle range (DIN ISO 8855) | +22.5° (down) … −42.5° (up) | +7.5° (down) … −35° (up) |
 | Typical vertical spacing | Approx. 2.5° or 5° between layers (mode-dependent) | Approx. 2.5° or 5° between layers (mode-dependent) |
 | Horizontal resolutions / layers | 0.125° on **2 high-res layers**, plus 14 layers at 1°; interlaced options: 0.5°/0.125° for 14 layers | 0.125°, 0.25° or 0.5° for **all 16 layers**, interlaced options |
 | Extra scan mode | — | 40 Hz scan between **layer 4 and 13** (central vertical band) |
@@ -16,11 +16,11 @@
 
 - **Vertical coverage / application focus**
   - **multiScan136**
-    - Wider vertical FOV (65°), reaching +22.5° upwards.  
+    - Wider vertical FOV (65°), reaching 42.5° upwards and 22.5° downwards.  
     - Better for applications needing overhead coverage and ground detection.
   - **multiScan165**
-    - Narrower vertical FOV (42°), only up to +7.5° upwards.  
-    - Focuses its layers where mobile platforms most need detail: horizon and ground region.
+    - Narrower vertical FOV (42°), reaching 35° upwards and 7.5° downwards.  
+    - Focuses its layers on the region from the horizon upwards.
 
 - **Horizontal sampling per layer**
   - **multiScan136**
@@ -33,7 +33,7 @@
   - **multiScan165** introduces a **40 Hz** mode limited to layers 4–13 for faster reaction in the main obstacle-detection band.
   - **multiScan136** scans uniformly at 20 Hz on all layers.
 
----.\install
+---
 
 ## Elevation angle table of multiScan 136
 

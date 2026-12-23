@@ -23,6 +23,7 @@ Changed:
 * Simulation: new 3D model of the picoScan100 with a separate collision model and corrected dimensions. The previous model contained the scan field as a solid body.
 * Simulation: new URDF macro ``sick_mrs_1xxx`` with a 3D model of the MRS1000
 * Simulation: new 3D models of the TiM5xx, with a separate collision model, and of the LMS5xx. The scan plane height and the mass of the TiM5xx match the data sheet.
+* Simulation: URDF macros for all products supported by the driver. New are the 3D models and macros for TiM240, LMS1000, LMS4000, LRS4000, multiScan100 and RMS1000/RMS2000, and the macros for TiM4xx, TiM7xx and TiM7xxS. The RMS model contains no simulated radar data.
 * Simulation: the URDF files support ROS 2 only.
 * The repository is smaller: unused images, recordings of removed devices and duplicates are gone, the other images are compressed without loss.
 * Test servers and test players use the local host by default. See the options ``--host`` and ``--dst_ip``.
@@ -42,7 +43,7 @@ Build and tests:
 * Stack protection and read-only relocations on Linux
 * The native driver can be built with clang
 * Regression tests for Linux (x86-64 and ARM64) and Windows, with and without ROS 2, including malformed telegrams, AddressSanitizer and UndefinedBehaviorSanitizer
-* Test of the URDF models in Gazebo Sim
+* Test of the URDF models of all products in Gazebo Sim
 * Automated checks for Markdown, spelling, internal links and workflows, and static analysis with clang-tidy and cppcheck
 
 3.10.0 (2026-10-20)

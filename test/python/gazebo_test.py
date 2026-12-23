@@ -7,6 +7,7 @@ import json
 import math
 import os
 import pathlib
+import re
 import signal
 import subprocess
 import tempfile
@@ -16,18 +17,27 @@ import xml.etree.ElementTree as xml
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 WALL_DISTANCE = 1.5  # from the scan center to the wall in m
-SPACING = 200.0  # between two lidars in m, larger than their range
+SPACING = 400.0  # between two lidars in m, larger than their range
 TIMEOUT = 90  # seconds until the first message of a topic
 
-# Macro: (file, number of layers)
+# Macro: (file, number of layers), 0 layers for a radar, which Gazebo can't simulate
 MODELS = {
+    "sick_tim_240": ("sick_tim240.urdf.xacro", 1),
+    "sick_tim_4xx": ("sick_scan.urdf.xacro", 1),
     "sick_tim_5xx": ("sick_scan.urdf.xacro", 1),
     "sick_tim_56x": ("sick_scan.urdf.xacro", 1),
     "sick_tim_57x": ("sick_scan.urdf.xacro", 1),
+    "sick_tim_7xx": ("sick_scan.urdf.xacro", 1),
+    "sick_tim_7xxS": ("sick_scan.urdf.xacro", 1),
     "sick_lms_1xx": ("sick_lms1xx.urdf.xacro", 1),
+    "sick_lms_1xxx": ("sick_lms1xxx.urdf.xacro", 1),
+    "sick_lms_4xxx": ("sick_lms4xxx.urdf.xacro", 1),
     "sick_lms_5xx": ("sick_lms5xx.urdf.xacro", 1),
+    "sick_lrs_4xxx": ("sick_lrs4xxx.urdf.xacro", 1),
     "sick_mrs_1xxx": ("sick_mrs1xxx.urdf.xacro", 4),
+    "sick_multiscan": ("sick_multiscan.urdf.xacro", 16),
     "sick_picoscan_1xx": ("sick_picoscan_1xx.urdf.xacro", 1),
+    "sick_rms_xxxx": ("sick_rms.urdf.xacro", 0),
 }
 
 
@@ -38,12 +48,13 @@ def run(*command):
     return proc.stdout
 
 
-def load_model(folder, macro, file):
+def load_model(folder, macro, file, layers):
     """Expands the macro and returns the root of the URDF and the model converted to SDF."""
     source, urdf = folder / f"{macro}.xacro", folder / f"{macro}.urdf"
+    topic = f'ros_topic="{macro}"' if layers else ""
     source.write_text(f"""<robot xmlns:xacro="http://ros.org/wiki/xacro" name="{macro}">
         <xacro:include filename="{ROOT / 'urdf' / file}" />
-        <xacro:{macro} name="laser" ros_topic="{macro}" />
+        <xacro:{macro} name="laser" {topic} />
         </robot>""")
     text = run("xacro", source).replace("package://sick_scan_xd/", f"file://{ROOT}/")
     urdf.write_text(text)
@@ -79,8 +90,8 @@ class GazeboTest(unittest.TestCase):
             <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
             <render_engine>ogre2</render_engine></plugin>"""]
         cls.urdf = {}
-        for index, (macro, (file, _)) in enumerate(MODELS.items()):
-            cls.urdf[macro], model = load_model(path, macro, file)
+        for index, (macro, (file, layers)) in enumerate(MODELS.items()):
+            cls.urdf[macro], model = load_model(path, macro, file, layers)
             y = index * SPACING
             # A fixed lidar in front of a wall
             world.append(place(model, f"{macro}_scan", 0, y, 10, True))
@@ -114,8 +125,18 @@ class GazeboTest(unittest.TestCase):
             self.log.seek(0)
             self.fail(f"No message on {topic}, Gazebo exit code {self.gazebo.poll()}:\n{self.log.read()[-3000:]}")
 
+    def test_all_products_have_a_model(self):
+        header = (ROOT / "include/sick_scan/sick_generic_parser.h").read_text()
+        products = set(re.findall(r'#define SICK_SCANNER_\w+_NAME "(\w+)"', header))
+        self.assertTrue(products)
+        macros = set(MODELS) | {"sick_picoscan"}  # macro sick_picoscan_1xx
+        self.assertEqual(products - macros, set())
+
     def test_scans(self):
         for macro, (_, layers) in MODELS.items():
+            if layers == 0:
+                self.assertIsNone(self.urdf[macro].find(".//sensor"))
+                continue
             with self.subTest(macro):
                 scan = self.receive(f"/{macro}")
                 sensor = self.urdf[macro].find(".//sensor")
@@ -133,7 +154,8 @@ class GazeboTest(unittest.TestCase):
                 # The wall is the closest object. Shorter ranges are hits on the housing.
                 noise = 5 * float(sensor.findtext(".//noise/stddev"))
                 self.assertGreater(min(hits), WALL_DISTANCE - 0.1 - noise)
-                self.assertAlmostEqual(ranges[samples // 2], WALL_DISTANCE, delta=0.1 + noise)
+                elevation = float(sensor.findtext(".//vertical/min_angle"))  # of the first layer
+                self.assertAlmostEqual(ranges[samples // 2], WALL_DISTANCE / math.cos(elevation), delta=0.1 + noise)
 
     def test_collision_models(self):
         time.sleep(5)

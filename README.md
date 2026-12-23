@@ -64,6 +64,7 @@ Main features and characteristics:
   * [Software overview and structure](#software-overview-and-structure)
   * [Generic driver API](#generic-driver-api)
   * [Simulation and unit test](#simulation-and-unit-test)
+  * [3D models for URDF and Gazebo](#3d-models-for-urdf-and-gazebo)
   * [Timestamps and synchronization (Software PLL)](#timestamps-and-synchronization-software-pll)
   * [Coordinate transforms](#coordinate-transforms)
   * [IMU support (LRS4000 and MRS1000)](#imu-support-lrs4000-and-mrs1000)
@@ -2069,6 +2070,26 @@ Open a new terminal and run the following steps to test the API against a LMS5xx
 
 > [!NOTE]
 > The shared library ("sick_scan_xd_shared_lib.dll" on Windows resp. "libsick_scan_xd_shared_lib.so" on Linux) works standalone and does not have any ROS dependencies. The usage example [sick_scan_xd_api_test.py](test/python/sick_scan_xd_api/sick_scan_xd_api_test.py) uses ROS for visualization.
+
+### 3D models for URDF and Gazebo
+
+The folder [urdf](urdf) contains a xacro macro for each product, the folder [meshes](meshes) the 3D models. The lidar macros include a simulated lidar for Gazebo Sim (gz-sim 8 or later) with the ranges and angles of the data sheet:
+
+| **Product** | **File** | **Macro** |
+| --- | --- | --- |
+| picoScan100 | `sick_picoscan_1xx.urdf.xacro` | `sick_picoscan_1xx` |
+| multiScan100 | `sick_multiscan.urdf.xacro` | `sick_multiscan` |
+| MRS1000 | `sick_mrs1xxx.urdf.xacro` | `sick_mrs_1xxx` |
+| LMS1000 | `sick_lms1xxx.urdf.xacro` | `sick_lms_1xxx` |
+| LMS4000 | `sick_lms4xxx.urdf.xacro` | `sick_lms_4xxx` |
+| LMS5xx | `sick_lms5xx.urdf.xacro` | `sick_lms_5xx` |
+| LMS1xx | `sick_lms1xx.urdf.xacro` | `sick_lms_1xx` |
+| LRS4000 | `sick_lrs4xxx.urdf.xacro` | `sick_lrs_4xxx` |
+| RMS1000, RMS2000 | `sick_rms.urdf.xacro` | `sick_rms_xxxx` |
+| TiM240 | `sick_tim240.urdf.xacro` | `sick_tim_240` |
+| TiM4xx, TiM5xx, TiM7xx, TiM7xxS | `sick_scan.urdf.xacro` | `sick_tim_4xx`, `sick_tim_5xx`, `sick_tim_56x`, `sick_tim_57x`, `sick_tim_7xx`, `sick_tim_7xxS` |
+
+All lidar macros have the parameters `name` and `ros_topic`, `sick_rms_xxxx` has the parameter `name` only. The link to attach to the robot is `<name>_mount_link`. Gazebo has no radar sensor, therefore the RMS model contains the housing and the sensor frame, but no simulated measurements. See [example.urdf.xacro](urdf/example.urdf.xacro) for an example.
 
 ### Timestamps and synchronization (Software PLL)
 

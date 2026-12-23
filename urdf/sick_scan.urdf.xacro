@@ -28,6 +28,33 @@
       mesh="package://sick_scan_xd/meshes/sick_tim_5xx.stl" />
   </xacro:macro>
 
+  <!-- TiM4xx: 240 degree -->
+  <xacro:macro name="sick_tim_4xx" params="name ros_topic min_angle:=-2.094395 max_angle:=2.094395 gaussian_noise:=0.02 samples:=721">
+    <xacro:sick_tim name="${name}" ros_topic="${ros_topic}"
+      length="0.06" width="0.06" height="0.0858" mass="0.250" z_offset="0.0625"
+      min_angle="${min_angle}" max_angle="${max_angle}"
+      min_range="0.05" max_range="15.0" gaussian_noise="${gaussian_noise}" samples="${samples}"
+      mesh="package://sick_scan_xd/meshes/sick_tim_5xx.stl" />
+  </xacro:macro>
+
+  <!-- TiM7xx: 270 degree -->
+  <xacro:macro name="sick_tim_7xx" params="name ros_topic min_angle:=-2.357 max_angle:=2.357 gaussian_noise:=0.02 samples:=811">
+    <xacro:sick_tim name="${name}" ros_topic="${ros_topic}"
+      length="0.06" width="0.06" height="0.0858" mass="0.250" z_offset="0.0625"
+      min_angle="${min_angle}" max_angle="${max_angle}"
+      min_range="0.05" max_range="25.0" gaussian_noise="${gaussian_noise}" samples="${samples}"
+      mesh="package://sick_scan_xd/meshes/sick_tim_5xx.stl" />
+  </xacro:macro>
+
+  <!-- TiM7xxS: the housing and the measurement data correspond to the TiM7xx -->
+  <xacro:macro name="sick_tim_7xxS" params="name ros_topic min_angle:=-2.357 max_angle:=2.357 gaussian_noise:=0.02 samples:=811">
+    <xacro:sick_tim name="${name}" ros_topic="${ros_topic}"
+      length="0.06" width="0.06" height="0.0858" mass="0.250" z_offset="0.0625"
+      min_angle="${min_angle}" max_angle="${max_angle}"
+      min_range="0.05" max_range="25.0" gaussian_noise="${gaussian_noise}" samples="${samples}"
+      mesh="package://sick_scan_xd/meshes/sick_tim_5xx.stl" />
+  </xacro:macro>
+
   <xacro:macro name="sick_tim" params="name ros_topic length width height mass z_offset min_angle max_angle min_range max_range gaussian_noise samples mesh">
     <!-- z_offset: distance between base plate and laser center (= origin of mesh) -->
     <link name="${name}_mount_link">
