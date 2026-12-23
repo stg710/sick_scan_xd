@@ -215,7 +215,6 @@ namespace sick_scan_xd
   private:
     SickScanCommon *commonPtr;
     rosNodePtr nh;
-    bool emul;
   };
 
 } /* namespace sick_scan_xd */

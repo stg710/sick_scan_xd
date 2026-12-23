@@ -144,10 +144,10 @@ namespace sick_scan_xd
     void runMonitoringThreadCb(void);
 
 
-    rosNodePtr m_nh;
-    int m_timeout_millisec;
+    rosNodePtr m_nh = 0;
+    int m_timeout_millisec = 0;
     std::string m_ros_cloud_topic;
-    uint64_t m_last_msg_timestamp_nanosec; // timestamp of last received point cloud message in nanoseconds
+    uint64_t m_last_msg_timestamp_nanosec = 0; // timestamp of last received point cloud message in nanoseconds
     bool m_monitoring_thread_running;
     std::thread* m_monitoring_thread;
 

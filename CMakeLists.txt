@@ -394,7 +394,6 @@ endif()
 
     set(SICK_SCAN_LIB_SRC
         driver/src/abstract_parser.cpp
-        driver/src/binPrintf.cpp
         driver/src/binScanf.cpp
         driver/src/dataDumper.cpp
         driver/src/sick_cloud_transform.cpp

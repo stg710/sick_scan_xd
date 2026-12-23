@@ -57,7 +57,6 @@
  *  Copyright 2020 Ing.-Buero Dr. Michael Lehning
  *
  */
-#include "sick_scan/binPrintf.hpp"
 #include "sick_scan/tcp/colaa.hpp"
 #include "sick_scan/tcp/colab.hpp"
 #include "sick_scan/test_server/test_server_cola_msg.h"

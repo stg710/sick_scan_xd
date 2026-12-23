@@ -1,3 +1,4 @@
+#include <cmath>
 #include "sick_scan/sick_scan_base.h" /* Base definitions included in all header files, added by add_sick_scan_base_header.py. Do not edit this line. */
 // Time.hpp
 //
@@ -43,7 +44,7 @@ inline TimeDuration& TimeDuration::operator=(const double& seconds)
 // Time span in [ms]
 inline UINT32 TimeDuration::total_milliseconds()
 {
-	UINT32 ms = (UINT32)((m_duration * 1000.0) + 0.5);
+	UINT32 ms = (UINT32)std::llround(m_duration * 1000.0);
 	return ms;
 }
 

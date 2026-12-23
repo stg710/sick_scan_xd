@@ -41,7 +41,7 @@ Build and tests:
 * Stack protection and read-only relocations on Linux
 * The native driver can be built with clang
 * Regression tests for Linux (x86-64 and ARM64) and Windows, with and without ROS 2, including malformed telegrams, AddressSanitizer and UndefinedBehaviorSanitizer
-* Automated checks for Markdown, spelling, internal links and workflows, and static analysis with clang-tidy
+* Automated checks for Markdown, spelling, internal links and workflows, and static analysis with clang-tidy and cppcheck
 
 3.10.0 (2026-10-20)
 -------------------

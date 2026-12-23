@@ -68,7 +68,6 @@
 //#include <boost/asio/read.hpp>
 //#include <boost/asio/write.hpp>
 
-#include "sick_scan/binPrintf.hpp"
 #include "sick_scan/test_server/test_server_thread.h"
 #include "sick_scan/test_server/test_server_cola_msg.h"
 

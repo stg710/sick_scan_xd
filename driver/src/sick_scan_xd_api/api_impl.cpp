@@ -574,7 +574,11 @@ SickScanApiHandle SickScanApiCreate(int argc, char** argv)
         ROS_INFO_STREAM(versionInfo);
 
         if (argc > 0 && argv != 0 && argv[0] != 0)
+        {
+            // The constructor of ros::NodeHandle initializes the object.
+            // cppcheck-suppress uninitdata
             s_api_caller[apiHandle] = argv[0];
+        }
         return apiHandle;
     }
     catch(const std::exception& e)

@@ -78,6 +78,20 @@ jobs:
         run: >
           git ls-files -z 'driver/src/*.cpp' ':!driver/src/tinyxml' ':!driver/src/sick_scansegment_xd/msgpack11' ':!driver/src/sick_scan_lifecycle_node.cpp'
           | xargs -0 -P "$(nproc)" -n 1 clang-tidy -p build --quiet
+  cppcheck:
+    name: cppcheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - name: Install cppcheck
+        run: sudo apt-get update && sudo apt-get install -y cppcheck
+      - name: Configure
+        run: cmake -S . -B build -DROS_VERSION=0 -DBUILD_DEBUG_TARGET=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+      - name: Run cppcheck
+        run: >
+          cppcheck --project=build/compile_commands.json --file-filter='*/driver/src/*' -j "$(nproc)" --quiet
+          --enable=warning,portability --max-configs=1 --inline-suppr --suppressions-list=.cppcheck-suppressions --error-exitcode=1
   inventory:
     name: Source inventory
     runs-on: ubuntu-24.04

@@ -273,7 +273,7 @@ namespace sick_scan_xd
 
     void setReadTimeOutInMs(int timeOutInMs);
 
-    int getProtocolType(void);
+    int getProtocolType(void) const;
 
     void setProtocolType(SopasProtocol cola_dialect_id);
 

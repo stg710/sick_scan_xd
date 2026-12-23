@@ -1344,7 +1344,7 @@ namespace sick_scan_xd
   \return enum type of type SopasProtocol
   \sa setProtocolType
   */
-  int SickScanCommon::getProtocolType(void)
+  int SickScanCommon::getProtocolType(void) const
   {
     return m_protocolId;
   }

@@ -120,7 +120,7 @@ namespace sick_scansegment_xd
         double m_udp_timeout_recv_nonblocking;    // in normal mode we receive udp datagrams non-blocking with timeout to enable sync with msgpack start
         double m_udp_sender_timeout;              // if no udp packages received within some seconds, we switch to blocking udp receive
         bool m_export_udp_msg;                    // true : export binary udp and msgpack data to file (*.udp and *.msg), default: false
-        int m_scandataformat;                     // ScanDataFormat: 1 for msgpack or 2 for compact scandata, default: 1
+        int m_scandataformat = 1;                 // ScanDataFormat: 1 for msgpack or 2 for compact scandata, default: 1
 
         /*
          * Member data to run a udp receiver

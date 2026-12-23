@@ -81,7 +81,7 @@ private:
   // TCP
   Tcp m_tcp;
   std::string m_ipAddress;
-  UINT16 m_portNumber;
+  UINT16 m_portNumber = 0;
 
 protected:
   enum State

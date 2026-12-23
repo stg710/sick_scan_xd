@@ -1,0 +1,16 @@
+// Bundled third-party code
+*:*/driver/src/tinyxml/*
+*:*/include/tinyxml/*
+*:*/msgpack11/*
+*:*/roswrap/*
+// float and double are IEEE 754 on all supported systems. The parsers and point clouds rely on it.
+invalidPointerCast
+memsetClassFloat
+// Signed targets for %x and %hx convert hexadecimal telegram values to signed numbers.
+invalidScanfArgType_int
+// Objects of these classes are not copied.
+noCopyConstructor
+noOperatorEq
+duplInheritedMember
+// The constructors and destructors call the implementation of their own class.
+virtualCallInConstructor

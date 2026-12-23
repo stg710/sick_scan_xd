@@ -63,6 +63,7 @@
 #pragma warning(disable: 4267)
 #endif
 
+#include <cmath>
 #include <sick_scan/sick_ros_wrapper.h>
 
 #include <sick_scan/sick_scan_common_tcp.h>
@@ -1049,7 +1050,7 @@ namespace sick_scan_xd
                 if (token.compare(MODE1_KEYWORD) == 0)
                 {
                   int modeRaw = (int)radarFieldToInt32(fields[dataRowIdx], useBinaryProtocol); // getHexValue(fields[dataRowIdx].data);
-                  mode = (int) (convertScaledIntValue(modeRaw, keyWordScale[j], keyWordScaleOffset[j]) + 0.5);
+                  mode = (int) std::lround(convertScaledIntValue(modeRaw, keyWordScale[j], keyWordScaleOffset[j]));
                 }
                 if (token.compare(AMPL1_KEYWORD) == 0)
                 {
@@ -1108,7 +1109,7 @@ namespace sick_scan_xd
                 if (isPy)    py = scaledVal * 0.001f;  // mm -> m
                 if (isVx)    vx = scaledVal;           // m/s
                 if (isVy)    vy = scaledVal;           // m/s
-                if (isObjId) objId = static_cast<int>(rawInt * keyWordScale[j] + 0.5f); // rounded
+                if (isObjId) objId = static_cast<int>(std::lround(rawInt * keyWordScale[j])); // rounded
               }
 
               // Store parsed object into output list

@@ -83,6 +83,13 @@ git ls-files -z 'driver/src/*.cpp' ':!driver/src/tinyxml' ':!*msgpack11*' ':!*li
   | xargs -0 -P 4 -n 1 clang-tidy -p build-clang --quiet
 ```
 
+cppcheck uses the same build folder:
+
+```sh
+cppcheck --project=build-clang/compile_commands.json --file-filter='*/driver/src/*' -j 4 --quiet \
+  --enable=warning,portability --max-configs=1 --inline-suppr --suppressions-list=.cppcheck-suppressions
+```
+
 If a check reports something that is correct, add an exception with its reason to the configuration file of the tool.
 
 ## Releases

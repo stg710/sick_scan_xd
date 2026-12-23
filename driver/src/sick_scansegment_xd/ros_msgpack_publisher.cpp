@@ -23,6 +23,7 @@
  *
  *
  */
+#include <cstdint>
 #include <climits>
 #include <cmath>
 
@@ -542,41 +543,42 @@ void sick_scansegment_xd::RosMsgpackPublisher::convertPointsToCustomizedFieldsCl
 #endif
   pointcloud_msg.header.frame_id = pointcloud_cfg.frameid();
   // set pointcloud field properties
-	CustomizedPointXYZRAEI32f dummy_lidar_point;
+  CustomizedPointXYZRAEI32f dummy_lidar_point;
+  auto field_offset = [&dummy_lidar_point](const void* field) { return reinterpret_cast<uintptr_t>(field) - reinterpret_cast<uintptr_t>(&dummy_lidar_point); };
   std::vector<PointCloudFieldProperty> field_properties;
 	field_properties.reserve(12);
 	if (pointcloud_cfg.fieldEnabled("x"))
-	  field_properties.push_back(PointCloudFieldProperty("x", PointField::FLOAT32, sizeof(float), (uint8_t*)&dummy_lidar_point.x - (uint8_t*)&dummy_lidar_point));
+	  field_properties.push_back(PointCloudFieldProperty("x", PointField::FLOAT32, sizeof(float), field_offset(&dummy_lidar_point.x)));
 	if (pointcloud_cfg.fieldEnabled("y"))
-	  field_properties.push_back(PointCloudFieldProperty("y", PointField::FLOAT32, sizeof(float), (uint8_t*)&dummy_lidar_point.y - (uint8_t*)&dummy_lidar_point));
+	  field_properties.push_back(PointCloudFieldProperty("y", PointField::FLOAT32, sizeof(float), field_offset(&dummy_lidar_point.y)));
 	if (pointcloud_cfg.fieldEnabled("z"))
-	  field_properties.push_back(PointCloudFieldProperty("z", PointField::FLOAT32, sizeof(float), (uint8_t*)&dummy_lidar_point.z - (uint8_t*)&dummy_lidar_point));
+	  field_properties.push_back(PointCloudFieldProperty("z", PointField::FLOAT32, sizeof(float), field_offset(&dummy_lidar_point.z)));
 	if (pointcloud_cfg.fieldEnabled("i"))
-	  field_properties.push_back(PointCloudFieldProperty("i", PointField::FLOAT32, sizeof(float), (uint8_t*)&dummy_lidar_point.i - (uint8_t*)&dummy_lidar_point));
+	  field_properties.push_back(PointCloudFieldProperty("i", PointField::FLOAT32, sizeof(float), field_offset(&dummy_lidar_point.i)));
 	if (pointcloud_cfg.fieldEnabled("range"))
-	  field_properties.push_back(PointCloudFieldProperty("range", PointField::FLOAT32, sizeof(float), (uint8_t*)&dummy_lidar_point.range - (uint8_t*)&dummy_lidar_point));
+	  field_properties.push_back(PointCloudFieldProperty("range", PointField::FLOAT32, sizeof(float), field_offset(&dummy_lidar_point.range)));
 	if (pointcloud_cfg.fieldEnabled("azimuth"))
-	  field_properties.push_back(PointCloudFieldProperty("azimuth", PointField::FLOAT32, sizeof(float), (uint8_t*)&dummy_lidar_point.azimuth - (uint8_t*)&dummy_lidar_point));
+	  field_properties.push_back(PointCloudFieldProperty("azimuth", PointField::FLOAT32, sizeof(float), field_offset(&dummy_lidar_point.azimuth)));
 	if (pointcloud_cfg.fieldEnabled("elevation"))
-	  field_properties.push_back(PointCloudFieldProperty("elevation", PointField::FLOAT32, sizeof(float), (uint8_t*)&dummy_lidar_point.elevation - (uint8_t*)&dummy_lidar_point));
+	  field_properties.push_back(PointCloudFieldProperty("elevation", PointField::FLOAT32, sizeof(float), field_offset(&dummy_lidar_point.elevation)));
 	if (pointcloud_cfg.fieldEnabled("t"))
-	  field_properties.push_back(PointCloudFieldProperty("t", PointField::UINT32, sizeof(uint32_t), (uint8_t*)&dummy_lidar_point.time_offset_nanosec - (uint8_t*)&dummy_lidar_point));
+	  field_properties.push_back(PointCloudFieldProperty("t", PointField::UINT32, sizeof(uint32_t), field_offset(&dummy_lidar_point.time_offset_nanosec)));
 	if (pointcloud_cfg.fieldEnabled("ts"))
-	  field_properties.push_back(PointCloudFieldProperty("ts", PointField::FLOAT32, sizeof(float), (uint8_t*)&dummy_lidar_point.time_offset_sec - (uint8_t*)&dummy_lidar_point));
+	  field_properties.push_back(PointCloudFieldProperty("ts", PointField::FLOAT32, sizeof(float), field_offset(&dummy_lidar_point.time_offset_sec)));
 	if (pointcloud_cfg.fieldEnabled("lidar_sec"))
-	  field_properties.push_back(PointCloudFieldProperty("lidar_sec", PointField::UINT32, sizeof(uint32_t), (uint8_t*)&dummy_lidar_point.lidar_sec - (uint8_t*)&dummy_lidar_point));
+	  field_properties.push_back(PointCloudFieldProperty("lidar_sec", PointField::UINT32, sizeof(uint32_t), field_offset(&dummy_lidar_point.lidar_sec)));
 	if (pointcloud_cfg.fieldEnabled("lidar_nsec"))
-	  field_properties.push_back(PointCloudFieldProperty("lidar_nsec", PointField::UINT32, sizeof(uint32_t), (uint8_t*)&dummy_lidar_point.lidar_nsec - (uint8_t*)&dummy_lidar_point));
+	  field_properties.push_back(PointCloudFieldProperty("lidar_nsec", PointField::UINT32, sizeof(uint32_t), field_offset(&dummy_lidar_point.lidar_nsec)));
 	if (pointcloud_cfg.fieldEnabled("ring"))
-	  field_properties.push_back(PointCloudFieldProperty("ring", PointField::INT8, sizeof(int8_t), (uint8_t*)&dummy_lidar_point.ring - (uint8_t*)&dummy_lidar_point));
+	  field_properties.push_back(PointCloudFieldProperty("ring", PointField::INT8, sizeof(int8_t), field_offset(&dummy_lidar_point.ring)));
 	if (pointcloud_cfg.fieldEnabled("layer"))
-	  field_properties.push_back(PointCloudFieldProperty("layer", PointField::INT8, sizeof(int8_t), (uint8_t*)&dummy_lidar_point.layer - (uint8_t*)&dummy_lidar_point));
+	  field_properties.push_back(PointCloudFieldProperty("layer", PointField::INT8, sizeof(int8_t), field_offset(&dummy_lidar_point.layer)));
 	if (pointcloud_cfg.fieldEnabled("echo"))
-	  field_properties.push_back(PointCloudFieldProperty("echo", PointField::INT8, sizeof(int8_t), (uint8_t*)&dummy_lidar_point.echo - (uint8_t*)&dummy_lidar_point));
+	  field_properties.push_back(PointCloudFieldProperty("echo", PointField::INT8, sizeof(int8_t), field_offset(&dummy_lidar_point.echo)));
 	if (pointcloud_cfg.fieldEnabled("reflector"))
-	  field_properties.push_back(PointCloudFieldProperty("reflector", PointField::INT8, sizeof(int8_t), (uint8_t*)&dummy_lidar_point.reflectorbit - (uint8_t*)&dummy_lidar_point));
+	  field_properties.push_back(PointCloudFieldProperty("reflector", PointField::INT8, sizeof(int8_t), field_offset(&dummy_lidar_point.reflectorbit)));
 	if (pointcloud_cfg.fieldEnabled("infringed"))
-	  field_properties.push_back(PointCloudFieldProperty("infringed", PointField::INT8, sizeof(int8_t), (uint8_t*)&dummy_lidar_point.infringed - (uint8_t*)&dummy_lidar_point));
+	  field_properties.push_back(PointCloudFieldProperty("infringed", PointField::INT8, sizeof(int8_t), field_offset(&dummy_lidar_point.infringed)));
   int num_fields = static_cast<int>(field_properties.size());
   size_t max_number_of_points = 0;
   for (int echo_idx = 0; echo_idx < lidar_points.size(); echo_idx++)
