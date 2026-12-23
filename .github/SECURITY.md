@@ -59,8 +59,7 @@ following commands from the repository root with Python 3.10+ and
 
 ```sh
 python3 tools/source_sbom.py > sick_scan_xd.cdx.json
-grype sbom:sick_scan_xd.cdx.json -o json > grype.json
-python3 tools/check_sbom.py grype.json
+grype sbom:sick_scan_xd.cdx.json
 ```
 
 The inventory covers bundled sources, ROS manifests, CMake packages, Python
@@ -69,7 +68,4 @@ import mappings when adding libraries. Unversioned entries need a separate
 check against installed versions. Scan the deployed system or image for
 transitive packages and runtime libraries.
 
-Grype matches require review. The check recognizes two Debian TinyXML
-backports by CVE, component, version and parser checksum. Recheck the
-[Debian fixes](https://security-tracker.debian.org/tracker/source-package/tinyxml)
-before updating the checksum. The raw report retains both matches.
+Grype matches require review.

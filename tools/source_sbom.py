@@ -26,10 +26,10 @@ def inventory():
         if vendor:
             item["cpe"] = f"cpe:2.3:a:{vendor}:{name}:{version}:*:*:*:*:*:*:*"
 
-    header = (ROOT / "include/tinyxml/tinyxml.h").read_text()
-    tinyxml = ".".join(re.search(rf"TIXML_{part}_VERSION = (\d+);", header)[1]
+    header = (ROOT / "include/tinyxml2/tinyxml2.h").read_text()
+    tinyxml2 = ".".join(re.search(rf"TIXML2_{part}_VERSION = (\d+);", header)[1]
                        for part in ("MAJOR", "MINOR", "PATCH"))
-    add("bundled", "tinyxml", "driver/src/tinyxml", tinyxml, "tinyxml_project")
+    add("bundled", "tinyxml2", "driver/src/tinyxml2", tinyxml2, "tinyxml2_project")
     header = (ROOT / "test/docker/jsoncpp/include/json/version.h").read_text()
     jsoncpp = re.search(r'JSONCPP_VERSION_STRING\s+"([^"]+)"', header)[1]
     add("bundled-test", "jsoncpp", "test/docker/jsoncpp", jsoncpp, "jsoncpp_project")

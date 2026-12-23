@@ -6,10 +6,9 @@
 //#include "launchparser/launchparser.h"
 #include <sick_scan/sick_ros_wrapper.h>
 
-#include "tinystr.h"
-#include "tinyxml.h"
+#include "tinyxml2.h"
 
-class TINYXML_EXPORT_ATTR paramEntryAscii
+class paramEntryAscii
 {
 public:
   paramEntryAscii(std::string _nameVal, std::string _typeVal, std::string _valueVal)
@@ -21,12 +20,12 @@ public:
     minMaxGiven = false;
   };
 
-  void setPointerToXmlNode(TiXmlElement *paramEntryPtr)
+  void setPointerToXmlNode(tinyxml2::XMLElement *paramEntryPtr)
   {
     this->nodePtr = paramEntryPtr;
   }
 
-  TiXmlElement * getPointerToXmlNode(void)
+  tinyxml2::XMLElement * getPointerToXmlNode(void)
   {
     return( this->nodePtr);
   }
@@ -102,7 +101,7 @@ private:
   bool minMaxGiven;
   int errorCode;
   std::string errorMsg;
-  TiXmlElement *nodePtr;
+  tinyxml2::XMLElement *nodePtr;
 };
 
 
@@ -116,15 +115,15 @@ void sudokill(pid_t tokill)
 }
 #endif
 
-std::vector<paramEntryAscii> getParamList(TiXmlNode *paramList)
+std::vector<paramEntryAscii> getParamList(tinyxml2::XMLNode *paramList)
 {
   std::vector<paramEntryAscii> tmpList;
 
 
-  TiXmlNode *paramEntryNode = paramList->FirstChild("param"); // first child
+  tinyxml2::XMLNode *paramEntryNode = paramList->FirstChildElement("param"); // first child
   while (paramEntryNode)
   {
-    TiXmlElement *paramEntry = paramEntryNode->ToElement();
+    tinyxml2::XMLElement *paramEntry = paramEntryNode->ToElement();
     std::string nameVal = "";
     std::string typeVal = "";
     std::string valueVal = "";
@@ -145,17 +144,9 @@ std::vector<paramEntryAscii> getParamList(TiXmlNode *paramList)
     {
       searchAttributes = false;
     }
-    if (paramEntryNode->Type() == TiXmlNode::TINYXML_ELEMENT)
-    {
-      // expected value
-    }
-    else
-    {
-      searchAttributes = false;
-    }
     if (searchAttributes && paramEntry)
     {
-      for (TiXmlAttribute* node = paramEntry->FirstAttribute(); node; node = node->Next())
+      for (const tinyxml2::XMLAttribute* node = paramEntry->FirstAttribute(); node; node = node->Next())
       {
         const char *tag = node->Name();
         const char *val = node->Value();
@@ -183,11 +174,6 @@ std::vector<paramEntryAscii> getParamList(TiXmlNode *paramList)
           maxValFnd = true;
           maxValueVal = val;
         }
-        if (node == paramEntry->LastAttribute())
-        {
-
-          break;
-        }
       }
 
       paramEntryAscii tmpEntry(nameVal, typeVal, valueVal);
@@ -212,22 +198,22 @@ bool LaunchParser::parseFile(std::string launchFileFullName, std::vector<std::st
 {
   bool ret = false;
   ROS_INFO_STREAM("Try loading launchfile : " << launchFileFullName);
-  TiXmlDocument doc;
+  tinyxml2::XMLDocument doc;
   doc.LoadFile(launchFileFullName.c_str());
 
   if (doc.Error() == true)
   {
-    ROS_ERROR_STREAM("## ERROR parsing launch file " << doc.ErrorDesc() << "\nRow: " << doc.ErrorRow() << "\nCol: " << doc.ErrorCol() << "");
+    ROS_ERROR_STREAM("## ERROR parsing launch file " << doc.ErrorStr());
     return(ret);
   }
-  TiXmlNode *node = doc.FirstChild("launch");
+  tinyxml2::XMLNode *node = doc.FirstChildElement("launch");
   if (node != NULL)
   {
     std::map<std::string, std::string> default_args;
-    TiXmlNode *arg_node = node->FirstChild("arg");
+    tinyxml2::XMLNode *arg_node = node->FirstChildElement("arg");
     while(arg_node)
     {
-      TiXmlElement *arg_element = arg_node->ToElement();
+      tinyxml2::XMLElement *arg_element = arg_node->ToElement();
       if(arg_element && strcmp(arg_node->Value(), "arg") == 0)
       {
         // parse default arguments, f.e. <arg name="hostname" default="192.168.0.1"/>
@@ -245,10 +231,10 @@ bool LaunchParser::parseFile(std::string launchFileFullName, std::vector<std::st
 
     // Parse optional group for param "scanner_type"
     bool node_with_scanner_type_found = false;
-    TiXmlNode * group_node = node->FirstChild("group");
+    tinyxml2::XMLNode * group_node = node->FirstChildElement("group");
     if (group_node)
     {
-      group_node = group_node->FirstChild("node");
+      group_node = group_node->FirstChildElement("node");
       if (group_node)
       {
         std::vector<paramEntryAscii> paramOrgList = getParamList(group_node);
@@ -266,7 +252,7 @@ bool LaunchParser::parseFile(std::string launchFileFullName, std::vector<std::st
     }
     if (!node_with_scanner_type_found)
     {
-      node = node->FirstChild("node");
+      node = node->FirstChildElement("node");
     }
     if (node == NULL)
     {

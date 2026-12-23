@@ -36,7 +36,7 @@ if __name__ == '__main__':
     exclude_string = "#include \"sick_scan/sick_scan_base.h\"" # keep file untouched, if it starts with <exclude_string>
     additional_line = "#include \"sick_scan/sick_scan_base.h\" /* Base definitions included in all header files, added by add_sick_scan_base_header.py. Do not edit this line. */\n" # add this line at the beginning of all files
 
-    header_files = scandirectory(folder, [".h", ".hpp"], ["sick_scan_base.h", "sick_scan_api.h"])
+    header_files = scandirectory(folder, [".h", ".hpp"], ["sick_scan_base.h", "sick_scan_api.h", "tinyxml2.h"])
     for file in header_files:
         content = ""
         with open(file, "r") as f:

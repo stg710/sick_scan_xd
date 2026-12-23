@@ -85,7 +85,7 @@ For static analysis, configure a build folder with clang and run clang-tidy:
 ```sh
 cmake -S . -B build-clang -DROS_VERSION=0 -DBUILD_DEBUG_TARGET=OFF \
   -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-git ls-files -z 'driver/src/*.cpp' ':!driver/src/tinyxml' ':!*msgpack11*' ':!*lifecycle_node*' \
+git ls-files -z 'driver/src/*.cpp' ':!driver/src/tinyxml2' ':!*msgpack11*' ':!*lifecycle_node*' \
   | xargs -0 -P 4 -n 1 clang-tidy -p build-clang --quiet
 ```
 

@@ -74,9 +74,9 @@ jobs:
           cmake -S . -B build -DROS_VERSION=0 -DBUILD_DEBUG_TARGET=OFF
           -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
       - name: Run clang-tidy
-        # Excluded: bundled TinyXML and msgpack11, and the lifecycle node, which needs ROS 2.
+        # Excluded: bundled TinyXML-2 and msgpack11, and the lifecycle node, which needs ROS 2.
         run: >
-          git ls-files -z 'driver/src/*.cpp' ':!driver/src/tinyxml' ':!driver/src/sick_scansegment_xd/msgpack11' ':!driver/src/sick_scan_lifecycle_node.cpp'
+          git ls-files -z 'driver/src/*.cpp' ':!driver/src/tinyxml2' ':!driver/src/sick_scansegment_xd/msgpack11' ':!driver/src/sick_scan_lifecycle_node.cpp'
           | xargs -0 -P "$(nproc)" -n 1 clang-tidy -p build --quiet
   cppcheck:
     name: cppcheck

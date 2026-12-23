@@ -1,6 +1,6 @@
 // Bundled third-party code
-*:*driver/src/tinyxml/*
-*:*include/tinyxml/*
+*:*driver/src/tinyxml2/*
+*:*include/tinyxml2/*
 *:*msgpack11/*
 *:*roswrap/*
 // float and double are IEEE 754 on all supported systems. The parsers and point clouds rely on it.
