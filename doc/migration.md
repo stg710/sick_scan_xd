@@ -1,6 +1,6 @@
-# Migrating to the reduced driver
+# Migrating to version 4
 
-This branch breaks source and binary compatibility for device-specific clients. For rollback, retain the previous binary, launch configuration and matching API bindings together. The [pre-change fork revision](https://github.com/stg710/sick_scan_xd/tree/130e703bd96595b68395f35e8ff5ab3b16d3f09f) records the old interfaces.
+Version 4.0.0 breaks source and binary compatibility for device-specific clients. For a rollback, keep the binary, the launch configuration and the matching API bindings of the previous version together. Version 3.10.0 is the last version with the old interfaces.
 
 ## Device and application changes
 
@@ -54,4 +54,4 @@ for model in mrs1xxx lrs4xxx tim7xx; do
 done
 ```
 
-The tests use local SOPAS replays. For deployments, also check timestamps, coordinate frames, field services and shutdown on the actual device. See the [validation report](retirement-report.md) for coverage and outstanding tests.
+The tests use local SOPAS replays. For deployments, also check timestamps, coordinate frames, field services and shutdown on the actual device.

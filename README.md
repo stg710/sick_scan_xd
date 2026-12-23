@@ -88,10 +88,10 @@ Main features and characteristics:
 
 ## Repository organization
 
-This fork targets native builds and ROS 2. See the [migration guide](doc/migration.md) before upgrading an existing deployment.
+Version 4 supports native builds and ROS 2. See the [migration guide](doc/migration.md) before upgrading an existing deployment.
 
 ```sh
-git clone https://github.com/stg710/sick_scan_xd.git
+git clone https://github.com/SICKAG/sick_scan_xd.git
 ```
 
 ## Supported SICK devices
@@ -217,7 +217,7 @@ To build or install sick_scan_xd on Linux with ROS 2, you can build sick_scan_xd
 
 #### ROS 2: Install prebuilt binaries
 
-> Distribution packages contain upstream releases. Build this branch from source to use the changes described in the migration guide.
+> The packages of a ROS distribution can be older than this version. Build from source to use the changes described in the migration guide.
 
 Run the following steps to install sick_scan_xd on Linux with ROS 2 humble:
 
@@ -242,12 +242,12 @@ Run the following steps to build sick_scan_xd on Linux with ROS 2:
    cd ./sick_scan_ws
    ```
 
-2. Clone this branch:
+2. Clone the repository:
 
    ```sh
    mkdir ./src
    pushd ./src
-   git clone https://github.com/stg710/sick_scan_xd.git
+   git clone https://github.com/SICKAG/sick_scan_xd.git
    popd
    ```
 
@@ -491,7 +491,7 @@ cd src
 ##### 5.2 Clone repositories
 
 ```bat
-git clone https://github.com/stg710/sick_scan_xd.git
+git clone https://github.com/SICKAG/sick_scan_xd.git
 ```
 
 ##### 5.3 Verify environment
@@ -643,10 +643,10 @@ Run the following steps to build sick_scan_xd on Linux (no ROS required):
    cd ./sick_scan_ws
    ```
 
-2. Clone this branch:
+2. Clone the repository:
 
    ```sh
-   git clone https://github.com/stg710/sick_scan_xd.git
+   git clone https://github.com/SICKAG/sick_scan_xd.git
    ```
 
 3. Build sick_generic_caller and libsick_scan_xd_shared_lib.so:
@@ -690,10 +690,10 @@ To install sick_scan_xd on Windows, follow the steps below:
    cd sick_scan_ws
    ```
 
-3. Clone this branch:
+3. Clone the repository:
 
    ```sh
-   git clone https://github.com/stg710/sick_scan_xd.git
+   git clone https://github.com/SICKAG/sick_scan_xd.git
    ```
 
 4. Build sick_generic_caller and sick_scan_xd_shared_lib.dll with cmake and Visual Studio 2019 or Visual Studio 2022:
@@ -1301,11 +1301,11 @@ ros2 service call /GetContaminationData sick_scan_xd/srv/GetContaminationDataSrv
 
 This example "ros2_example_application" contains a tiny ROS 2 example. It shows how to use sick_scan_xd messages and services in a ROS 2 application on Linux. Run the following steps to build sick_scan_xd:
 
-1. Clone this branch parallel to your application folder. For this example we assume that a folder `workspace/src` exists, including a ROS 2 application that will use sick_scan_xd services and messages.
+1. Clone the repository parallel to your application folder. For this example we assume that a folder `workspace/src` exists, including a ROS 2 application that will use sick_scan_xd services and messages.
 
    ```sh
    pushd ./workspace/src
-   git clone https://github.com/stg710/sick_scan_xd.git
+   git clone https://github.com/SICKAG/sick_scan_xd.git
    popd
    ```
 
@@ -1612,7 +1612,7 @@ Run the following commands to build the shared library `libsick_scan_xd_shared_l
 
 ```sh
 # Clone repository sick_scan_xd
-git clone https://github.com/stg710/sick_scan_xd.git
+git clone https://github.com/SICKAG/sick_scan_xd.git
 # Build libsick_scan_xd_shared_lib.so
 mkdir -p ./build
 mkdir -p ./sick_scan_xd/build
@@ -1637,7 +1637,7 @@ Run the following commands to build the shared library `sick_scan_xd_shared_lib.
 
 ```sh
 # Clone repository sick_scan_xd
-git clone https://github.com/stg710/sick_scan_xd.git
+git clone https://github.com/SICKAG/sick_scan_xd.git
 # Build libraries sick_scan_xd_shared_lib.dll
 call "%ProgramFiles(x86)%\Microsoft Visual Studio\2019\Community\Common7\Tools\VsDevCmd.bat" -arch=amd64 -host_arch=amd64
 set _os=x64
@@ -2547,7 +2547,7 @@ Run the following steps to build rtabmap and sick_scan_xd on ROS 2:
     ```sh
         pushd src
         git clone --branch ros2 https://github.com/introlab/rtabmap_ros.git rtabmap_ros
-        git clone https://github.com/stg710/sick_scan_xd.git
+        git clone https://github.com/SICKAG/sick_scan_xd.git
         popd
         rosdep update && rosdep install --from-paths src --ignore-src -r -y
         rm -rf ./build ./devel ./install ./build_isolated ./devel_isolated ./install_isolated ./log
@@ -3160,7 +3160,7 @@ radarMsg_.objects[i].bounding_box_size.z = 1.7;
 for (int ii = 0; ii < 6; ii++)
 {
    int mainDiagOffset = ii * 6 + ii;  // build eye-matrix
-   radarMsg_.objects[i].object_box_center.covariance[mainDiagOffset] = 1.0;  // it is a little bit hacky ...
+   radarMsg_.objects[i].object_box_center.covariance[mainDiagOffset] = 1.0;  // fixed variance, not provided by the radar
    radarMsg_.objects[i].velocity.covariance[mainDiagOffset] = 1.0;
 }
 radarMsg_.objects[i].object_box_center.pose = radarMsg_.objects[i].bounding_box_center;
@@ -3253,7 +3253,7 @@ In the following, the individual tokens are numbered one after another and their
 StatusBlock
 ===========
   7: BCC            uiTelegramCount
-  8: DC0C           uiCycleCount (or uiScanCount???)
+  8: DC0C           uiCycleCount
   9: 730E9D16       udiSystemCountScan
  10: 730EA06D       udiSystemCountTransmit
  11: 0              xbInputs (Bit 0.0 .. 0.7)
@@ -3379,7 +3379,7 @@ Pointcloud callbacks defined in the [API](#generic-driver-api) are called the sa
 #### RMS1000 and LMS1000
 
 This tutorial shows how to combine a RMS1000 radar with a LMS1000 lidar.
-To demonstrate the lidar/radar combination, a RMS1000 and a LMS1000 device were put into operation. The sick_scan_xd driver and rviz were started on Linux. Bagfiles have been recorded to demonstrate the required transform (rms_1xxx_lms_1xx_movement_off.bag and rms_1xxx_lms_1xx_movement_on.bag).
+To demonstrate the lidar/radar combination, a RMS1000 and a LMS1000 device were put into operation. The sick_scan_xd driver and rviz were started on Linux.
 Run the following steps:
 
 1. Connect RMS1000 and LMS1000 and start sick_scan_xd with launch files sick_lms_1xxx.launch and sick_rms_xxxx.launch:
@@ -3394,7 +3394,7 @@ Run the following steps:
 
    ![rms_1xxx_lms_1xx_combi_screenshot01.png](doc/combination_rms_1xxx_lms_1xx/rms_1xxx_lms_1xx_combi_screenshot01.png)
 
-   Note that each sensor has its own frame id and coordinate system. The RMS1000uses the frame id "radar", the LMS1000 uses the frame id "cloud". To combine both sensor, we have to transform the radar frame and coordinates to the lidar frame and coordinates.
+   Note that each sensor has its own frame id and coordinate system. The RMS1000 uses the frame id "radar", the LMS1000 uses the frame id "cloud". To combine both sensor, we have to transform the radar frame and coordinates to the lidar frame and coordinates.
    Radar targets have multiple echos due to reflection.
 
 2. Start a ROS static_transform_publisher to convert radar frames (frame id `/radar`) to lidar frames (frame id `/cloud`):
@@ -3406,9 +3406,6 @@ Run the following steps:
    Using this transform, rviz displays both the radar and lidar pointcloud:
 
    ![rms_1xxx_lms_1xx_combi.png](doc/combination_rms_1xxx_lms_1xx/rms_1xxx_lms_1xx_combi.png)
-
-> [!NOTE]
-> If you use this example with a playback of bagfiles (e.g. `ros2 bag play --loop ./rms_1xxx_lms_1xx_movement_off.bag`), you might encounter errors due to different timestamps (the recorded timestamps in the bagfiles are different from the timestamps by the static_transform_publisher).
 
 Alternatively, the radar frame id and an optional transform can be configured in the radar launch file (parameter "frame_id" and "add_transform_xyz_rpy").
 
@@ -3586,7 +3583,7 @@ Check in the launch file that the intensity flag is set to True.
 
 ### rviz shows a grey point cloud and the size of points can not be adjusted. What can I do?
 
-Probably in this case you are running Linux in a virtual machine. In this case, OpenGL may not work correctly in the VM. rviz then chooses a kind of "fallback solution" and deactivates the colors.
+This typically happens if Linux runs in a virtual machine and OpenGL is not fully supported there. rviz then uses a fallback and deactivates the colors.
 Also, changing the "Size" and "Style" display in rviz has no effect on the display of the point cloud data.
 The problem can be avoided by starting rviz with the following sequence:
 

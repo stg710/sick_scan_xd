@@ -2,30 +2,46 @@
 Changelog for package sick_scan_xd
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
-* Remove LD-LRS, LD-OEM, LD-MRS, NAV2xx, NAV3xx and MRS6124 drivers and their dedicated interfaces.
-* Retire ROS 1 and obsolete platform targets. See doc/migration.md for breaking changes.
-* Bound SOPAS token parsing and replace fixed location-name buffers.
-* multiScan/picoScan: accept scan and IMU UDP datagrams only from the lidar's address by default. New parameter ``udp_accept_any_sender`` restores the previous behavior. See doc/migration.md.
-* Validate frame lengths, channel layouts and element counts in SOPAS, LMDscandata, msgpack and compact scan data before use. Bound the receive queue and the point cloud collector.
-* Replace ``gethostbyname`` with ``getaddrinfo``. Fix a dangling exit-code pointer in the API and lifecycle startup.
-* CI: add an ASan/UBSan regression job and pin ``actions/checkout`` by commit.
-* Fix unaligned reads in the compact scan data parser.
-* Tests: parse SICK's ScanSegmentAPI sample segments, replay recorded multiScan/picoScan UDP data and the samples through the driver, and check the UDP sender filter. The test UDP players send to 127.0.0.1 by default.
-* CI: run the native regression on Windows and for pull requests into any branch. ``sick_generic_caller`` stops cleanly on Ctrl+Break on Windows.
-* ROS 2: fix a crash at shutdown (static callback registries, the diagnostic updater and the IMU parser kept the node alive until after ``rclcpp::shutdown()``; the node is now destroyed before shutdown) and use-after-frees in the diagnostic updater and the IMU parser after a scanner reconnect. Wait one second between failed connection attempts.
-* ROS 2 on Windows: fix a crash at shutdown with diagnostic_updater builds that export all symbols but construct the updater inline (e.g. Humble from RoboStack). The updater is now destroyed without a virtual call.
-* Build: remove characters from the git commit subject that broke the compiler command line (e.g. ``;``).
-* Tests and CI: ROS 2 smoke tests (LMS1xx replay, multiScan SICK samples and recording with IMU, clean shutdown) on Linux, and a ROS 2 build and test job on Windows for Humble, Jazzy and Lyrical (RoboStack).
-* Validate field configurations, IMU, radar, device state and ASCII scan data telegrams before use. Reject invalid IP addresses and ports.
-* Fix the z component of radar velocities in the API and the column index of partial point clouds. A frequency of 0 gives a scan time of 0.
-* Hide password hashes in the log. Request a UDP receive buffer of 1 MiB for multiScan/picoScan.
-* Remove unused network code (``SopasBase`` and most of ``sick_scan_common_nw``) and the radar file simulation.
-* Build: stack protection and read-only relocations on Linux. The native driver can be built with clang.
-* Tests: run all parsers with malformed telegrams. The test servers listen on 127.0.0.1 by default, see ``--host``.
-* CI: show each check as a job of its own. Check Markdown, spelling, internal links, YAML and workflows. Add clang-tidy, CodeQL and an ARM64 build.
-* Review all comments, translate German ones and remove outdated ones.
+4.0.0 (2026-12-23)
+------------------
+Version 4.0.0 is a major release with breaking changes. See doc/migration.md before upgrading.
+
+Removed:
+
+* Support for LD-LRS, LD-OEM, LD-MRS, NAV2xx, NAV3xx and MRS6124, including their launch files, messages and API functions
+* Support for ROS 1 and for ROS 2 distributions other than Humble, Jazzy and Lyrical
+* The radar file simulation and unused network code
+* The URDF macro ``sick_tim_1xxx``, which did not match any product, and three unused meshes
+
+Changed:
+
+* multiScan/picoScan: scan and IMU data are accepted only from the IP address of the lidar. The new parameter ``udp_accept_any_sender`` restores the previous behavior.
+* multiScan/picoScan: the driver requests a UDP receive buffer of 1 MiB.
+* Launch files with an invalid IP address, an invalid port or an unknown scanner type are rejected with an error message.
+* The driver waits one second between failed connection attempts.
+* Password hashes are no longer written to the log.
+* Simulation: new 3D model of the picoScan100 with a separate collision model and corrected dimensions. The previous model contained the scan field as a solid body.
+* Simulation: new URDF macro ``sick_mrs_1xxx`` with a 3D model of the MRS1000
+* Simulation: new 3D models of the TiM5xx, with a separate collision model, and of the LMS5xx. The scan plane height and the mass of the TiM5xx match the data sheet.
+* Simulation: the URDF files support ROS 2 only.
+* The repository is smaller: unused images, recordings of removed devices and duplicates are gone, the other images are compressed without loss.
+* Test servers and test players use the local host by default. See the options ``--host`` and ``--dst_ip``.
+
+Fixed:
+
+* Lengths, counts and layouts are validated in all received telegrams (SOPAS, LMDscandata, msgpack, compact format, field monitoring, IMU, radar and device state)
+* Crashes at shutdown and after a reconnect with ROS 2 on Linux and Windows
+* ``sick_generic_caller`` stops cleanly on Ctrl+C on Linux and Ctrl+Break on Windows
+* The z component of radar velocities in the API and the column index of partial point clouds
+* Unaligned memory access in the compact format parser
+* Build errors caused by special characters in the subject of the latest git commit
+
+Build and tests:
+
+* Stack protection and read-only relocations on Linux
+* The native driver can be built with clang
+* Regression tests for Linux (x86-64 and ARM64) and Windows, with and without ROS 2, including malformed telegrams, AddressSanitizer and UndefinedBehaviorSanitizer
+* Automated checks for Markdown, spelling, internal links and workflows, and static analysis with clang-tidy
 
 3.10.0 (2026-10-20)
 -------------------
@@ -172,7 +188,7 @@ Forthcoming
   * add: Official ARM64 support
   * add: ROS module name consistency
   * add: Service for requesting contamination detection information
-  * add: Improvements from customer tickets and documentation enhancements
+  * add: Improvements based on user feedback and documentation enhancements
 * Contributors: Manuel Aiple
 
 2.10.2 (2023-09-01)
