@@ -88,21 +88,21 @@ On ROS 2 you can launch sick_generic_caller by python launch files, too. Use
 ros2 launch sick_scan_xd <name>.launch.py <param>:=<value>
 ```
 
-E.g. for LMS5xx: `ros2 launch sick_scan_xd sick_lms_5xx.launch.py hostname:=192.168.0.1`. The launch.py-files on ROS 2 passes the corresponding launch file to the driver: [sick_lms_5xx.launch.py](../launch/sick_lms_5xx.launch.py) gives an example for LMS5xx. Parameter can be overwritten:
+E.g. for picoScan150: `ros2 launch sick_scan_xd sick_picoscan.launch.py hostname:=192.168.0.1 udp_receiver_ip:=192.168.0.100`. The launch.py-files on ROS 2 passes the corresponding launch file to the driver: [sick_picoscan.launch.py](../launch/sick_picoscan.launch.py) gives an example for picoScan150. Parameter can be overwritten:
 
-* either by command line, e.g. `ros2 launch sick_scan_xd sick_lms_5xx.launch.py hostname:=192.168.0.1`,
-* or by passing additional arguments in the launch.py-file, e.g. `node = Node(package='sick_scan_xd', executable='sick_generic_caller', arguments=[launch_file_path, 'hostname:=192.168.0.1'])`
+* either by command line, e.g. `ros2 launch sick_scan_xd sick_picoscan.launch.py hostname:=192.168.0.1 udp_receiver_ip:=192.168.0.100`,
+* or by passing additional arguments in the launch.py-file, e.g. `node = Node(package='sick_scan_xd', executable='sick_generic_caller', arguments=[launch_file_path, 'hostname:=192.168.0.1', 'udp_receiver_ip:=192.168.0.100'])`
 
 ## Starting device with specific IP address
 
 To start the device with a specific IP address, option `hostname:=<ip-address>` can be used.
-The hostname is the IP address of the device, e.g.
+The hostname is the IP address of the device, e.g. for a picoScan150 with the IP address `192.168.0.71`:
 
 ```sh
-sick_generic_caller sick_lms_5xx.launch hostname:=192.168.0.71                         # Linux native
-ros2 run sick_scan_xd sick_generic_caller sick_lms_5xx.launch hostname:=192.168.0.71   # Linux ROS 2
-sick_generic_caller sick_lms_5xx.launch hostname:=192.168.0.71                         # Windows native
-ros2 run sick_scan_xd sick_generic_caller sick_lms_5xx.launch hostname:=192.168.0.71   # Windows ROS 2
+sick_generic_caller sick_picoscan.launch hostname:=192.168.0.71 udp_receiver_ip:=192.168.0.100                         # Linux native
+ros2 run sick_scan_xd sick_generic_caller sick_picoscan.launch hostname:=192.168.0.71 udp_receiver_ip:=192.168.0.100   # Linux ROS 2
+sick_generic_caller sick_picoscan.launch hostname:=192.168.0.71 udp_receiver_ip:=192.168.0.100                         # Windows native
+ros2 run sick_scan_xd sick_generic_caller sick_picoscan.launch hostname:=192.168.0.71 udp_receiver_ip:=192.168.0.100   # Windows ROS 2
 ```
 
 ## Start multiple devices / nodes
@@ -181,7 +181,7 @@ Lifecycle support is **optional** and **opt-in**. The driver defaults to standar
 
 ```bash
 # Standard autostart mode - scanner starts immediately
-ros2 launch sick_scan_xd sick_tim_7xx.launch.py
+ros2 launch sick_scan_xd sick_picoscan.launch.py hostname:=192.168.0.1 udp_receiver_ip:=192.168.0.100
 ```
 
 The scanner automatically initializes, connects, and starts publishing data.
@@ -190,7 +190,7 @@ The scanner automatically initializes, connects, and starts publishing data.
 
 ```bash
 # Lifecycle mode - scanner waits for state transitions
-ros2 launch sick_scan_xd sick_tim_7xx.launch.py lifecycle_managed_node:=true
+ros2 launch sick_scan_xd sick_picoscan.launch.py hostname:=192.168.0.1 udp_receiver_ip:=192.168.0.100 lifecycle_managed_node:=true
 ```
 
 The scanner starts in the **Unconfigured** state and waits for lifecycle commands.
@@ -264,7 +264,7 @@ Additional transitions:
 The simplest way is to pass the argument when launching:
 
 ```bash
-ros2 launch sick_scan_xd sick_tim_7xx.launch.py lifecycle_managed_node:=true
+ros2 launch sick_scan_xd sick_picoscan.launch.py hostname:=192.168.0.1 udp_receiver_ip:=192.168.0.100 lifecycle_managed_node:=true
 ```
 
 This works with **any existing launch file** without modification.
@@ -272,17 +272,14 @@ This works with **any existing launch file** without modification.
 Examples with Different Lidars
 
 ```bash
-# TiM7xx
-ros2 launch sick_scan_xd sick_tim_7xx.launch.py lifecycle_managed_node:=true
-
-# LMS1xx
-ros2 launch sick_scan_xd sick_lms_1xx.launch.py lifecycle_managed_node:=true
+# picoScan100
+ros2 launch sick_scan_xd sick_picoscan.launch.py hostname:=192.168.0.1 udp_receiver_ip:=192.168.0.100 lifecycle_managed_node:=true
 
 # multiScan100
-ros2 launch sick_scan_xd sick_multiscan.launch.py lifecycle_managed_node:=true
+ros2 launch sick_scan_xd sick_multiscan.launch.py hostname:=192.168.0.1 udp_receiver_ip:=192.168.0.100 lifecycle_managed_node:=true
 
-# picoScan100
-ros2 launch sick_scan_xd sick_picoscan.launch.py lifecycle_managed_node:=true
+# LMS5xx
+ros2 launch sick_scan_xd sick_lms_5xx.launch.py hostname:=192.168.0.1 lifecycle_managed_node:=true
 ```
 
 ### State Transitions

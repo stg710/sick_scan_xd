@@ -66,18 +66,14 @@ All products are supported on Linux and Windows.
 
 2. Connect the device and check the network connection with `ping <device-ip-address>`. The default address is `192.168.0.1`, see [Starting with a new SICK device](doc/usage.md#starting-with-a-new-sick-device).
 
-3. Start the driver with the launch file of the device, on ROS 2 for example:
+3. Start the driver, for example for a picoScan150 on Linux with ROS 2:
 
    ```sh
    source ./install/setup.bash
-   ros2 launch sick_scan_xd sick_lms_5xx.launch.py hostname:=192.168.0.1
-   ```
-
-   The picoScan100 and the multiScan100 send their data to the address `udp_receiver_ip`, the IP address of the computer running the driver:
-
-   ```sh
    ros2 launch sick_scan_xd sick_picoscan.launch.py hostname:=192.168.0.1 udp_receiver_ip:=192.168.0.100
    ```
+
+   `hostname` is the IP address of the device. `udp_receiver_ip` is the IP address of the computer running the driver, only the picoScan100 and the multiScan100 require it. For other devices, use the launch file from the table above.
 
    See [First start](doc/installation.md#first-start) for the commands on Windows and without ROS.
 
