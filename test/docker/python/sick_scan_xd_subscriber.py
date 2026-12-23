@@ -417,7 +417,7 @@ class SickScanXdMonitor():
                     continue # laserscan messages are not exported via API, i.e. verify laserscan messages only under ROS
                 for topic in reference_messages[msg_type].keys():
                     if self.ros_version == "none" and topic == "/cloud_all_fields_fullframe":
-                        continue # only polar and cartesian pointcloud messages are exported via API # TODO: exclude topics from config
+                        continue # only polar and cartesian pointcloud messages are exported via API
                     for ref_msg_idx, ref_msg in enumerate(reference_messages[msg_type][topic]):
                         if topic not in received_messages[msg_type] or not self.find_message(ref_msg, received_messages[msg_type][topic], converter[msg_type]):
                             ref_msg_frame_id = ref_msg["frame_id"]

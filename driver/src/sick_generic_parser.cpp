@@ -1057,7 +1057,6 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
   int SickGenericParser::parse_datagram(char *datagram, size_t datagram_length, SickScanConfig &config,
                                         ros_sensor_msgs::LaserScan &msg, int &numEchos, int &echoMask)
   {
-    // echoMask introduced to get a workaround for cfg bug using MRS1104
     bool dumpData = false;
     int verboseLevel = 0; // for low level debugging only
 
@@ -1231,12 +1230,7 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
     // 20: Measured data contents (DIST1)
 
     // 21: Scaling factor (3F800000)
-    // ignored for now (is always 1.0):
-    //      unsigned int scaling_factor_int = -1;
-    //      sscanf(fields[21], "%x", &scaling_factor_int);
-    //
-    //      float scaling_factor = reinterpret_cast<float&>(scaling_factor_int);
-    //      // ROS_DEBUG("hex: %s, scaling_factor_int: %d, scaling_factor: %f", fields[21], scaling_factor_int, scaling_factor);
+    // not evaluated (always 1.0)
 
     // 22: Scaling offset (00000000) -- always 0
     // 23: Starting angle (FFF92230)

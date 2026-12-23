@@ -1522,7 +1522,7 @@ namespace sick_scan_xd
               {
                 channelList.push_back(channelRawTargetId[i]);
               }
-              frameId = "radar"; // TODO - move to param list
+              frameId = "radar";
               break;
             case RADAR_PROC_TRACK:
               numTargets = objectList.size();
@@ -1530,7 +1530,7 @@ namespace sick_scan_xd
               {
                 channelList.push_back(channelObjectId[i]);
               }
-              frameId = "radar"; // TODO - move to param list
+              frameId = "radar";
               break;
           }
           if (numTargets == 0)
@@ -1672,7 +1672,7 @@ namespace sick_scan_xd
         for (int ii = 0; ii < 6; ii++)
         {
           int mainDiagOffset = ii * 6 + ii;  // build eye-matrix
-          radarMsg_.objects[i].object_box_center.covariance[mainDiagOffset] = 1.0;  // it is a little bit hacky ...
+          radarMsg_.objects[i].object_box_center.covariance[mainDiagOffset] = 1.0;  // fixed variance, not provided by the radar
           radarMsg_.objects[i].velocity.covariance[mainDiagOffset] = 1.0;
         }
         radarMsg_.objects[i].object_box_center.pose = radarMsg_.objects[i].bounding_box_center;

@@ -1,11 +1,6 @@
 <?xml version="1.0"?>
 <!--
-     !!!EXPERIMENTAL!!!
-     !!! ONLY BINARY COMMAND SUPPORT !!!
-     **********************************************
-     Launch file for setting new ip address
-     **********************************************
-    This is an experimental launch file to set a new ip address in the scanner.
+    Sets a new IP address in the lidar (experimental feature). Requires the binary SOPAS protocol (CoLa-B).
 -->
 
 <launch>

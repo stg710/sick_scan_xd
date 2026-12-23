@@ -183,7 +183,7 @@ std::vector<unsigned char> stringToVector(std::string s)
 \return Diagnostic error code (value 2)
 */
 #ifdef USE_DIAGNOSTIC_UPDATER
-static int getDiagnosticErrorCode() // workaround due to compiling error under Visual C++
+static int getDiagnosticErrorCode() // separate function, required by Visual C++
 {
     return (diagnostic_msgs_DiagnosticStatus_ERROR);
 }
@@ -1125,7 +1125,7 @@ namespace sick_scan_xd
               ROS_WARN_STREAM("Sopas error code " << (answerStr.size() > 4 ? answerStr.substr(4) : answerStr) << " received from lidar");
               break;
             }
-            // Probably we received some scan data message. Ignore and try again...
+            // Not the expected response, e.g. a scan data message. Ignore and try again.
             std::vector<std::string> response_keywords = { sick_scan_xd::SickScanMessages::getSopasCmdKeyword((uint8_t*)requestStr.data(), requestStr.size()) };
             if(retry_answer_cnt < 100 && (rosNanosecTimestampNow() - retry_start_timestamp_nsec) / 1000000 < m_read_timeout_millisec_default)
             {
@@ -1910,7 +1910,7 @@ namespace sick_scan_xd
     volatile bool useBinaryCmd = false;
     if (this->parser_->getCurrentParamPtr()->getUseBinaryProtocol()) // hard coded for every scanner type
     {
-      useBinaryCmd = true;  // shall we talk ascii or binary with the scanner type??
+      useBinaryCmd = true;  // use the binary protocol (CoLa-B)
     }
 
     bool useBinaryCmdNow = false;
@@ -2530,10 +2530,10 @@ namespace sick_scan_xd
       angleEnd10000th = (int)(std::round(10000.0 * maxAngSopas));
     }
       char requestOutputAngularRange[MAX_STR_LEN];
-      // special for LMS1000 TODO unify this
+      // The LMS1000 uses a fixed angular range
       if (this->parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_LMS_1XXX_NAME) == 0)
       {
-        ROS_INFO("Angular start/stop settings for LMS 1000 not reliable.\n");
+        ROS_INFO("LMS1000: angular start/stop settings are not used, the range is set to -137 to +137 degree.");
         double askAngleStart = -137.0;
         double askAngleEnd = +137.0;
 
@@ -2586,7 +2586,7 @@ namespace sick_scan_xd
       // Get min. and max. scanning angle from the scanner to verify angle setting and correct the config, if something went wrong.
       //
       // IMPORTANT:
-      // Axis Orientation in ROS differs from SICK AXIS ORIENTATION!!!
+      // Axis Orientation in ROS differs from SICK axis orientation.
       // In relation to a body the standard is:
       // x forward
       // y left
@@ -3266,7 +3266,6 @@ namespace sick_scan_xd
       }
 
       // initializing sequence for laserscanner
-      // is this device a TiM240????
       // The TiM240 can not interpret CMD_START_MEASUREMENT
       if (this->parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_TIM_240_NAME) == 0)
       {
@@ -3293,7 +3292,6 @@ namespace sick_scan_xd
           if (useBinaryCmdNow == true)
           {
             ROS_INFO("Enable IMU data transfer");
-            // TODO Flag to decide between IMU on or off
             startProtocolSequence.push_back(CMD_START_IMU_DATA);
           }
           else
@@ -3628,7 +3626,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
 
     if (supported == false)
     {
-      ROS_WARN_STREAM("Device " << device_string << "s V" << version_major << "." << version_minor << " found and maybe unsupported by this driver.");
+      ROS_WARN_STREAM("Device " << device_string << "s V" << version_major << "." << version_minor << " found, not in the list of supported devices.");
       ROS_WARN_STREAM("Full SOPAS answer: " << identStr);
     }
     return true;
@@ -3825,7 +3823,6 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
         {
           sick_scan_msg::LIDinputstateMsg inputstate_msg;
           fieldMon->parseBinaryLIDinputstateMsg(receiveBuffer, actual_length, inputstate_msg);
-          // notifyLIDinputstateListener(nh, &inputstate_msg); // TODO: notify LIDinputstateMsg listener (API)
           if(publish_lidinputstate_)
           {
               rosPublish(lidinputstate_pub_, inputstate_msg);
@@ -3872,7 +3869,6 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
          */
         char *buffer_pos = (char *) receiveBuffer;
         char *dstart, *dend;
-        bool dumpDbg = false;
         bool dataToProcess = true;
         std::vector<float> vang_vec, azimuth_vec;        
         vang_vec.clear();
@@ -3915,23 +3911,6 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
 
               if (idVal == 0x02020202)  // id for binary message
               {
-#if  0
-                {
-                  static int cnt = 0;
-                  char szFileName[255];
-
-#ifdef _MSC_VER
-                  sprintf(szFileName, "c:\\temp\\dump%05d.bin", cnt);
-#else
-                  sprintf(szFileName, "/tmp/dump%05d.txt", cnt);
-#endif
-                  FILE *fout;
-                  fout = fopen(szFileName, "wb");
-                  fwrite(receiveBuffer, actual_length, 1, fout);
-                  fclose(fout);
-                  cnt++;
-                }
-#endif
                 // binary message
                 if (lenVal >= actual_length || actual_length < 64) // scan data message requires at least 64 byte, otherwise this can't be a scan data message
                 {
@@ -3986,27 +3965,6 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
             {
               dataToProcess = false;
               break; //
-            }
-
-            if (dumpDbg)
-            {
-              {
-                static int cnt = 0;
-                char szFileName[255];
-
-#ifdef _MSC_VER
-                sprintf(szFileName, "c:\\temp\\dump%05d.txt", cnt);
-#else
-                sprintf(szFileName, "/tmp/dump%05d.txt", cnt);
-#endif
-#if 0
-                FILE *fout;
-                fout = fopen(szFileName, "wb");
-                fwrite(dstart, dlength, 1, fout);
-                fclose(fout);
-#endif
-                cnt++;
-              }
             }
 
             // HEADER of data followed by DIST1 ... DIST2 ... DIST3 .... RSSI1 ... RSSI2.... RSSI3...
@@ -4180,7 +4138,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
                 {
                   sendMsg = false; // too many layers for publish as scan message. Only pointcloud messages will be pub.
                 }
-                if (sendMsg && (outputChannelFlagId != 0))  // publish only configured channels - workaround for cfg-bug MRS1104
+                if (sendMsg && (outputChannelFlagId != 0))  // publish only configured channels
                 {
 #if defined USE_DIAGNOSTIC_UPDATER // && __ROS_VERSION == 1
                   if(diagnosticPub_)
@@ -4380,7 +4338,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
                     if (config_.intensity)
                     {
                       int intensityIndex = aiValidEchoIdx[iEcho] * rangeNum + rangeIdxScan;
-                      // intensity values available??
+                      // intensity values available
                       if (intensityIndex < intensityTmpNum)
                       {
                         fptr[idx_intensity] = intensityTmpPtr[intensityIndex]; // copy intensity value in pointcloud
@@ -4430,7 +4388,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
                 layerCnt++;
               }
 
-              if (shallIFire) // shall i fire the signal???
+              if (shallIFire)
               {
                 if (this->parser_->get_range_filter_config() == RangeFilterResultHandling::RANGE_FILTER_DROP && rangeNumPointcloudAllEchos < rangeNum)
                 {
@@ -4554,7 +4512,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
         } // end of while loop
       }
 
-      // shall we process more data? I.e. are there more packets to process in the input queue???
+      // Continue if there are more packets to process in the input queue
 
     } while ((packetsInLoop > 0) && (numPacketsProcessed < maxNumAllowedPacketsToProcess));
     return ExitSuccess; // return success to continue looping
@@ -4576,7 +4534,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
   /*!
   \brief updating configuration
   \param new_config: Pointer to new configuration
-  \param level (not used - should be removed)
+  \param level: not used
   */
   void SickScanCommon::update_config(sick_scan_xd::SickScanConfig &new_config, uint32_t level)
   {
@@ -4755,7 +4713,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
                                 &dummyArr[8], // Send Name
                                 &dummyArr[9], // Send Comment
                                 &dummyArr[10], // Time information
-                                &dummyArr[11]); // n-th Scan (packed - not sent as single byte sequence) !!!
+                                &dummyArr[11]); // n-th Scan (packed - not sent as single byte sequence)
       if (1 < sscanfresult)
       {
 
@@ -4764,7 +4722,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
           buffer[i] = 0x00;
         }
         buffer[0] = (unsigned char) (0xFF & dummyArr[0]);  //Data Channel 2 Bytes
-        buffer[1] = (unsigned char) (0xFF & dummyArr[1]);; // MSB of Data Channel (here Little Endian!!)
+        buffer[1] = (unsigned char) (0xFF & dummyArr[1]);; // MSB of Data Channel (here Little Endian)
         buffer[2] = (unsigned char) (0xFF & dummyArr[2]);  // Remission
         buffer[3] = (unsigned char) (0xFF & dummyArr[3]);  // Remission data format 0=8 bit 1= 16 bit
         buffer[4] = (unsigned char) (0xFF & dummyArr[4]);  //Unit of remission data

@@ -135,26 +135,5 @@ T getIntegerFromBuffer(UINT8* buffer, UINT16& pos)
 	return intValue;
 }
 
-
-
-/**
- *  NOT IMPLEMENTED YET!!! It's only a skeleton.
- *
- *  Accepts float and double.
- *
- *  The floatValue will be stored in BigEndian byte order (as required for CoLaB).
- * 	pos points then to the first byte of the next data field.
- */
-template<typename T>
-void addFloatToBuffer(UINT8* buffer, UINT16& pos, T floatValue)
-{
-	UINT16 width = sizeof(T);
-
-
-
-	pos += width;
-}
-
-
 } // END namespace colab
 #endif

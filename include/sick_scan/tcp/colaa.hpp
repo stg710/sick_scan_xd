@@ -84,18 +84,5 @@ template<> inline UINT16 read<UINT16>(const std::string& rxData) { return decode
 template<> inline std::string read<std::string>(const std::string& rxData) { return rxData; }
 }
 
-//
-// Reads an XByte array of known length (1..4 bytes) and packs it into a UINT32 value.
-// The first received byte is stored in the lower 8 bits of the result, and so on.
-//
-// NOTE: the iterator is advanced len-1 times. Call ++tok first
-//          to read the next element.
-//
-// @param begin = first string token to convert to a number
-// @param end = end of the container
-// @param len = number of bytes (= array elements)
-//
-//UINT32 decodeXByte(tokenizer::const_iterator& tok, const tokenizer::const_iterator& end, UINT16 len);
-
 } // END namespace colaa
 #endif

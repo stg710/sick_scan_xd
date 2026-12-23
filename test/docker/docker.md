@@ -54,7 +54,7 @@ Script `run_all_dockertests_linux.bash` in folder `sick_scan_xd/test/docker` bui
 # Create a workspace folder (e.g. sick_scan_ws or any other name) and clone the sick_scan_xd repository:
 mkdir -p ./sick_scan_ws/src
 cd ./sick_scan_ws/src
-git clone https://github.com/stg710/sick_scan_xd.git
+git clone https://github.com/SICKAG/sick_scan_xd.git
 # Build and run all sick_scan_xd docker images and tests:
 cd sick_scan_xd/test/docker
 sudo chmod a+x ./*.bash
@@ -286,7 +286,7 @@ Script `run_all_dockertests_windows.cmd` in folder `sick_scan_xd/test/docker` bu
 REM Create a workspace folder (e.g. sick_scan_ws or any other name) and clone the sick_scan_xd repository:
 mkdir sick_scan_ws\src
 cd sick_scan_ws\src
-git clone https://github.com/stg710/sick_scan_xd.git
+git clone https://github.com/SICKAG/sick_scan_xd.git
 REM Build and run all sick_scan_xd docker images and tests:
 cd sick_scan_xd\test\docker
 run_all_dockertests_windows.cmd

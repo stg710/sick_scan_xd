@@ -185,10 +185,10 @@ namespace sick_scan_xd
           double drop_rate = (double)packets_dropped / (double)packets_received;
           ROS_WARN_STREAM("" << SoftwarePLL::instance().packets_dropped << " of " << SoftwarePLL::instance().packets_received << " packets dropped ("
             << std::fixed << std::setprecision(1) << (100*drop_rate) << " perc.), maxAbsDeltaTime=" << std::fixed << std::setprecision(3) << SoftwarePLL::instance().max_abs_delta_time);
-          ROS_WARN_STREAM("More packages than expected were dropped!!\n"
+          ROS_WARN_STREAM("More packets than expected were dropped.\n"
                   "Check the network connection.\n"
                   "Check if the system time has been changed in a leap.\n"
-                  "If the problems can persist, disable the software PLL with the option sw_pll_only_publish=False  !");
+                  "If the problem persists, disable the software PLL with the option sw_pll_only_publish=False.");
         }
       }
     }
@@ -361,7 +361,6 @@ namespace sick_scan_xd
                   double DeltaTime = timestampfloat - timestampfloat_coor;
                   // ROS_DEBUG_STREAM("recvTimeStamp after software-pll correction: " << recvTimeStamp);
                   //ROS_INFO("%F,%F,%u,%u,%F",timestampfloat,timestampfloat_coor,SystemCountTransmit,SystemCountScan,DeltaTime);
-                  //TODO Handle return values
                   if (config_sw_pll_only_publish == true)
                   {
                     incSoftwarePLLPacketReceived();
@@ -422,7 +421,7 @@ namespace sick_scan_xd
                       swap_endian((unsigned char *) &EncoderSpeed[EncoderNum], 2);
                     }
                   }
-                  //TODO handle multi encoder with multiple encode msg or different encoder msg definition now using only first encoder
+                  // Only the first encoder is published
                   EncoderMsg.enc_position = EncoderPosTicks[0];
                   EncoderMsg.enc_speed = EncoderSpeed[0];
                   memcpy(&numberOf16BitChannels, receiveBuffer + 62 + encoderDataOffset, 2);

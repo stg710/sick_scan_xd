@@ -395,7 +395,7 @@ double decodeReal(const std::string& rxData)
 		else
 		{
 			// HEX
-			// TODO: Simple conversion working only for fixed size
+			// IEEE 754 single precision, 8 hex digits
 			union
 			{
 				float f;

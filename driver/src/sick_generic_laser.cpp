@@ -993,7 +993,7 @@ void mainGenericLaserInternal(int argc, char **argv, std::string nodeName, rosNo
         }
         else
         {
-          ROS_ERROR("TCP is not switched on. Probably hostname or port not set. Check the launch file.");
+          ROS_ERROR("TCP is not enabled. Check hostname and port in the launch file.");
           exit(-1);
         }
 
