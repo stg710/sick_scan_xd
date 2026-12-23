@@ -46,7 +46,7 @@ Run the following steps to install and run docker on Linux:
 
 ## Build and run all sick_scan_xd dockertests on Linux 
 
-Script `run_all_dockertests_linux.bash` in folder `sick_scan_xd/test/docker` builds docker images for x64, ROS 2 on Linux und runs all dockertests:
+Script `run_all_dockertests_linux.bash` in folder `sick_scan_xd/test/docker` builds docker images for x64, ROS 2 on Linux and runs all dockertests:
 
 ```
 # Create a workspace folder (e.g. sick_scan_ws or any other name) and clone the sick_scan_xd repository:
@@ -262,7 +262,7 @@ docker image load -i windows_dotnet48_ros2_humble.tar
 ```
 If you do not have these docker images, run `build_dockerimage_windows_x64_sick_scan_xd.cmd` in folder `sick_scan_xd/test/docker` to build them. Note that the Windows docker build process is very timeconsuming; using existing docker images is therefore recommended.
 
-Script `run_all_dockertests_windows.cmd` in folder `sick_scan_xd/test/docker` builds the docker image for Windows und runs all dockertests:
+Script `run_all_dockertests_windows.cmd` in folder `sick_scan_xd/test/docker` builds the docker image for Windows and runs all dockertests:
 
 ```
 REM Create a workspace folder (e.g. sick_scan_ws or any other name) and clone the sick_scan_xd repository:

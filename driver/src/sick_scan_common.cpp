@@ -160,14 +160,11 @@ void swap_endian(unsigned char *ptr, int numBytes)
   }
 }
 
-
 /*!
- * <todo> doku.
-\brief Universal swapping function
-\param ptr: Pointer to datablock
-\param numBytes : size of variable in bytes
+\brief Copies the characters of a string into a byte vector
+\param s: input string
+\return vector with the bytes of the string (without terminating 0)
 */
-
 std::vector<unsigned char> stringToVector(std::string s)
 {
   std::vector<unsigned char> result;
@@ -377,7 +374,6 @@ namespace sick_scan_xd
 
         if (s[i] >= ' ')
         {
-          // <todo> >= 0x80
           dest += s[i];
         }
         else
@@ -403,90 +399,11 @@ namespace sick_scan_xd
     return (dest);
   }
 
-  /* void SickScanCommon::getConfigUpdateParam(SickScanConfig & cfg)
-  {
-      rosDeclareParam(m_nh, "frame_id", cfg.frame_id);
-      rosGetParam(m_nh, "frame_id", cfg.frame_id);
-
-      rosDeclareParam(m_nh, "imu_frame_id", cfg.imu_frame_id);
-      rosGetParam(m_nh, "imu_frame_id", cfg.imu_frame_id);
-
-      rosDeclareParam(m_nh, "intensity", cfg.intensity);
-      rosGetParam(m_nh, "intensity", cfg.intensity);
-
-      rosDeclareParam(m_nh, "auto_reboot", cfg.auto_reboot);
-      rosGetParam(m_nh, "auto_reboot", cfg.auto_reboot);
-
-      rosDeclareParam(m_nh, "min_ang", cfg.min_ang);
-      rosGetParam(m_nh, "min_ang", cfg.min_ang);
-
-      rosDeclareParam(m_nh, "max_ang", cfg.max_ang);
-      rosGetParam(m_nh, "max_ang", cfg.max_ang);
-
-      rosDeclareParam(m_nh, "ang_res", cfg.ang_res);
-      rosGetParam(m_nh, "ang_res", cfg.ang_res);
-
-      rosDeclareParam(m_nh, "skip", cfg.skip);
-      rosGetParam(m_nh, "skip", cfg.skip);
-
-      rosDeclareParam(m_nh, "sw_pll_only_publish", cfg.sw_pll_only_publish);
-      rosGetParam(m_nh, "sw_pll_only_publish", cfg.sw_pll_only_publish);
-
-      rosDeclareParam(m_nh, "use_generation_timestamp", cfg.use_generation_timestamp);
-      rosGetParam(m_nh, "use_generation_timestamp", cfg.use_generation_timestamp);
-
-      rosDeclareParam(m_nh, "time_offset", cfg.time_offset);
-      rosGetParam(m_nh, "time_offset", cfg.time_offset);
-
-      rosDeclareParam(m_nh, "cloud_output_mode", cfg.cloud_output_mode);
-      rosGetParam(m_nh, "cloud_output_mode", cfg.cloud_output_mode);
-  } */
-
-  /* void SickScanCommon::setConfigUpdateParam(SickScanConfig & cfg)
-  {
-      rosDeclareParam(m_nh, "frame_id", cfg.frame_id);
-      rosSetParam(m_nh, "frame_id", cfg.frame_id);
-
-      rosDeclareParam(m_nh, "imu_frame_id", cfg.imu_frame_id);
-      rosSetParam(m_nh, "imu_frame_id", cfg.imu_frame_id);
-
-      rosDeclareParam(m_nh, "intensity", cfg.intensity);
-      rosSetParam(m_nh, "intensity", cfg.intensity);
-
-      rosDeclareParam(m_nh, "auto_reboot", cfg.auto_reboot);
-      rosSetParam(m_nh, "auto_reboot", cfg.auto_reboot);
-
-      rosDeclareParam(m_nh, "min_ang", cfg.min_ang);
-      rosSetParam(m_nh, "min_ang", cfg.min_ang);
-
-      rosDeclareParam(m_nh, "max_ang", cfg.max_ang);
-      rosSetParam(m_nh, "max_ang", cfg.max_ang);
-
-      rosDeclareParam(m_nh, "ang_res", cfg.ang_res);
-      rosSetParam(m_nh, "ang_res", cfg.ang_res);
-
-      rosDeclareParam(m_nh, "skip", cfg.skip);
-      rosSetParam(m_nh, "skip", cfg.skip);
-
-      rosDeclareParam(m_nh, "sw_pll_only_publish", cfg.sw_pll_only_publish);
-      rosSetParam(m_nh, "sw_pll_only_publish", cfg.sw_pll_only_publish);
-
-      rosDeclareParam(m_nh, "use_generation_timestamp", cfg.use_generation_timestamp);
-      rosGetParam(m_nh, "use_generation_timestamp", cfg.use_generation_timestamp);
-
-      rosDeclareParam(m_nh, "time_offset", cfg.time_offset);
-      rosSetParam(m_nh, "time_offset", cfg.time_offset);
-
-      rosDeclareParam(m_nh, "cloud_output_mode", cfg.cloud_output_mode);
-      rosSetParam(m_nh, "cloud_output_mode", cfg.cloud_output_mode);
-  } */
-
   /*!
   \brief Construction of SickScanCommon
   \param parser: Corresponding parser holding specific scanner parameter
   */
   SickScanCommon::SickScanCommon(rosNodePtr nh, SickGenericParser *parser)
-  // FIXME All Tims have 15Hz
   {
     parser_ = parser;
     m_nh =nh;
@@ -510,7 +427,7 @@ namespace sick_scan_xd
     rclcpp::node_interfaces::OnSetParametersCallbackHandle::SharedPtr parameter_cb_handle =
       nh->add_on_set_parameters_callback(std::bind(&sick_scan_xd::SickScanCommon::update_config_cb, this, std::placeholders::_1));
 #else
-    // For simulation under MS Visual c++ the update config is switched off
+    // Builds without dynamic reconfigure: use the default configuration
     {
       SickScanConfig cfg;
       double min_angle = cfg.min_ang, max_angle = cfg.max_ang, res_angle = cfg.ang_res;
@@ -847,8 +764,6 @@ namespace sick_scan_xd
      */
     std::vector<unsigned char> access_reply;
 
-
-    // changed from "03" to "3"
     int result = convertSendSOPASCommand(cmdSetAccessMode3(), &access_reply); // "sMN SetAccessMode 3 F4724744"
     if (result != 0)
     {
@@ -1476,9 +1391,9 @@ namespace sick_scan_xd
   {
     sopasCmdVec.resize(SickScanCommon::CMD_END);
     sopasCmdMaskVec.resize(
-        SickScanCommon::CMD_END);  // you for cmd with variable content. sprintf should print into corresponding sopasCmdVec
+        SickScanCommon::CMD_END);
     sopasCmdErrMsg.resize(
-        SickScanCommon::CMD_END);  // you for cmd with variable content. sprintf should print into corresponding sopasCmdVec
+        SickScanCommon::CMD_END);
     sopasReplyVec.resize(SickScanCommon::CMD_END);
     sopasReplyBinVec.resize(SickScanCommon::CMD_END);
     sopasReplyStrVec.resize(SickScanCommon::CMD_END);
@@ -1592,15 +1507,11 @@ namespace sick_scan_xd
     sopasCmdVec[CMD_SET_LID_OUTPUTSTATE_ACTIVE] = "\x02sEN LIDoutputstate 1\x03"; // TiM781S: activate LIDoutputstate messages, send "sEN LIDoutputstate 1"
     sopasCmdVec[CMD_SET_LID_INPUTSTATE_ACTIVE] = "\x02sEN LIDinputstate 1\x03"; // TiM781S: activate LIDinputstate messages, send "sEN LIDinputstate 1"
 
-
-    // Supported by sick_generic_caller version 2.7.3 and above:
     sopasCmdVec[CMD_SET_LFPMEANFILTER] = "\x02sWN LFPmeanfilter 0 0 0\x03"; // MRS1xxx, LMS1xxx, LMS4xxx, LRS4xxx: "sWN LFPmeanfilter" + { 1 byte 0|1 active/inactive } + { 2 byte 0x02 ... 0x64 number of scans } + { 1 byte 0x00 }
     sopasCmdVec[CMD_SET_LFPMEDIANFILTER] = "\x02sWN LFPmedianfilter 0 3\x03"; // MRS1xxx, LMS1xxx, LMS4xxx, LRS4xxx: "sWN LFPmedianfilter" (3x1 median filter) + { 1 byte 0|1 active/inactive } + { 2 byte 0x03 }
     sopasCmdVec[CMD_SET_LMDSCANDATASCALEFACTOR] = "\x02sWN LMDscandatascalefactor 3F800000\x03"; // LRS4xxx: "sWN LMDscandatascalefactor" + { 4 byte float }, e.g. scalefactor 1.0f = 0x3f800000, scalefactor 2.0f = 0x40000000
     sopasCmdVec[CMD_SET_GLARE_DETECTION_SENS] = "\x02sWN GlareDetectionSens 0\x03"; // Glare Detection Sensitivity (LRS4xxx only): glare_detection_sens<0: do not apply, glare_detection_sens==0: deactivate glare_detection_filter, glare_detection_sens==5: medium glare detection sensitivity, glare_detection_sens==10: sensitive glare detection filter
 
-    // Supported for MRS-1000 layer activation
-    // sopasCmdVec[CMD_SET_ALIGNMENT_MODE] = "\x02sWN MMAlignmentMode 0\x03"; // MRS-1000 layer activation (alignment mode): do not overwrite: -1, all Layer: 0 (default), red Layer (-2.5 deg): 1, blue Layer (0 deg): 2, green Layer (+2.5 deg): 3, yellow Layer (+5 deg): 4
     sopasCmdVec[CMD_SET_SCAN_LAYER_FILTER] = "\x02sWN ScanLayerFilter 4 1 1 1 1\x03"; // MRS-1000 scan layer activation mask, "sWN ScanLayerFilter <number of layers> <layer 1: on/off> … <layer N: on/off>"",  default: all layer activated: "sWN ScanLayerFilter 4 1 1 1 1"
 
 
@@ -1608,7 +1519,6 @@ namespace sick_scan_xd
     sopasCmdMaskVec[CMD_SET_PARTIAL_SCAN_CFG] = "\x02sMN mLMPsetscancfg %+d 1 %+d 0 0\x03";//scanfreq [1/100 Hz],angres [1/10000°],
     sopasCmdMaskVec[CMD_SET_PARTICLE_FILTER] = "\x02sWN LFPparticle %d %d\x03";
     sopasCmdMaskVec[CMD_SET_MEAN_FILTER] = "\x02sWN LFPmeanfilter %d %d 0\x03";
-    // sopasCmdMaskVec[CMD_ALIGNMENT_MODE] = "\x02sWN MMAlignmentMode %d\x03";
     sopasCmdMaskVec[CMD_SCAN_LAYER_FILTER] = "\x02sWN ScanLayerFilter %s\x03";
     sopasCmdMaskVec[CMD_APPLICATION_MODE] = "\x02sWN SetActiveApplications 1 %s %d\x03";
     sopasCmdMaskVec[CMD_SET_OUTPUT_RANGES] = "\x02sWN LMPoutputRange 1 %X %X %X\x03";
@@ -1689,11 +1599,7 @@ namespace sick_scan_xd
     sopasCmdErrMsg[CMD_SET_LMDSCANDATASCALEFACTOR] = "Error setting  sopas command\"sWN LMDscandatascalefactor ...\"";
     sopasCmdErrMsg[CMD_SET_GLARE_DETECTION_SENS] = "Error setting sopas command \"sWN GlareDetectionSens ...\"";
 
-    // Supported for MRS-1000 layer activation (alignment mode)
-    // sopasCmdErrMsg[CMD_SET_ALIGNMENT_MODE] = "Error setting sopas command \"sWN MMAlignmentMode ...\"";
     sopasCmdErrMsg[CMD_SET_SCAN_LAYER_FILTER] = "Error setting sopas command \"sWN ScanLayerFilter ...\"";
-
-    // ML: Add here more useful cmd and mask entries
 
     // After definition of command, we specify the command sequence for scanner initalisation
     if (parser_->getCurrentParamPtr()->getUseSafetyPasWD())
@@ -1858,11 +1764,11 @@ namespace sick_scan_xd
     int maxNumberOfEchos = 1;
 
 
-    maxNumberOfEchos = this->parser_->getCurrentParamPtr()->getNumberOfMaximumEchos();  // 1 for TIM 571, 3 for MRS1104, 5 for 6000, 5 for LMS5xx
+    maxNumberOfEchos = this->parser_->getCurrentParamPtr()->getNumberOfMaximumEchos();
 
 
     bool rssiFlag = false;
-    bool rssiResolutionIs16Bit = true; //True=16 bit Flase=8bit
+    bool rssiResolutionIs16Bit = true; // true: 16 bit, false: 8 bit
     int activeEchos = 0;
 
     rosDeclareParam(nh, "intensity", rssiFlag);
@@ -1904,7 +1810,6 @@ namespace sick_scan_xd
     ROS_INFO_STREAM("Parameter setting for <active_echo: " << activeEchos << ">");
     std::vector<bool> outputChannelFlag;
     outputChannelFlag.resize(maxNumberOfEchos);
-    //int i;
     int numOfFlags = 0;
     for (int i = 0; i < outputChannelFlag.size(); i++)
     {
@@ -1912,17 +1817,6 @@ namespace sick_scan_xd
       After consultation with the company SICK,
       all flags are set to true because the firmware currently does not support single selection of targets.
       The selection of the echoes takes place via FREchoFilter.
-       */
-      /* former implementation
-      if (activeEchos & (1 << i))
-      {
-        outputChannelFlag[i] = true;
-        numOfFlags++;
-      }
-      else
-      {
-        outputChannelFlag[i] = false;
-      }
        */
       outputChannelFlag[i] = true; // always true (see comment above)
       numOfFlags++;
@@ -1991,12 +1885,11 @@ namespace sick_scan_xd
 
     // Mainloop for initial SOPAS cmd-Handling
     //
-    // To add new commands do the followings:
-    // 1. Define new enum-entry in the enumumation "enum SOPAS_CMD" in the file sick_scan_common.h
+    // To add new commands do the following:
+    // 1. Define new enum-entry in the enumeration "enum SOPAS_CMD" in the file sick_scan_common.h
     // 2. Define new command sequence in the member function init_cmdTables()
     // 3. Add cmd-id in the sopasCmdChain to trigger sending of command.
-    // 4. Add handling of reply by using for the pattern "REPLY_HANDLING" in this code and adding a new case instruction.
-    // That's all!
+    // 4. Add handling of reply by searching for the pattern "REPLY_HANDLING" in this code and adding a new case instruction.
 
 
     volatile bool useBinaryCmd = false;
@@ -2055,7 +1948,7 @@ namespace sick_scan_xd
 
     for (size_t i = 0; i < this->sopasCmdChain.size(); i++)
     {
-      rosSleep(0.2);     // could maybe removed
+      rosSleep(0.2);
 
       int cmdId = sopasCmdChain[i]; // get next command
       std::string sopasCmd = sopasCmdVec[cmdId];
@@ -2399,7 +2292,7 @@ namespace sick_scan_xd
         {
           std::string locationName = "unknown location";
           const char *strPtr = sopasReplyStrVec[CMD_LOCATION_NAME].c_str();
-          const char *searchPattern = "sRA LocationName "; // Bug fix (leading space) Jan 2018
+          const char *searchPattern = "sRA LocationName ";
           if (useBinaryCmd)
           {
             int iRetVal = 0;
@@ -2517,7 +2410,7 @@ namespace sick_scan_xd
           // scanconfig handling with list
           char requestsMNmCLsetscancfglist[MAX_STR_LEN];
           int cfgListEntry = 1;
-          rosDeclareParam(nh, "scan_cfg_list_entry", cfgListEntry);  // uncomment during proposal of github-PR #527
+          rosDeclareParam(nh, "scan_cfg_list_entry", cfgListEntry);
           rosGetParam(nh, "scan_cfg_list_entry", cfgListEntry);
           // Uses sprintf-Mask to set bitencoded echos and rssi enable flag
           const char *pcCmdMask = sopasCmdMaskVec[CMD_SET_SCAN_CFG_LIST].c_str();
@@ -2615,7 +2508,7 @@ namespace sick_scan_xd
 
       //-----------------------------------------------------------------
       //
-      // Set Min- und Max scanning angle given by config
+      // Set min. and max. scanning angle given by config
       //
       //-----------------------------------------------------------------
 
@@ -2628,15 +2521,6 @@ namespace sick_scan_xd
 
       minAngSopas -= rad2deg(this->parser_->getCurrentParamPtr()->getScanAngleShift());
       maxAngSopas -= rad2deg(this->parser_->getCurrentParamPtr()->getScanAngleShift());
-      // if (this->parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_TIM_240_NAME) == 0)
-      // {
-      //   // the TiM240 operates directly in the ros coordinate system
-      // }
-      // else
-      // {
-      //   minAngSopas += 90.0;
-      //   maxAngSopas += 90.0;
-      // }
 
       angleStart10000th = (int)(std::round(10000.0 * minAngSopas));
       angleEnd10000th = (int)(std::round(10000.0 * maxAngSopas));
@@ -2671,10 +2555,6 @@ namespace sick_scan_xd
         UINT16 sendLen;
         std::vector<unsigned char> reqBinary;
         int iStatus = 1;
-        //				const char *askOutputAngularRangeBinMask = "%4y%4ysWN LMPoutputRange %2y%4y%4y%4y";
-        // int askOutputAngularRangeBinLen = binScanfGuessDataLenFromMask(askOutputAngularRangeBinMask);
-        // askOutputAngularRangeBinLen -= 8;  // due to header and length identifier
-
         strcpy((char *) tmpBuffer, "WN LMPoutputRange ");
         unsigned short orgLen = strlen((char *) tmpBuffer);
         {
@@ -2685,15 +2565,7 @@ namespace sick_scan_xd
         }
         sendLen = orgLen;
         colab::addFrameToBuffer(sendBuffer, tmpBuffer, &sendLen);
-
-        // binSprintfVec(&reqBinary, askOutputAngularRangeBinMask, 0x02020202, askOutputAngularRangeBinLen, iStatus, angleRes10000th, angleStart10000th, angleEnd10000th);
-
-        // unsigned char sickCrc = sick_crc8((unsigned char *)(&(reqBinary)[8]), reqBinary.size() - 8);
-        // reqBinary.push_back(sickCrc);
         reqBinary = std::vector<unsigned char>(sendBuffer, sendBuffer + sendLen);
-        // Here we must build a more complex binaryRequest
-
-        // this->convertAscii2BinaryCmd(requestOutputAngularRange, &reqBinary);
         result = sendSopasAndCheckAnswer(reqBinary, &outputAngularRangeReply);
         RETURN_ERROR_ON_RESPONSE_TIMEOUT(result, outputAngularRangeReply); // No response, non-recoverable connection error (return error and do not try other commands)
       }
@@ -2707,7 +2579,7 @@ namespace sick_scan_xd
 
       //-----------------------------------------------------------------
       //
-      // Get Min- und Max scanning angle from the scanner to verify angle setting and correct the config, if something went wrong.
+      // Get min. and max. scanning angle from the scanner to verify angle setting and correct the config, if something went wrong.
       //
       // IMPORTANT:
       // Axis Orientation in ROS differs from SICK AXIS ORIENTATION!!!
@@ -3186,26 +3058,6 @@ namespace sick_scan_xd
                 << ", scan frequency and angular resolution not set, using default values ("
                 << __FILE__ << ":" << __LINE__ << ")");
             }
-            /* previous version:
-            char requestLMDscancfg[MAX_STR_LEN];
-            //    sopasCmdMaskVec[CMD_SET_PARTIAL_SCAN_CFG] = "\x02sMN mLMPsetscancfg %d 1 %d 0 0\x03";//scanfreq [1/100 Hz],angres [1/10000°],
-            const char *pcCmdMask = sopasCmdMaskVec[CMD_SET_PARTIAL_SCAN_CFG].c_str();
-            sprintf(requestLMDscancfg, pcCmdMask, (long) (scan_freq * 100 + 1e-9), (long) (ang_res * 10000 + 1e-9));
-            if (useBinaryCmd)
-            {
-              std::vector<unsigned char> reqBinary;
-              this->convertAscii2BinaryCmd(requestLMDscancfg, &reqBinary);
-              result = sendSopasAndCheckAnswer(reqBinary, &sopasReplyBinVec[CMD_SET_PARTIAL_SCAN_CFG]);
-              RETURN_ERROR_ON_RESPONSE_TIMEOUT(result, sopasReplyBinVec[CMD_SET_PARTIAL_SCAN_CFG]); // No response, non-recoverable connection error (return error and do not try other commands)
-            }
-            else
-            {
-              std::vector<unsigned char> lmdScanCfgReply;
-              result = sendSopasAndCheckAnswer(requestLMDscancfg, &lmdScanCfgReply);
-              RETURN_ERROR_ON_RESPONSE_TIMEOUT(result, lmdScanCfgReply); // No response, non-recoverable connection error (return error and do not try other commands)
-            }
-            */
-
             // check setting
             char requestLMDscancfgRead[MAX_STR_LEN];
             // Uses sprintf-Mask to set bitencoded echos and rssi enable flag
@@ -3240,47 +3092,7 @@ namespace sick_scan_xd
           ROS_ERROR("ang_res and scan_freq have to be set, only one param is set skiping scan_fre/ang_res config");
         }
       }
-      // Config Mean filter
-      /*
-      char requestMeanSetting[MAX_STR_LEN];
-      int meanFilterSetting = 0;
-      int MeanFilterActive=0;
-      pn.getParam("mean_filter", meanFilterSetting); // filter_echos
-      if(meanFilterSetting>2)
-      {
-        MeanFilterActive=1;
-      }
-      else{
-        //needs to be at leas 2 even if filter is disabled
-        meanFilterSetting = 2;
-      }
-      // Uses sprintf-Mask to set bitencoded echos and rssi enable flag
-      const char *pcCmdMask = sopasCmdMaskVec[CMD_SET_MEAN_FILTER].c_str();
-
-      //First echo : 0
-      //All echos : 1
-      //Last echo : 2
-
-      sprintf(requestMeanSetting, pcCmdMask, MeanFilterActive, meanFilterSetting);
-      std::vector<unsigned char> outputFilterMeanReply;
-
-
-      if (useBinaryCmd)
-      {
-        std::vector<unsigned char> reqBinary;
-        this->convertAscii2BinaryCmd(requestMeanSetting, &reqBinary);
-        result = sendSopasAndCheckAnswer(reqBinary, &sopasReplyBinVec[CMD_SET_ECHO_FILTER]);
-        RETURN_ERROR_ON_RESPONSE_TIMEOUT(result, sopasReplyBinVec[CMD_SET_ECHO_FILTER]); // No response, non-recoverable connection error (return error and do not try other commands)
-      }
-      else
-      {
-        result = sendSopasAndCheckAnswer(requestMeanSetting, &outputFilterMeanReply);
-        RETURN_ERROR_ON_RESPONSE_TIMEOUT(result, outputFilterMeanReply); // No response, non-recoverable connection error (return error and do not try other commands)
-      }
-      */
-
       // CONFIG ECHO-Filter (only for MRS1xxx, not available for TiM5xx)
-      //if (this->parser_->getCurrentParamPtr()->getNumberOfLayers() >= 4)
       if (this->parser_->getCurrentParamPtr()->getFREchoFilterAvailable())
       {
         char requestEchoSetting[MAX_STR_LEN];
@@ -4038,7 +3850,6 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
         ros_sensor_msgs::LaserScan msg;
         sick_scan_msg::Encoder EncoderMsg;
         EncoderMsg.header.stamp = recvTimeStamp + rosDurationFromSec(config_.time_offset);
-        //TODO remove this hardcoded variable
         bool FireEncoder = false;
         EncoderMsg.header.frame_id = "Encoder";
         ROS_HEADER_SEQ(EncoderMsg.header, numPacketsProcessed);
@@ -4260,12 +4071,6 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
 
             }
 
-
-
-
-
-            // XXX  - HIER MEHRERE SCANS publish, falls Mehrzielszenario läuft
-            // numEchos = 0; // temporary test for issue #17 (core dump with numEchos = 0 after unexpected message, see https://github.com/michael1309/sick_scan_xd/issues/17)
             if (numEchos > 5)
             {
               ROS_WARN("Too much echos");
@@ -4313,7 +4118,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
                     const char *cpFrameId = config_.frame_id.c_str();
 #if 0
                     sprintf(szTmp, "%s_%+04d_DIST%d", cpFrameId, msg.header.seq, i + 1);
-#else // experimental
+#else
                     char szSignName[10] = {0};
                     int seqDummy = elevAngleX200;  // msg.header.seq := elevAngleX200
                     if (seqDummy < 0)
@@ -4391,11 +4196,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
                 }
                 if (sendMsg && (outputChannelFlagId != 0))  // publish only configured channels - workaround for cfg-bug MRS1104
                 {
-
-                  // rosPublish(pub_, msg);
 #if defined USE_DIAGNOSTIC_UPDATER // && __ROS_VERSION == 1
-                  // if(diagnostics_)
-                  //   diagnostics_->broadcast(diagnostic_msgs_DiagnosticStatus_OK, "SickScanCommon running, no error");
                   if(diagnosticPub_)
                     diagnosticPub_->publish(msg);
                   else
@@ -4495,8 +4296,8 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
 
                 float angle = (float)config_.min_ang;
                 if(this->parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_TIM_240_NAME) == 0
-                || this->parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_LMS_1XXX_NAME) == 0  // Check and todo: Can we use msg.angle_min for all lidars?
-                || this->parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_MRS_1XXX_NAME) == 0) // Can we use this for all lidars where msg.angle_min is not 0?
+                || this->parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_LMS_1XXX_NAME) == 0
+                || this->parser_->getCurrentParamPtr()->getScannerName().compare(SICK_SCANNER_MRS_1XXX_NAME) == 0)
                 {
                   angle = msg.angle_min - angleShift; // LMS-1xxx and MRS-1xxx have 4 interlaced layer with different start angle in each layer, start angle parsed from LMDscandata and set in msg.angle_min
                 }
@@ -4567,8 +4368,6 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
                   bool range_modified = false;
                   if (range_filter.apply(range_meter, range_modified)) // otherwise point dropped by range filter
                   {
-
-                    // Thanks to Sebastian Pütz <spuetz@uos.de> for his hint
                     float rangeCos = range_meter * cosAlphaTablePtr[rangeIdxScan];
 
                     double phi_used = phi  + angleShift;
@@ -4633,7 +4432,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
               {
 
                 layerSeq[layerCnt % 4] = layer;
-                if (layerCnt >= 4)  // mind. erst einmal vier Layer zusammensuchen
+                if (layerCnt >= 4)  // collect at least 4 layers first
                 {
                   shallIFire = true; // here are at least 4 layers available
                 }
@@ -4677,10 +4476,9 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
                   // LMS1104: Publish every layer. The timing for the LMS1104 seems to be:
                   //          Every 67 ms receiving of a new scan message
                   //          Scan message contains 367 measurements
-                  //          angle increment is 0.75° (yields 274,5° covery -> OK)
-                  //BBB
-                  int numTotalShots = 360; //TODO where is this from ?
-                  int numPartialShots = 40; //
+                  //          angle increment is 0.75° (yields 274.5° coverage)
+                  int numTotalShots = 360;
+                  int numPartialShots = 40;
 
                   for (int i = 0; i < numTotalShots; i += numPartialShots)
                   {
@@ -4691,7 +4489,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
                     partialTimeStamp = partialTimeStamp + rosDurationFromSec((i + 0.5 * (numPartialShots - 1)) * timeIncrement);
                     partialTimeStamp = partialTimeStamp + rosDurationFromSec((3 * numTotalShots) * timeIncrement);
                     partialCloud.header.stamp = partialTimeStamp;
-                    partialCloud.width = numPartialShots * 3;  // die sind sicher in diesem Bereich
+                    partialCloud.width = numPartialShots * 3;
 
                     int diffTo1100 = cloud_.width - 3 * (numTotalShots + i);
                     if (diffTo1100 > numPartialShots)
@@ -4703,7 +4501,6 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
                       diffTo1100 = 0;
                     }
                     partialCloud.width += diffTo1100;
-                    // printf("Offset: %4d Breite: %4d\n", i, partialCloud.width);
                     partialCloud.height = 1;
 
 
@@ -4727,9 +4524,9 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
                     for (int j = 0; j < 4; j++)
                     {
                       int layerIdx = (j + (layerCnt)) % 4;  // j = 0 -> oldest
-                      int rowIdx = 1 + layerSeq[layerIdx % 4]; // +1, da es bei -1 beginnt
+                      int rowIdx = 1 + layerSeq[layerIdx % 4]; // +1, since it starts at -1
                       int colIdx = j * numTotalShots + i;
-                      int maxAvail = cloud_.width - colIdx; //
+                      int maxAvail = cloud_.width - colIdx;
                       if (maxAvail < 0)
                       {
                         maxAvail = 0;
@@ -4740,7 +4537,6 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
                         maxAvail = numPartialShots;
                       }
 
-                      // printf("Most recent LayerIdx: %2d RowIdx: %4d ColIdx: %4d\n", layer, rowIdx, colIdx);
                       if (maxAvail > 0)
                       {
                         memcpy(&(partialCloud.data[partOff]),
@@ -4757,7 +4553,6 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
                     sick_scan_xd::PointCloud2withEcho partial_cloud_msg(&partialCloud, numValidEchos, 0, cloud_topic_val);
                     notifyCartesianPointcloudListener(nh, &partial_cloud_msg);
                     rosPublish(cloud_pub_, partialCloud);
-                    //memcpy(&(partialCloud.data[0]), &(cloud_.data[0]) + i * cloud_.point_step, cloud_.point_step * numPartialShots);
                     //cloud_pub_.publish(partialCloud);
                   }
                 }
@@ -4814,7 +4609,6 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
     if(!parameters.empty())
     {
       SickScanConfig new_config = config_;
-      // setConfigUpdateParam(new_config);
       for (const auto &parameter : parameters)
       {
         ROS_DEBUG_STREAM("SickScanCommon::update_config_cb(): parameter " << parameter.get_name());
@@ -4882,7 +4676,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
       requestBinary->push_back(0x02);
     }
 
-    for (int i = 0; i < 4; i++) // Puffer for Length identifier
+    for (int i = 0; i < 4; i++) // buffer for length identifier
     {
       requestBinary->push_back(0x00);
     }
@@ -5080,8 +4874,8 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
     // 00 00 13 88 4byte freq
     // 00 01 2 byte sectors always 1
     // 00 00 13 88  ang_res
-    // FF F9 22 30 sector start always 0
-    // 00 22 55 10 sector stop  always 0
+    // FF F9 22 30 sector start, 0xFFF92230 = -450000, i.e. -45 deg
+    // 00 22 55 10 sector stop, 0x00225510 = 2250000, i.e. +225 deg
     // 21
     if (cmdAscii.find(keyWord7) != std::string::npos)
     {
@@ -5268,7 +5062,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
           if (c >= '0' && c <= '9')  // standard data format expected - only one digit
           {
             c -= '0';              // convert ASCII-digit to hex-digit
-          }                          // 48dez to 00dez and so on.
+          }
         }
         else
         {
@@ -5379,20 +5173,10 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
     bool shouldUseBinary = this->parser_->getCurrentParamPtr()->getUseBinaryProtocol();
     if (shouldUseBinary == useBinaryCmdNow)
     {
-      retValue = true;  // !!!! CHANGE ONLY FOR TEST!!!!!
+      retValue = true;
     }
     else
     {
-      /*
-            // we must reconnect and set the new protocoltype
-            int iRet = this->close_device();
-            ROS_INFO("SOPAS - Close and reconnected to scanner due to protocol change and wait 15 sec. ");
-            ROS_INFO_STREAM("SOPAS - Changing from " << shouldUseBinary ? "ASCII" : "BINARY" << " to " << shouldUseBinary ? "BINARY" : "ASCII" << "\n");
-            // Wait a few seconds after rebooting
-            rosSleep(15.0);
-
-            iRet = this->init_device();
-            */
       if (shouldUseBinary == true)
       {
         this->setProtocolType(CoLa_B);
@@ -5416,7 +5200,7 @@ bool sick_scan_xd::SickScanCommon::dumpDatagramForDebugging(
 
 
     unsigned long adrBytesLong[4];
-    std::string s = ipNewIPAddr;  // convert to string, to_bytes not applicable for older linux version
+    std::string s = ipNewIPAddr;
     const char *ptr = s.c_str(); // char * to address
     // decompose pattern like aaa.bbb.ccc.ddd
     sscanf(ptr, "%lu.%lu.%lu.%lu", &(adrBytesLong[0]), &(adrBytesLong[1]), &(adrBytesLong[2]), &(adrBytesLong[3]));

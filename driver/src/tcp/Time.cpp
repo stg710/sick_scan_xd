@@ -6,7 +6,7 @@
 #include "sick_scan/tcp/Time.hpp"
 //#include <sys/time.h>
 #include <time.h>
-#include "sick_scan/tcp/toolbox.hpp"	// fuer "::toString()"
+#include "sick_scan/tcp/toolbox.hpp"	// for "::toString()"
 
 #ifdef WIN32
 int gettimeofday(struct timeval* tp, struct timezone* tzp) // Source: see https://stackoverflow.com/questions/10905892/equivalent-of-gettimeday-for-windows
@@ -115,7 +115,6 @@ void Time::set(UINT64 ntpTime)
 //
 void Time::set(UINT64 ntpSeconds, UINT32 ntpFractionalSeconds)
 {
-//	const UINT32 startUnixEpoche = 2208988800; // seconds from 1.1.1900 to 1.1.1900
     #pragma warning(suppress: 4244) // conversion to long
 	m_time.tv_sec = ntpSeconds - secondsFrom1900to1970;
     #pragma warning(suppress: 4244) // conversion to long
@@ -123,7 +122,7 @@ void Time::set(UINT64 ntpSeconds, UINT32 ntpFractionalSeconds)
 }
 
 /**
- * Zeit, in [s].
+ * Time in [s].
  */
 double Time::seconds()
 {
@@ -132,7 +131,7 @@ double Time::seconds()
 }
 
 //
-// Zeit(spanne), in [ms].
+// Time (span) in [ms].
 //
 UINT32 Time::total_milliseconds()
 {
@@ -199,7 +198,7 @@ Time Time::now()
 }
 
 //
-// True, wenn unser Zeitpunkt gleich oder spaeter als der andere ist.
+// True if this time is equal to or later than the other one.
 //
 bool Time::operator>=(const Time& other) const
 {
@@ -217,19 +216,19 @@ bool Time::operator>=(const Time& other) const
 }
 
 //
-// True, wenn unser Zeitpunkt frueher als der andere ist.
+// True if this time is earlier than the other one.
 //
 bool Time::operator<(const Time& other) const
 {
 	if (m_time.tv_sec < other.m_time.tv_sec)
 	{
-		// Unsere Sekunden sind kleiner
+		// Our seconds are smaller
 		return true;
 	}
 	else if ((m_time.tv_sec == other.m_time.tv_sec) &&
 			 (m_time.tv_usec < other.m_time.tv_usec))
 	{
-		// Sekunden sind gleich, aber unsere usec sind kleiner
+		// Seconds are equal, but our microseconds are smaller
 		return true;
 	}
 	
@@ -237,14 +236,13 @@ bool Time::operator<(const Time& other) const
 }
 
 //
-// True, wenn unser Zeitpunkt gleich dem anderen ist.
+// True if this time is equal to the other one.
 //
 bool Time::operator==(const Time& other) const
 {
 	if ((m_time.tv_sec == other.m_time.tv_sec) &&
 		(m_time.tv_usec == other.m_time.tv_usec))
 	{
-		// Gleich
 		return true;
 	}
 	
@@ -292,36 +290,5 @@ Time Time::operator-(const double& seconds) const
 	t1.set(seconds);
 	t2 = *this - t1;
 	return t2;
-/*	
-	if (m_time.tv_sec > other.m_time.tv_sec)
-	{
-		t.m_time.tv_sec = m_time.tv_sec - other.m_time.tv_sec;
-		UINT32 offset = 0;
-		if (m_time.tv_usec < other.m_time.tv_usec)
-		{
-			t.m_time.tv_sec -= 1;
-			offset = 1000000;
-		}
-		t.m_time.tv_usec = (m_time.tv_usec + offset) - other.m_time.tv_usec;
-	}
-	else if (m_time.tv_sec == other.m_time.tv_sec)
-	{
-		t.m_time.tv_sec = 0;
-		if (m_time.tv_usec < other.m_time.tv_usec)
-		{
-			t.m_time.tv_usec = 0;
-		}
-		else
-		{
-			t.m_time.tv_usec = m_time.tv_usec - other.m_time.tv_usec;
-		}
-	}
-	else
-	{
-		t.m_time.tv_sec = 0;
-		t.m_time.tv_usec = 0;
-	}
-	return t;
-*/
 }
 

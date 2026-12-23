@@ -1,4 +1,4 @@
-"""Offline smoke tests for the native Linux driver. Run from the repository root."""
+"""Offline smoke tests for the native driver (Linux and Windows). Run from the repository root."""
 import contextlib
 import json
 import os

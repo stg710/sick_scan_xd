@@ -5,12 +5,6 @@
 // Ethernet TCP data sender/receiver.
 //
 // Sick AG
-//
-// HISTORY
-//
-// 1.0.0	10.11.2011, VWi
-//			Initial version.
-//
 
 
 
@@ -63,7 +57,7 @@ public:
 
 private:
 	bool m_longStringWarningPrinted;
-	std::string m_rxString;						// fuer readString()
+	std::string m_rxString;						// for readString()
 	bool isClientConnected_unlocked();
 	std::list<unsigned char> m_rxBuffer;		// Main input buffer
 	void closeSocket();
@@ -75,9 +69,9 @@ private:
 	bool m_beVerbose;
 	Mutex m_socketMutex;
 #ifndef _MSC_VER	
-	INT32 m_connectionSocket;	// Socket, wenn wir der Client sind (z.B. Verbindung zum Scanner)
+	INT32 m_connectionSocket;	// Socket if we are the client (e.g. connection to the scanner)
 #else
-	SOCKET m_connectionSocket;	// Socket, wenn wir der Client sind (z.B. Verbindung zum Scanner)
+	SOCKET m_connectionSocket;	// Socket if we are the client (e.g. connection to the scanner)
 #endif
 	void readThreadFunction(bool& endThread, UINT16& waitTimeMs);
 	SickThread<Tcp, &Tcp::readThreadFunction>* m_readThread;

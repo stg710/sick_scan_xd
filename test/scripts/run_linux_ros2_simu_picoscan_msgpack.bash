@@ -42,7 +42,7 @@ sleep 3 # read -p "Press ENTER to continue..."
 # Play picoScan pcapng-files with msgpack-data, mix 30 and 60 degree segments
 echo -e "\nPlaying pcapng-files to emulate picoscan...\n"
 # python3 ./src/sick_scan_xd/test/python/multiscan_pcap_player.py --pcap_filename=./src/sick_scan_xd/test/emulator/scandata/20230911-picoscan-msgpack.pcapng --udp_port=2115 --repeat=1
-# Old pcapng files, require old configuration (all_segments_min_deg=-134 und all_segments_max_deg=+135)
+# Old pcapng files, require old configuration (all_segments_min_deg=-134 and all_segments_max_deg=+135)
 python3 ./src/sick_scan_xd/test/python/multiscan_pcap_player.py --pcap_filename=./src/sick_scan_xd/test/emulator/scandata/20230315-picoscan.pcapng --udp_port=2115 --repeat=1
 echo -e "\nPlaying pcapng-files to emulate picoScan. Note: Start of UDP msgpacks in 20221010_timtwo.pcapng takes a while...\n"
 python3 ./src/sick_scan_xd/test/python/multiscan_pcap_player.py --pcap_filename=./src/sick_scan_xd/test/emulator/scandata/20230204_timtwo_v0.18.0_msgpack_profile4.pcapng --udp_port=2115 --repeat=1

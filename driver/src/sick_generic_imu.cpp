@@ -70,9 +70,6 @@
 #include <sick_scan/sick_generic_parser.h>
 #include <sick_scan/sick_generic_imu.h>
 
-// #include <tf/tf.h>
-//#include <geometry_msgs/Pose2D.h>
-
 #define _USE_MATH_DEFINES
 
 #include <math.h>
@@ -225,15 +222,6 @@ namespace sick_scan_xd
       memcpy(&(tmpArr[i]), receiveBuffer + adrOffset, 4);
       swap_endian((unsigned char *) (&(tmpArr[i])), 4);
       adrOffset += 4;
-
-//            if ((cnt % 10) == 0)
-//           {
-//                if (i == 0)
-//                {
-//                    printf("===================\n");
-//                }
-//                printf("%2d: %8.6f\n", i, tmpArr[i]);
-//            }
     }
 
     imuValue->LinearAccelerationX(tmpArr[0]);
@@ -254,7 +242,7 @@ namespace sick_scan_xd
     imuValue->QuaternionY(tmpArr[11]);
     imuValue->QuaternionZ(tmpArr[12]);
 
-    imuValue->QuaternionAccuracy(0.0); // not used tmpArr[4]);
+    imuValue->QuaternionAccuracy(0.0);
 
 
     uint8_t val = 0x00;
@@ -400,7 +388,7 @@ namespace sick_scan_xd
         case IMU_TOKEN_ANGULAR_VELOCITY_RELIABILITY:
           uiValue = (UINT16) (0xFFFF & uliDummy);
           imuValue->AngularVelocityReliability(
-              uiValue);  // per definition is a 8 bit value, but we use a 16 bit value
+              uiValue);  // per definition is an 8 bit value, but we use a 16 bit value
           break;
         case IMU_TOKEN_LINEAR_ACCELERATION_X:
           memcpy(&floatDummy, &uliDummy, sizeof(float));
@@ -426,9 +414,7 @@ namespace sick_scan_xd
   }
 
 /*!
-\brief Test barebone implemetation from quaternio to euler (Roll-Pitch-Yaw-Sequence) to avoid problems using tf.h against bloom.
- Include tf.h for a full test and uncomment #0 for this case
-
+\brief Test of the conversion from quaternion to euler angles (Roll-Pitch-Yaw-Sequence).
 */
 
   void SickScanImu::quaternion2rpyTest()
@@ -565,35 +551,6 @@ namespace sick_scan_xd
     static double lastYaw = 0.0;
 
     static bool firstTime = true;
-    /*
-    static int cnt = 0;
-    static u_int32_t timeStampSecBuffer[1000];
-    static u_int32_t timeStampNanoSecBuffer[1000];
-    static u_int32_t timeStampSecCorBuffer[1000];
-    static u_int32_t timeStampNanoSecCorBuffer[1000];
-    static u_int32_t imuTimeStamp[1000];
-    static int timeStampValid[1000];
-
-    int idx = cnt % 1000;
-    cnt++;
-
-    int dumpIdx = 500;
-    if (cnt == dumpIdx)
-    {
-        printf("TICK;TS_SEC;TS_NANO;TS;TS_CORR_SEC;TS_CORR_NANO;TS_CORR;TS_DIFF;TS_VALID\n");
-
-        for (int i = 0; i < dumpIdx; i++)
-        {
-            double tsDouble = timeStampSecBuffer[i] + 1E-9 * timeStampNanoSecBuffer[i];
-            double tsDoubleCorr = timeStampSecCorBuffer[i] + 1E-9 * timeStampNanoSecCorBuffer[i];
-            double tsDiff = tsDouble - tsDoubleCorr;
-            printf("%10u;%10u;%10u;%16.8lf;%10u;%10u;%16.8lf;%16.8lf;%d\n",
-                   imuTimeStamp[i],
-                   timeStampSecBuffer[i], timeStampNanoSecBuffer[i], tsDouble,
-                   timeStampSecCorBuffer[i], timeStampNanoSecCorBuffer[i], tsDoubleCorr, tsDiff, timeStampValid[i]);
-        }
-    }
-     */
     if (useBinaryProtocol)
     {
       this->parseBinaryDatagram((char *) receiveBuffer, actual_length, &imuValue);
@@ -603,23 +560,13 @@ namespace sick_scan_xd
     {
       this->parseAsciiDatagram((char *) receiveBuffer, actual_length, &imuValue);
     }
-    /*
-    timeStampSecBuffer[idx] = timeStamp.sec;
-    timeStampNanoSecBuffer[idx] = timeStamp.nsec;
-    imuTimeStamp[idx] = imuValue.TimeStamp();
-*/
     uint32_t timeStampSec = (uint32_t)sec(timeStamp), timeStampNsec = (uint32_t)nsec(timeStamp);
     bool bRet = SoftwarePLL::instance().getCorrectedTimeStamp(timeStampSec, timeStampNsec,
                                                               (uint32_t) (imuValue.TimeStamp() & 0xFFFFFFFF));
     timeStamp = rosTime(timeStampSec, timeStampNsec);
-    /*
-    timeStampSecCorBuffer[idx] = timeStamp.sec;
-    timeStampNanoSecCorBuffer[idx] = timeStamp.nsec;
-    timeStampValid[idx] = bRet ? 1 : 0;
-    */
     imuMsg_.header.stamp = timeStamp;
     ROS_HEADER_SEQ(imuMsg_.header, 0);
-    imuMsg_.header.frame_id = commonPtr->config_.imu_frame_id; //
+    imuMsg_.header.frame_id = commonPtr->config_.imu_frame_id;
 
 
 

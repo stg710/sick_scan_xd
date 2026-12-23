@@ -101,49 +101,6 @@ int sick_scansegment_xd::MsgPackParser::messageCount = 0;
 uint64_t sick_scansegment_xd::MsgPackParser::telegramCount = 0;
 
 /*
- * @brief Returns the tokenized integer of a msgpack key.
- * Example: MsgpackKeyToInt("data") returns 0x11.
- */
-/* static int MsgpackKeyToInt(const std::string& key)
-{
-	static std::map<std::string, int> s_msgpack_keys = {
-		{"class" , 0x10},
-		{"data" , 0x11},
-		{"numOfElems" , 0x12},
-		{"elemSz" , 0x13},
-		{"endian" , 0x14},
-		{"elemTypes" , 0x15},
-		{"little" , 0x30},
-		{"float32" , 0x31},
-		{"uint16" , 0x34},
-		{"ChannelTheta" , 0x50},
-		{"ChannelPhi" , 0x51},
-		{"DistValues" , 0x52},
-		{"RssiValues" , 0x53},
-		{"PropertiesValues" , 0x54},
-		{"Scan" , 0x70},
-		{"TimestampStart" , 0x71},
-		{"TimestampStop" , 0x72},
-		{"ThetaStart" , 0x73},
-		{"ThetaStop" , 0x74},
-		{"ScanNumber" , 0x75},
-		{"ModuleId" , 0x76},
-		{"BeamCount" , 0x77},
-		{"EchoCount" , 0x78},
-		{"ScanSegment" , 0x90},
-		{"SegmentCounter" , 0x91},
-		{"FrameNumber" , 0x92},
-		{"Availability" , 0x93},
-		{"SenderId" , 0x94},
-		{"SegmentSize" , 0x95},
-		{"SegmentData" , 0x96},
-		{"TelegramCounter" , 0xB0},
-		{"TimestampTransmit" , 0xB1}
-	};
-	return s_msgpack_keys[key];
-} */
-
-/*
  * @brief Define msgpack keys by precompiler define (faster than calling sick_scansegment_xd::MsgpackKeyToInt)
  */
 #define MsgpackKeyToInt_class             0x10 // sick_scansegment_xd::MsgpackKeyToInt("class")
@@ -198,49 +155,6 @@ public:
 	std::vector<msgpack11::MsgPack> values;
 };
 static MsgPackKeyValues s_msgpack_keys;
-
-/*
- * @brief Returns the name of a tokenized msgpack key.
- * Example: MsgpackKeyToStr(0x11) returns "data".
- */
-/* static std::string MsgpackKeyToStr(int key)
-{
-	static std::map<int, std::string> s_msgpack_keys = {
-		{0x10 , "class"},
-		{0x11 , "data"},
-		{0x12 , "numOfElems"},
-		{0x13 , "elemSz"},
-		{0x14 , "endian"},
-		{0x15 , "elemTypes"},
-		{0x30 , "little"},
-		{0x31 , "float32"},
-		{0x34 , "uint16"},
-		{0x50 , "ChannelTheta"},
-		{0x51 , "ChannelPhi"},
-		{0x52 , "DistValues"},
-		{0x53 , "RssiValues"},
-		{0x54 , "PropertiesValues"},
-		{0x70 , "Scan"},
-		{0x71 , "TimestampStart"},
-		{0x72 , "TimestampStop"},
-		{0x73 , "ThetaStart"},
-		{0x74 , "ThetaStop"},
-		{0x75 , "ScanNumber"},
-		{0x76 , "ModuleId"},
-		{0x77 , "BeamCount"},
-		{0x78 , "EchoCount"},
-		{0x90 , "ScanSegment"},
-		{0x91 , "SegmentCounter"},
-		{0x92 , "FrameNumber"},
-		{0x93 , "Availability"},
-		{0x94 , "SenderId"},
-		{0x95 , "SegmentSize"},
-		{0x96 , "SegmentData"},
-		{0xB0 , "TelegramCounter"},
-		{0xB1 , "TimestampTransmit"}
-	};
-	return s_msgpack_keys[key];
-} */
 
 /*
  * Prints MsgPack raw data to string (debug and development only)
@@ -574,9 +488,7 @@ bool sick_scansegment_xd::MsgPackParser::Parse(std::istream& msgpack_istream, fi
 	// Get endianess of the system (destination target)
 	bool dstIsBigEndian = sick_scansegment_xd::Config::SystemIsBigEndian();
 
-	// Parse the unpacked msgpack data, see sick_scansegment_xd/python/polarscan_reader_test/polarscan_receiver_test.py for multiScan136 message format
-    // and https://github.com/SICKAG/msgpack11/blob/master/msgpack11.hpp or https://github.com/SICKAG/msgpack11/blob/master/example.cpp
-	// for details about decoding and paring MsgPack data.
+	// Parse the unpacked msgpack data,
 	try
 	{
 		sick_scansegment_xd::MsgPackValidatorData msgpack_validator_data;

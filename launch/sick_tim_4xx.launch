@@ -32,10 +32,10 @@
            Cable   Cacle
 
 
-     Check IP-address, if you scanner is not found after startup.
+     Check IP-address, if your scanner is not found after startup.
 -->
 
-<!-- You can launch the lidar on a specific ip address (e.g. 192.68.0.71) using the following example call:
+<!-- You can launch the lidar on a specific ip address (e.g. 192.168.0.71) using the following example call:
 
      ros2 launch sick_scan_xd sick_tim_4xx.launch.py hostname:=192.168.0.71
 

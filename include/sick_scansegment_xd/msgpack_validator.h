@@ -136,11 +136,11 @@ namespace sick_scansegment_xd
         float deg2rad(float angle) const { return angle * (float)(M_PI / 180.0); }
         float rad2deg(float angle) const { return angle * (float)(180.0 / M_PI); }
 
-        /** Converts an azimuth angle in radians to an integer in 0.5 degree resolution */
+        /** Converts an azimuth angle in radians to an integer in 1.0 degree resolution */
         int azimuthToInt(float azimuth_rad) const { return (int)std::round(rad2deg(azimuth_rad) / AzimuthHistogramResolution); }
         float intToAzimuth(int azimuth_idx) const { return  deg2rad(azimuth_idx * AzimuthHistogramResolution); }
 
-        /** Converts an elevation angle in radians to an integer in 0.5 degree resolution */
+        /** Converts an elevation angle in radians to an integer in 1.0 degree resolution */
         int elevationToInt(float elevation_rad) const { return (int)std::round(rad2deg(elevation_rad) / ElevationHistogramResolution); }
         float intToElevation(int elevation_idx) const { return  deg2rad(elevation_idx * ElevationHistogramResolution); }
 

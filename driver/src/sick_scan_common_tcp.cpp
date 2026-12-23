@@ -65,8 +65,7 @@
 #ifdef _MSC_VER
 #pragma warning(disable: 4996)
 #pragma warning(disable: 4267)
-#pragma warning(disable: 4101)   // C4101: "e" : Unreferenzierte lokale Variable
-//#define _WIN32_WINNT 0x0501
+#pragma warning(disable: 4101)   // C4101: unreferenced local variable
 
 #endif
 
@@ -198,7 +197,6 @@ namespace sick_scan_xd
       rosNodePtr nh, SickGenericParser *parser, char cola_dialect_id)
       :
       SickScanCommon(nh, parser),
-      //deadline_(io_service_),
       hostname_(hostname),
       port_(port),
       timelimit_(timelimit)
@@ -220,14 +218,6 @@ namespace sick_scan_xd
     m_numberOfBytesInReceiveBuffer = 0;
     m_alreadyReceivedBytes = 0;
     this->setReplyMode(0);
-    // io_service_.setReadCallbackFunction(boost::bind(&SopasDevice::readCallbackFunction, this, _1, _2));
-
-    // Set up the deadline actor to implement timeouts.
-    // Based on blocking TCP example on:
-    // http://www.boost.org/doc/libs/1_46_0/doc/html/boost_asio/example/timeouts/blocking_tcp_client.cpp
-    //deadline_.expires_at(boost::posix_time::pos_infin);
-    //checkDeadline();
-
   }
 
   SickScanCommonTcp::~SickScanCommonTcp()
@@ -439,8 +429,8 @@ namespace sick_scan_xd
 
 
   /**
- * Read callback. Diese Funktion wird aufgerufen, sobald Daten auf der Schnittstelle
- * hereingekommen sind.
+ * Read callback. This function is called as soon as data has been received on the
+ * interface.
  */
 
   void SickScanCommonTcp::processFrame(rosTime timeStamp, SopasEventMessage &frame)
@@ -606,26 +596,6 @@ namespace sick_scan_xd
     return retval == ExitSuccess;
   }
 
-  // void SickScanCommonTcp::handleRead(boost::system::error_code error, size_t bytes_transfered)
-  // {
-  //   ec_ = error;
-  //   bytes_transfered_ += bytes_transfered;
-  // }
-
-
-  // void SickScanCommonTcp::checkDeadline()
-  // {
-  //   if (deadline_.expires_at() <= boost::asio::deadline_timer::traits_type::now())
-  //   {
-  //     // The reason the function is called is that the deadline expired. Close
-  //     // the socket to return all IO operations and reset the deadline
-  //     deadline_.expires_at(boost::posix_time::pos_infin);
-  //   }
-
-  //   // Nothing bad happened, go back to sleep
-  //   deadline_.async_wait(boost::bind(&SickScanCommonTcp::checkDeadline, this));
-  // }
-
 
   int SickScanCommonTcp::numberOfDatagramInInputFifo()
   {
@@ -729,11 +699,9 @@ namespace sick_scan_xd
       return ExitSuccess;
     }
 
-    // Set timeout in 5 seconds
     const int BUF_SIZE = 65536;
     char buffer[BUF_SIZE];
     int bytes_read;
-    // !!!
     if (getEmulSensor())
     {
 
@@ -776,7 +744,6 @@ namespace sick_scan_xd
 
     if (this->getEmulSensor())
     {
-      // boost::this_thread::sleep(boost::posix_time::milliseconds(waitingTimeInMs));
       rosTime timeStamp = rosTimeNow();
       uint32_t nanoSec = nsec(timeStamp);
       double waitTime10Hz = 10.0 * (double) nanoSec / 1E9;  // 10th of sec. [0..10[

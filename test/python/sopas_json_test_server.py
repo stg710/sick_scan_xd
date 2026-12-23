@@ -8,7 +8,7 @@
     python sopas_json_test_server.py --tcp_port=<int> --json_file=<filepath>
     
     Example:
-    python ../test/python/sopas_test_server.py --tcp_port=2111 --json_file=../emulator/scandata/20221018_rms_1xxx_ascii_rawtarget_object.pcapng.json
+    python ../test/python/sopas_json_test_server.py --tcp_port=2111 --json_file=../emulator/scandata/20221018_rms_1xxx_ascii_rawtarget_object.pcapng.json
 
 """
 

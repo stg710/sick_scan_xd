@@ -9,8 +9,8 @@
 //  ScopedLock
 // ****************************************************************************
 
-// Konstruktor.
-// Lock sperren.
+// Constructor.
+// Acquires the lock.
 ScopedLock::ScopedLock(Mutex* mutexPtr)
 {
 	m_mutexPtr = mutexPtr;
@@ -20,8 +20,8 @@ ScopedLock::ScopedLock(Mutex* mutexPtr)
 	}
 }
 
-// Destruktor.
-// Lock wieder freigeben.
+// Destructor.
+// Releases the lock.
 ScopedLock::~ScopedLock()
 {
 	if (m_mutexPtr != NULL)

@@ -126,7 +126,6 @@ namespace sick_scan_xd
       CMD_ACTIVATE_STANDBY,
       CMD_SET_PARTICLE_FILTER,
       CMD_SET_MEAN_FILTER,
-      // CMD_ALIGNMENT_MODE,
       CMD_SCAN_LAYER_FILTER,
       CMD_APPLICATION_MODE,
       CMD_APPLICATION_MODE_FIELD_ON,
@@ -187,7 +186,7 @@ namespace sick_scan_xd
       CMD_SET_NTP_SERVER_IP_ADDR,
       CMD_SET_TO_COLA_A_PROTOCOL,  //		sWN EIHstCola 1  // Cola B 	sWN EIHstCola 0  // Cola A
       CMD_SET_TO_COLA_B_PROTOCOL,  //
-      CMD_GET_SAFTY_FIELD_CFG,// gets the safty fields cfg olny tim 7xxs supported at the moment
+      CMD_GET_SAFTY_FIELD_CFG, // query the safety field configuration (TiM7xxS only)
 
       CMD_GET_LFEREC,              // query LFErec messages, send "sRN LFErec"
       CMD_SET_LFEREC_ACTIVE,       // activate LFErec messages, send "sEN LFErec 1"
@@ -195,21 +194,11 @@ namespace sick_scan_xd
       CMD_SET_LID_INPUTSTATE_ACTIVE,  // activate LIDinputstate messages, send "sEN LIDinputstate 1"
       CMD_SET_SCAN_CFG_LIST,
 
-
-      // Supported by sick_generic_caller version 2.7.3 and above:
       CMD_SET_LFPMEANFILTER, // MRS1xxx, LMS1xxx, LMS4xxx, LRS4xxx: "sWN LFPmeanfilter" + { 1 byte 0|1 active/inactive } + { 2 byte 0x02 ... 0x64 number of scans } + { 1 byte 0x00 }
       CMD_SET_LFPMEDIANFILTER, // MRS1xxx, LMS1xxx, LMS4xxx, LRS4xxx: "sWN LFPmedianfilter" (3x1 median filter) + { 1 byte 0|1 active/inactive } + { 2 byte 0x03 }
       CMD_SET_LMDSCANDATASCALEFACTOR, // LRS4xxx: "sWN LMDscandatascalefactor" + { 4 byte float }, e.g. scalefactor 1.0f = 0x3f800000, scalefactor 2.0f = 0x40000000
-
-      // Supported by sick_generic_caller version 2.8.4 and above:
       CMD_SET_GLARE_DETECTION_SENS, // Glare Detection Sensitivity (LRS4xxx only): glare_detection_sens<0: do not apply, glare_detection_sens==0: deactivate glare_detection_filter, glare_detection_sens==5: medium glare detection sensitivity, glare_detection_sens==10: sensitive glare detection filter
-
-      // CMD_SET_ALIGNMENT_MODE, // Support for MRS-1000 layer activation (alignment mode): do not overwrite: -1, all Layer: 0 (default), red Layer (-2.5 deg): 1, blue Layer (0 deg): 2, green Layer (+2.5 deg): 3, yellow Layer (+5 deg): 4
       CMD_SET_SCAN_LAYER_FILTER, // MRS-1000 scan layer activation mask, "sWN ScanLayerFilter <number of layers> <layer 1: on/off> … <layer N: on/off>"",  default: all layer activated: "sWN ScanLayerFilter 4 1 1 1 1"
-
-      // ML: Add above new CMD-Identifier
-      //
-      //
       CMD_END // CMD_END is a tag for end of enum - never (re-)move it. It must be the last element.
     };
 // --- START KEYWORD DEFINITIONS ---
@@ -223,7 +212,7 @@ namespace sick_scan_xd
 
     virtual ~SickScanCommon();
 
-    int setParticleFilter(bool _active, int _particleThreshold);//actualy only 500 mm is working.
+    int setParticleFilter(bool _active, int _particleThreshold); // currently, only 500 mm is supported
 
     /*! Changes the Identifier of a commandstr. to its expected answer counterpart
      *
@@ -254,7 +243,7 @@ namespace sick_scan_xd
 
     int get2ndSopasResponse(std::vector<uint8_t>& sopas_response, const std::string& sopas_keyword);
 
-    static bool useUserLevelService(const std::string& lidarName); // check, whether we sould use authorized client (level 3) or service (level 4) a
+    static bool useUserLevelService(const std::string& lidarName); // check, whether we should use authorized client (level 3) or service (level 4) a
 
     ExitCode checkColaTypeAndSwitchToConfigured(bool useBinaryCmd);
 
@@ -362,10 +351,6 @@ namespace sick_scan_xd
     // Read ActiveFieldSet
     int readActiveFieldSet(int& active_field_set, std::vector<unsigned char>& sopasReply, bool useBinaryCmd = true);
 
-    // move back to private
-    /* FÜR MRS10000 brauchen wir einen Publish und eine NAchricht */
-    // Should we publish laser or point cloud?
-    // ros::Publisher cloud_pub_;
     rosPublisher<ros_sensor_msgs::PointCloud2> cloud_pub_;
     rosPublisher<ros_sensor_msgs::Imu> imuScan_pub_;
     rosPublisher<sick_scan_msg::Encoder> Encoder_pub;
@@ -417,7 +402,7 @@ namespace sick_scan_xd
     std::string replyToString(const std::vector<unsigned char> &reply);
 
     /**
-    * \param [in] *vecArr to (unsigned) char buffer in big endian byte oder (MSB first)
+    * \param [in] *vecArr to (unsigned) char buffer in big endian byte order (MSB first)
     *
     * \returns    unsigned long value as interpretation of big endian long value
     */
@@ -475,7 +460,7 @@ namespace sick_scan_xd
     uint8_t* diagnosticPub_ = 0; // always 0
 #endif
     double expectedFrequency_;
-    std::string deviceIdentStr; // devide id from sopas response to "sRN DeviceIdent"
+    std::string deviceIdentStr; // device id from sopas response to "sRN DeviceIdent"
 
     // Parser
     SickGenericParser *parser_ = 0;
@@ -510,9 +495,6 @@ namespace sick_scan_xd
 
 
     double m_min_intensity; // Set range of LaserScan messages to infinity, if intensity < min_intensity (default: 0)
-
-    //void getConfigUpdateParam(SickScanConfig & cfg);
-    //void setConfigUpdateParam(SickScanConfig & cfg);
 
     int m_read_timeout_millisec_default;
     int m_read_timeout_millisec_startup;

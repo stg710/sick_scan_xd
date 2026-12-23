@@ -25,9 +25,9 @@ function killSimulation () {
   sleep 1
 }
 
-# "rostopic echo -n 10" makes sure tha sick_scan_xd driver publishes the pointcloud (otherwise rostopic echo will stuck in an endless loop)
-function rostopicEcho10Times () {
-  python3 ./src/sick_scan_xd/test/python/ros2_wait_for_cloud_message.py # ROS2 equivalent
+# Waits for 10 pointcloud messages to make sure that the sick_scan_xd driver publishes (blocks otherwise)
+function waitFor10CloudMessages () {
+  python3 ./src/sick_scan_xd/test/python/ros2_wait_for_cloud_message.py
 }
 
 # killRestartEmulator delay kills sick_scan_emulator and restarts sick_scan_emulator after a given delay in seconds
@@ -45,7 +45,7 @@ function killRestartEmulatorOnce () {
   local delay=$1
   killRestartEmulator $delay
   sleep 20
-  rostopicEcho10Times # make sure sick_scan_xd driver publishes the pointcloud (otherwise rostopic echo will stuck in an endless loop here)
+  waitFor10CloudMessages
 }
 
 # killRestartEmulatorTwice delay kills sick_scan_emulator and restarts sick_scan_emulator twice with a given delay and waits for the pointcloud messages
@@ -55,7 +55,7 @@ function killRestartEmulatorTwice () {
   sleep $delay
   killRestartEmulator $delay
   sleep 20
-  rostopicEcho10Times # make sure sick_scan_xd driver publishes the pointcloud (otherwise rostopic echo will stuck in an endless loop here)
+  waitFor10CloudMessages
 }
 
 # killRestartEmulatorTwice delay kills sick_scan_emulator and restarts sick_scan_emulator three times with a given delay and waits for the pointcloud messages
@@ -67,7 +67,7 @@ function killRestartEmulatorThreeTimes () {
   sleep $delay
   killRestartEmulator $delay
   sleep 20
-  rostopicEcho10Times # make sure sick_scan_xd driver publishes the pointcloud (otherwise rostopic echo will stuck in an endless loop here)
+  waitFor10CloudMessages
 }
 
 # killRestartEmulatorTwice delay kills sick_scan_emulator and restarts sick_scan_emulator a random number of times with a random delay and finally waits for the pointcloud messages
@@ -80,7 +80,7 @@ function killRestartEmulatorRandomly () {
     sleep $rand_delay
   done
   sleep 20
-  rostopicEcho10Times # make sure sick_scan_xd driver publishes the pointcloud (otherwise rostopic echo will stuck in an endless loop here)
+  waitFor10CloudMessages
 }
 
 # Run ros2 simulation with reconnecting
@@ -125,7 +125,7 @@ for n in {1..10} ; do
 done
 
 # Ensure that driver receives tcp messages after reconnect
-rostopicEcho10Times # make sure sick_scan_xd driver publishes the pointcloud (otherwise rostopic echo will stuck in an endless loop here)
+waitFor10CloudMessages
 for n in {1..10} ; do  
   echo -e "mrs1104 emulation running. Close rviz or press 'q' to exit..." ; read -t 1.0 -n1 -s key
   if [[ $key = "q" ]] || [[ $key = "Q" ]]; then break ; fi

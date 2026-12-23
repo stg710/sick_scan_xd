@@ -173,7 +173,7 @@ namespace sick_scan_xd
     int32_t i32_val[1];
   };
   
-  // Convert a hex string to 32, 16 or 8 bit signed integer (2er compliment)
+  // Convert a hex string to 32, 16 or 8 bit signed integer (two's complement)
   static int getHexValue_32_16_8_signed(std::string str)
   {
     INT_4BYTE_UNION conv;
@@ -194,7 +194,7 @@ namespace sick_scan_xd
     return 0;
   }
 
-  // Convert a hex string to 32 or 16 bit signed integer (2er compliment)
+  // Convert a hex string to 32 or 16 bit signed integer (two's complement)
   static int getHexValue_32_16_signed(std::string str)
   {
     INT_4BYTE_UNION conv;
@@ -215,14 +215,14 @@ namespace sick_scan_xd
 
   int getHexValue(std::string str)
   {
-    // Hexvalues < 0x8000 are always positiv (unsigned), but hexvalues >= 0x8000 are interpreted as signed values (2er compliment)
+    // Hexvalues < 0x8000 are always positiv (unsigned), but hexvalues >= 0x8000 are interpreted as signed values (two's complement)
     return getHexValue_32_16_signed(str);
     // return getHexValue_32_16_8_signed(str);
     // return getHexValue_32_signed(str);
   }
 
 #if 0 // Basic unittests, disabled by default
-  // Basic unittest for hex string to signed integer conversion (8, 16 or 32 bit signed values in 2er compliment).
+  // Basic unittest for hex string to signed integer conversion (8, 16 or 32 bit signed values in two's complement).
   static void unittestHex2Int_32_16_8_signed(const char* hexstr, int value)
   {
     int val = getHexValue_32_16_8_signed(hexstr);
@@ -231,7 +231,7 @@ namespace sick_scan_xd
     else
       std::cerr << "## ERROR: " << hexstr << " = " << val << ", expected " << value << std::endl;
   }
-  // Basic unittest for hex string to signed integer conversion (16 or 32 bit signed values in 2er compliment).
+  // Basic unittest for hex string to signed integer conversion (16 or 32 bit signed values in two's complement).
   static void unittestHex2Int_32_16_signed(const char* hexstr, int value)
   {
     int val = getHexValue_32_16_signed(hexstr);
@@ -240,7 +240,7 @@ namespace sick_scan_xd
     else
       std::cerr << "## ERROR: " << hexstr << " = " << val << ", expected " << value << std::endl;
   }
-  // Some basic unittests for hex string to signed integer conversion (8, 16 or 32 bit signed values in 2er compliment). 
+  // Some basic unittests for hex string to signed integer conversion (8, 16 or 32 bit signed values in two's complement).
   // See online converter e.g. https://www.rapidtables.com/convert/number/hex-to-decimal.html
   static void unittestsHex2Int()
   {
@@ -378,7 +378,6 @@ namespace sick_scan_xd
 
   static int32_t radarFieldToInt32(const RadarDatagramField& field, bool useBinaryProtocol)
   {
-    // unittestsHex2Int(); // Basic unittests, disabled by default
     int32_t i32_value = 0;
     if(useBinaryProtocol)
     {
@@ -629,8 +628,6 @@ namespace sick_scan_xd
     int exitCode = ExitSuccess;
     bool dumpData = false;
 
-    // !!!!!
-    // verboseLevel = 1;
     int HEADER_FIELDS = 32;
 
     // Reserve sufficient space
@@ -733,14 +730,6 @@ namespace sick_scan_xd
 
         PREHADERR_TOKEN_FIX_NUM};  // Number of fix token (excluding aEncoderBlock)
 */
-    /*
-     * To read a single unsigned byte, use the %hhx modifier.
-     * %hx is for an unsigned short,
-     * %x is for an unsigned int,
-     * %lx is for an unsigned long,
-     * and %llx is for an `unsigned long long.
-     *
-     */
     if (count < PREHADERR_TOKEN_FIX_NUM)
     {
       ROS_WARN_STREAM("parseRadarDatagram: " << count << " fields in datagram, at least " << PREHADERR_TOKEN_FIX_NUM << " fields required");
@@ -1125,9 +1114,8 @@ namespace sick_scan_xd
 
     // end
     std::string header = "\x2sSN LMDradardata 1 1 112F6E9 0 0 DFB6 B055 6E596002 6E5AE0E5 0 0 0 0 0 0 1 0 0 ";
-    // std::string header =   "\x2sSN LMDradardata 10 20 30 5 6 40 50 60 70 90 A0 B0 C0 D0 E0 1 A000 FFFFFF00 ";
     int channel16BitCnt = 4;
-    // Faktoren fuer Rohziele: 40.0 0.16 0.04 1.00 1.00
+    // factors for raw targets: 40.0 0.16 0.04 1.00 1.00
     float rawTargetFactorList[] = {40.0f, 0.16f, 0.04f, 1.00f, 1.00f};
     float objectFactorList[] = {64.0f, 64.0f, 0.1f, 0.1f, 0.75f, 1.0f};
 
@@ -1171,8 +1159,6 @@ namespace sick_scan_xd
     int channel8BitCnt = channel8BitID.size();
     int objectChannel16BitCnt = 5;
     channel16BitCnt = channel16BitID.size();
-    //float x = 20.0;
-    //float speed = 50.0; // [m/s]
     std::vector<SickScanRadarRawTarget> rawTargetList;
 
 #if 0 // simulate railway crossing
@@ -1208,7 +1194,7 @@ namespace sick_scan_xd
         y = (float)(iY * 2.0f);
         float speed = y * 10.0f; // [m/s]
         vehicle.V3Dx(speed); // +/- 20 m/s
-        vehicle.V3Dy(0.1f); // just for testing
+        vehicle.V3Dy(0.1f);
 
         float xOff = 20.0;
         if (speed < 0.0)
@@ -1693,7 +1679,6 @@ namespace sick_scan_xd
             }
             if (iLoop == RADAR_PROC_RAW_TARGET)
             {
-              // is this a deep copy ???
               radarMsg_.targets = cloud_;
             }
           }

@@ -114,10 +114,10 @@ bool SopasBase::init(SopasProtocol protocol,
 
 
 //
-// Verbinde mit dem unter init() eingestellten Geraet, und pruefe die Verbindung
-// durch einen DeviceIdent-Aufruf.
+// Connects to the device configured by init() and checks the connection
+// with a DeviceIdent request.
 //
-// true = Erfolgreich.
+// true = success.
 //
 bool SopasBase::connect()
 {
@@ -253,8 +253,8 @@ void SopasBase::readCallbackFunctionS(void* obj, UINT8* buffer, UINT32& numOfByt
 
 
 /**
- * Read callback. Diese Funktion wird aufgerufen, sobald Daten auf der Schnittstelle
- * hereingekommen sind.
+ * Read callback. This function is called as soon as data has been received on the
+ * interface.
  */
 void SopasBase::readCallbackFunction(UINT8* buffer, UINT32& numOfBytes)
 {
@@ -427,10 +427,10 @@ SopasEventMessage SopasBase::findFrameInReceiveBuffer()
 			}
 		}
 
-		// Pruefe Laenge des Pufferinhalts
+		// Check the length of the buffer content
 		if (m_numberOfBytesInReceiveBuffer < 9)
 		{
-			// Es sind nicht genug Daten fuer einen Frame
+			// Not enough data for a frame
 			printInfoMessage("SopasBase::findFrameInReceiveBuffer: Frame cannot be decoded yet, only " +
 								 ::toString(m_numberOfBytesInReceiveBuffer) + " bytes in the buffer.", m_beVerbose);
 			return SopasEventMessage();
@@ -441,7 +441,7 @@ SopasEventMessage SopasBase::findFrameInReceiveBuffer()
 		payloadlength = colab::getIntegerFromBuffer<UINT32>(m_receiveBuffer, pos);
 		printInfoMessage("SopasBase::findFrameInReceiveBuffer: Decoded payload length is " + ::toString(payloadlength) + " bytes.", m_beVerbose);
 		
-		// Ist die Datenlaenge plausibel und wuede in den Puffer passen?
+		// Is the data length plausible and does it fit into the buffer?
 		if (payloadlength > (sizeof(m_receiveBuffer) - 9))
 		{
 			// magic word + length + checksum = 9
@@ -472,7 +472,7 @@ SopasEventMessage SopasBase::findFrameInReceiveBuffer()
 		pos = frameLen - 1;
 		checkSum = colab::getIntegerFromBuffer<UINT8>(m_receiveBuffer, pos);
 
-		// Erzeuge die Pruefsumme zum Vergleich
+		// Calculate the checksum for comparison
 		for (UINT16 i = 8; i < (frameLen - 1); i++)
 		{
 			pos = i;
@@ -480,7 +480,7 @@ SopasEventMessage SopasBase::findFrameInReceiveBuffer()
 			temp_xor = temp_xor ^ temp;
 		}
 
-		// Vergleiche die Pruefsummen
+		// Compare the checksums
 		if (temp_xor != checkSum)
 		{
 			printWarning("SopasBase::findFrameInReceiveBuffer: Wrong checksum, Frame discarded.");
@@ -641,7 +641,7 @@ bool SopasBase::receiveAnswer_CoLa_A(SopasCommand cmd, UINT16 index, UINT32 time
 					}
 					else if (receivedCommand == EA)
 					{
-						// Antwort auf Event-Abonnement setzen/loeschen.
+						// Answer to subscribing or unsubscribing an event.
 						printInfoMessage("SopasBase::receiveAnswer_CoLa_A: Event (by index) successfully (un)registered: " + 
 										 ::toString(receivedIndex) + ".", m_beVerbose);
 
@@ -738,7 +738,7 @@ bool SopasBase::receiveAnswer_CoLa_A(SopasCommand cmd, std::string name, UINT32 
 					}
 					else if (receivedCommand == EA)
 					{
-						// Antwort auf Event-Abonnement setzen/loeschen.
+						// Answer to subscribing or unsubscribing an event.
 
 						printInfoMessage("SopasBase::  Event successfully (un)registered: " + receivedName + ".", m_beVerbose);
 						m_numberOfBytesInResponseBuffer = 0;
@@ -807,7 +807,7 @@ bool SopasBase::receiveAnswer_CoLa_B(SopasCommand cmd, std::string name, UINT32 
 			// there are only complete frames in response buffer
 			SopasEventMessage frame (m_responseBuffer, CoLa_B, m_numberOfBytesInResponseBuffer);
 
-			// Parse Sopas Kommando
+			// Parse the SOPAS command
 			//			receivedCommand = stringToSopasCommand(colab::getCommandStringFromBuffer(m_responseBuffer));
 			receivedCommand = stringToSopasCommand(frame.getCommandString());
 
@@ -815,7 +815,7 @@ bool SopasBase::receiveAnswer_CoLa_B(SopasCommand cmd, std::string name, UINT32 
 
 			if (receivedCommand == FA)
 			{
-				// Fehlermeldung vom Sensor
+				// Error message from the sensor
 				nextData = 0;
 				UINT16 errorCode = colab::getIntegerFromBuffer<UINT16>(&(m_responseBuffer[11]), nextData);
 				printWarning("SopasBase::receiveAnswer_CoLa_B: Error from sensor! Code=" + toString(errorCode) +
@@ -826,9 +826,9 @@ bool SopasBase::receiveAnswer_CoLa_B(SopasCommand cmd, std::string name, UINT32 
 
 			if (cmd != receivedCommand)
 			{
-				// Nicht die gesuchte Antwort
-				// da der sensor über sopas immer nur eine anfrage zur zeit bedienen kann, koennen wir die
-				// Nachricht wegwerfen
+				// Not the answer we are looking for
+				// The sensor handles only one SOPAS request at a time, so the
+				// message can be discarded
 				printInfoMessage("SopasBase::receiveAnswer_CoLa_B: This is not the answer (" + sopasCommandToString(receivedCommand) + ") are waiting for ("
 						+ sopasCommandToString(cmd) + ").", m_beVerbose);
 				m_numberOfBytesInResponseBuffer = 0;
@@ -844,7 +844,7 @@ bool SopasBase::receiveAnswer_CoLa_B(SopasCommand cmd, std::string name, UINT32 
 
 			if (name != receivedName)
 			{
-				// Nicht die gesuchte Antwort
+				// Not the answer we are looking for
 				printInfoMessage("SopasBase::receiveAnswer_CoLa_B: This is not the answer we are waiting for. (" + frame.getCommandString() +
 									 ", " + name + ").", m_beVerbose);
 
@@ -854,7 +854,7 @@ bool SopasBase::receiveAnswer_CoLa_B(SopasCommand cmd, std::string name, UINT32 
 
 			if (receivedCommand == WA)
 			{
-				// Variable schreiben erfolgreich
+				// Variable written successfully
 				printInfoMessage("SopasBase::receiveAnswer_CoLa_B: Variable successfully set.", m_beVerbose);
 				m_numberOfBytesInResponseBuffer = 0;
 				return true;
@@ -866,7 +866,7 @@ bool SopasBase::receiveAnswer_CoLa_B(SopasCommand cmd, std::string name, UINT32 
 				m_numberOfBytesInResponseBuffer = 0;
 				return true;
 			}
-			// Antwort auf Methode ByName
+			// Answer to a method, by name
 			else if (receivedCommand == AN )
 			{
 				printInfoMessage("SopasBase::receiveAnswer_CoLa_B: Answer to method call " + receivedName + ".", m_beVerbose);
@@ -876,7 +876,7 @@ bool SopasBase::receiveAnswer_CoLa_B(SopasCommand cmd, std::string name, UINT32 
 			}
 			else if (receivedCommand == RA)
 			{
-				// Antwort auf das Lesen einer Variablen
+				// Answer to reading a variable
 				answer = new SopasAnswer(&m_responseBuffer[nextData], m_numberOfBytesInResponseBuffer - nextData);
 				m_numberOfBytesInResponseBuffer = 0;
 				return true;
@@ -890,7 +890,7 @@ bool SopasBase::receiveAnswer_CoLa_B(SopasCommand cmd, std::string name, UINT32 
 			}
 			else
 			{
-				// unbekannter oder unbehandelter Befehl
+				// Unknown or unhandled command
 				printInfoMessage("SopasBase::receiveAnswer_CoLa_B: Untreated Sopas command.", m_beVerbose);
 				m_numberOfBytesInResponseBuffer = 0;
 				return false;
@@ -1011,7 +1011,7 @@ bool SopasBase::receiveAnswer_CoLa_B(SopasCommand cmd, UINT16 index, UINT32 time
 //			traceBuffer("Response in response buffer:", m_responseBuffer, m_numberOfBytesInResponseBuffer);
 			SopasEventMessage frame (m_responseBuffer, CoLa_B, m_numberOfBytesInResponseBuffer);
 
-			// Parse Sopas Kommando
+			// Parse the SOPAS command
 			receivedCommand = stringToSopasCommand(frame.getCommandString());
 
 			printInfoMessage("SopasBase::receiveAnswer_CoLa_B_idx: ReceivedCommand= " + frame.getCommandString() + ".", beVerboseHere);
@@ -1031,9 +1031,9 @@ bool SopasBase::receiveAnswer_CoLa_B(SopasCommand cmd, UINT16 index, UINT32 time
 
 			else if (index != receivedIndex)
 			{
-				// Nicht die gesuchte Antwort
-				// da der sensor über sopas immer nur eine anfrage zur zeit bedienen kann, koennen wir die
-				// Nachricht wegwerfen
+				// Not the answer we are looking for
+				// The sensor handles only one SOPAS request at a time, so the
+				// message can be discarded
 				printInfoMessage("SopasBase::receiveAnswer_CoLa_B_idx: This is not the index we are waiting for (expected="
 						+ toString(index) + ", received=" + toString(receivedIndex) + ")." , beVerboseHere);
 				m_numberOfBytesInResponseBuffer = 0;
@@ -1052,7 +1052,7 @@ bool SopasBase::receiveAnswer_CoLa_B(SopasCommand cmd, UINT16 index, UINT32 time
 			
 			else if (receivedCommand == WA)
 			{
-				// Variable schreiben erfolgreich
+				// Variable written successfully
 				printInfoMessage("SopasBase::receiveAnswer_CoLa_B_idx: Variable successfully set.", beVerboseHere);
 				m_numberOfBytesInResponseBuffer = 0;
 				return true;
@@ -1060,7 +1060,7 @@ bool SopasBase::receiveAnswer_CoLa_B(SopasCommand cmd, UINT16 index, UINT32 time
 
 			else if (receivedCommand == EA)
 			{
-				// Antwort auf Event-Abonnement setzen/loeschen.
+				// Answer to subscribing or unsubscribing an event.
 				printInfoMessage("SopasBase::receiveAnswer_CoLa_B_idx: Event successfully (un)registered: " + ::toString(receivedIndex) + ".", beVerboseHere);
 				m_numberOfBytesInResponseBuffer = 0;
 				return true;
@@ -1068,7 +1068,7 @@ bool SopasBase::receiveAnswer_CoLa_B(SopasCommand cmd, UINT16 index, UINT32 time
 
 			else if (receivedCommand == AI )
 			{
-				// Antwort auf entfernten Methodenaufruf (by name oder by index).
+				// Answer to a remote method call (by name or by index).
 				printInfoMessage("SopasBase::receiveAnswer_CoLa_B_idx: Answer to method call with index " + ::toString(receivedIndex) + ".", beVerboseHere);
 				answer = new SopasAnswer(&m_responseBuffer[nextData], m_numberOfBytesInResponseBuffer - nextData);
 				m_numberOfBytesInResponseBuffer = 0;
@@ -1077,7 +1077,7 @@ bool SopasBase::receiveAnswer_CoLa_B(SopasCommand cmd, UINT16 index, UINT32 time
 
 			else if (receivedCommand == RA)
 			{
-				// Antwort auf das Lesen einer Variablen
+				// Answer to reading a variable
 				printInfoMessage("SopasBase::receiveAnswer_CoLa_B_idx: Answer to read variable with index " + ::toString(receivedIndex) + ".", beVerboseHere);
 
 				answer = new SopasAnswer(&m_responseBuffer[nextData], m_numberOfBytesInResponseBuffer - nextData);
@@ -1093,7 +1093,7 @@ bool SopasBase::receiveAnswer_CoLa_B(SopasCommand cmd, UINT16 index, UINT32 time
 			}
 			else
 			{
-				// unbekannter oder unbehandelter Befehl
+				// Unknown or unhandled command
 				printInfoMessage("SopasBase::receiveAnswer_CoLa_B_idx: Untreated Sopas command.", beVerboseHere);
 				m_numberOfBytesInResponseBuffer = 0;
 				return false;
@@ -1157,7 +1157,7 @@ void SopasBase::processFrame_CoLa_A(SopasEventMessage& frame)
 	{
 		if (frame.size() > 8)
 		{
-			// "SN" ist ein abonniertes Event, z.B. Scans oder Schutzfelder
+			// "SN" is a subscribed event, e.g. scans or protective fields
 			std::string eventName;
 			UINT32 i = 5;// Pointer to the fist Letter of the event Name (without the first 5 bytes: "STX's''S''N'' '")
 			while (m_receiveBuffer[i] != ' ' && i < frame.size() )
@@ -1174,7 +1174,7 @@ void SopasBase::processFrame_CoLa_A(SopasEventMessage& frame)
 			}
 			else
 			{
-				// Das Event ist unbekannt
+				// The event is unknown
 				printWarning("SopasBase::Received an unknown event! Event name is: " + eventName + ".");
 			}
 //
@@ -1202,13 +1202,13 @@ void SopasBase::processFrame_CoLa_A(SopasEventMessage& frame)
 //				}
 //			}
 //			else
-//			{ // Das Event ist unbekannt
+//			{ // The event is unknown
 //				printWarning("SopasBase::Received an unknown event! Short name is: " << eventName << "." << std::endl;
 //			}
 		}
 		else
 		{
-			// Das Kommando ist insgesamt zu kurz zum dekodieren
+			// The command is too short to be decoded
 			printWarning("SopasBase::Received a very short (and unknown) event! Frame length is " + ::toString(frame.size()) +
 											" bytes.");
 		}
@@ -1233,7 +1233,7 @@ void SopasBase::processFrame_CoLa_A(SopasEventMessage& frame)
 //
 void SopasBase::processFrame_CoLa_B(SopasEventMessage& frame)
 {
-	// Lese das "Kommando" aus
+	// Read the command
 	std::string command = colab::getCommandStringFromBuffer(m_receiveBuffer);
 
 	printInfoMessage("SopasBase::processFrame_CoLa_B: Command is " + command + ".", m_beVerbose);
@@ -1303,13 +1303,13 @@ void SopasBase::copyFrameToResposeBuffer(UINT32 frameLength)
 
 	if (frameLength <= sizeof(m_responseBuffer))
 	{
-		// Wir duerfen kopieren
+		// The frame fits, copy it
 		memcpy(m_responseBuffer, m_receiveBuffer, frameLength);
 		m_numberOfBytesInResponseBuffer = frameLength;
 	}
 	else
 	{
-		// Der respose-Buffer ist zu klein
+		// The response buffer is too small
 		printError("SopasBase::copyFrameToResposeBuffer: Failed to copy frame (Length=" + ::toString(frameLength) +
 									   " bytes) to response buffer because the response buffer is too small (buffer size=" +
 									   ::toString(sizeof(m_responseBuffer)) + " bytes).");

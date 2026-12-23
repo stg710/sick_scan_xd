@@ -275,12 +275,12 @@ sick_scansegment_xd::CompactDataHeader sick_scansegment_xd::CompactDataParser::P
 {
     uint32_t byte_cnt = 0;
     sick_scansegment_xd::CompactDataHeader header;
-    header.commandId = readUnsigned<uint32_t>(scandata + byte_cnt, &byte_cnt);         // Telegram type, expected value: 1
+    header.commandId = readUnsigned<uint32_t>(scandata + byte_cnt, &byte_cnt);         // Telegram type, expected value: 1 (scan data) or 2 (imu data)
     if (header.commandId == 1) // scan data in compact format
     {
       header.telegramCounter = readUnsigned<uint64_t>(scandata + byte_cnt, &byte_cnt);   // Incrementing telegram counter, starting with 1, number of telegrams since power up
       header.timeStampTransmit = readUnsigned<uint64_t>(scandata + byte_cnt, &byte_cnt); // Sensor timestamp in microseconds since 1.1.1970 00:00 UTC
-      header.telegramVersion = readUnsigned<uint32_t>(scandata + byte_cnt, &byte_cnt);   // Telegram version, expected value: 4
+      header.telegramVersion = readUnsigned<uint32_t>(scandata + byte_cnt, &byte_cnt);   // Telegram version, supported values: 3 and 4
       header.sizeModule0 = readUnsigned<uint32_t>(scandata + byte_cnt, &byte_cnt);       // Size of first module in byte
     }
     else if (header.commandId == 2) // imu data in compact format, all values in little endian
@@ -309,28 +309,6 @@ sick_scansegment_xd::CompactDataHeader sick_scansegment_xd::CompactDataParser::P
     {
       ROS_WARN_STREAM("CompactDataParser::ParseHeader: header.commandId = " << header.commandId << " not supported");
     }
-    /* Create dummy IMU data, TEST ONLY **
-    static int dummy_imu_data_cnt = 0;
-    if (((++dummy_imu_data_cnt) % 2) == 0)
-    {
-      uint64_t timeStampTransmit = header.timeStampTransmit;
-      header = sick_scansegment_xd::CompactDataHeader();
-      header.commandId = 2;
-      header.telegramVersion = 1;
-      header.imudata.acceleration_x = 1;
-      header.imudata.acceleration_y = 2;
-      header.imudata.acceleration_z = 3;
-      header.imudata.angular_velocity_x = 4;
-      header.imudata.angular_velocity_y = 5;
-      header.imudata.angular_velocity_z = 6;
-      header.imudata.orientation_w = 7;
-      header.imudata.orientation_x = 8;
-      header.imudata.orientation_y = 9;
-      header.imudata.orientation_z = 10;
-      header.timeStampTransmit = timeStampTransmit;
-      header.imudata.valid = true;
-    }
-    ** End of dummy IMU data */
     return header;
 }
 

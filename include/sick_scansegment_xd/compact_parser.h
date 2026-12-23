@@ -43,7 +43,7 @@ namespace sick_scansegment_xd
         uint32_t commandId = 0;           // Telegram type, expected value: 1 for scan data, 2 for imu data
         uint64_t telegramCounter = 0;     // Incrementing telegram counter, starting with 1, number of telegrams since power on
         uint64_t timeStampTransmit = 0;   // Sensor timestamp in microseconds since 1.1.1970 00:00 UTC
-        uint32_t telegramVersion = 0;     // Telegram version, expected value: 3
+        uint32_t telegramVersion = 0;     // Telegram version, supported values: 3 and 4
         uint32_t sizeModule0 = 0;         // Size of first module in byte
         CompactImuData imudata;               // IMU data in case of commandId == 2;
         bool isImu() const { return commandId == 2 && imudata.valid; } // true if the telegram is imu data

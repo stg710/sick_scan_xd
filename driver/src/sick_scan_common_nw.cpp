@@ -132,10 +132,10 @@ bool SickScanCommonNw::setReadCallbackFunction(Tcp::ReadFunction readFunction,
   return (true);
 }
 //
-// Verbinde mit dem unter init() eingestellten Geraet, und pruefe die Verbindung
-// durch einen DeviceIdent-Aufruf.
+// Connects to the device configured by init() and checks the connection
+// with a DeviceIdent request.
 //
-// true = Erfolgreich.
+// true = success.
 //
 
 
@@ -222,8 +222,8 @@ void SickScanCommonNw::readCallbackFunctionS(void *obj, UINT8 *buffer, UINT32 &n
 
 
 /**
- * Read callback. Diese Funktion wird aufgerufen, sobald Daten auf der Schnittstelle
- * hereingekommen sind.
+ * Read callback. This function is called as soon as data has been received on the
+ * interface.
  */
 void SickScanCommonNw::readCallbackFunction(UINT8 *buffer, UINT32 &numOfBytes)
 {
@@ -407,10 +407,10 @@ SopasEventMessage SickScanCommonNw::findFrameInReceiveBuffer()
       }
     }
 
-    // Pruefe Laenge des Pufferinhalts
+    // Check the length of the buffer content
     if (m_numberOfBytesInReceiveBuffer < 9)
     {
-      // Es sind nicht genug Daten fuer einen Frame
+      // Not enough data for a frame
       printInfoMessage("SickScanCommonNw::findFrameInReceiveBuffer: Frame cannot be decoded yet, only " +
                        ::toString(m_numberOfBytesInReceiveBuffer) + " bytes in the buffer.", m_beVerbose);
       return SopasEventMessage();
@@ -423,7 +423,7 @@ SopasEventMessage SickScanCommonNw::findFrameInReceiveBuffer()
         "SickScanCommonNw::findFrameInReceiveBuffer: Decoded payload length is " + ::toString(payloadlength) +
         " bytes.", m_beVerbose);
 
-    // Ist die Datenlaenge plausibel und wuede in den Puffer passen?
+    // Is the data length plausible and does it fit into the buffer?
     if (payloadlength > (sizeof(m_receiveBuffer) - 9))
     {
       // magic word + length + checksum = 9
@@ -456,7 +456,7 @@ SopasEventMessage SickScanCommonNw::findFrameInReceiveBuffer()
     pos = frameLen - 1;
     checkSum = colab::getIntegerFromBuffer<UINT8>(m_receiveBuffer, pos);
 
-    // Erzeuge die Pruefsumme zum Vergleich
+    // Calculate the checksum for comparison
     for (UINT16 j = 8; j < (frameLen - 1); j++)
     {
       pos = j;
@@ -464,7 +464,7 @@ SopasEventMessage SickScanCommonNw::findFrameInReceiveBuffer()
       temp_xor = temp_xor ^ temp;
     }
 
-    // Vergleiche die Pruefsummen
+    // Compare the checksums
     if (temp_xor != checkSum)
     {
       printWarning("SickScanCommonNw::findFrameInReceiveBuffer: Wrong checksum, Frame discarded.");
@@ -528,13 +528,13 @@ void SickScanCommonNw::copyFrameToResposeBuffer(UINT32 frameLength)
 
   if (frameLength <= sizeof(m_responseBuffer))
   {
-    // Wir duerfen kopieren
+    // The frame fits, copy it
     memcpy(m_responseBuffer, m_receiveBuffer, frameLength);
     m_numberOfBytesInResponseBuffer = frameLength;
   }
   else
   {
-    // Der respose-Buffer ist zu klein
+    // The response buffer is too small
     printError("SickScanCommonNw::copyFrameToResposeBuffer: Failed to copy frame (Length=" + ::toString(frameLength) +
                " bytes) to response buffer because the response buffer is too small (buffer size=" +
                ::toString(sizeof(m_responseBuffer)) + " bytes).");

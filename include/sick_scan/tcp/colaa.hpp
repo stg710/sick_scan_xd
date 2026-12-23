@@ -85,15 +85,15 @@ template<> inline std::string read<std::string>(const std::string& rxData) { ret
 }
 
 //
-// Lese ein XByte-Array bekannter Laenge (1..4 Bytes) und verpacke es als UINT32-Wert.
-// Das 1. empfangene Byte steht in den unteren 8 Bit des Ergebniswerts, usw.
+// Reads an XByte array of known length (1..4 bytes) and packs it into a UINT32 value.
+// The first received byte is stored in the lower 8 bits of the result, and so on.
 //
-// HINWEIS: der Iterator wird weitergeschoben len-1 mal. Um das naechste Element zu lesen
-//          muss vorher ++tok aufgerufen werden.
+// NOTE: the iterator is advanced len-1 times. Call ++tok first
+//          to read the next element.
 //
-// @param begin = Startpunkt, von wo aus einzelne Stringtokens in Zahlen verwandelt werden
-// @param end = Ende des containers, ueber den iteriert wird
-// @param len = Anzahl der Bytes (= Array-Elemente)
+// @param begin = first string token to convert to a number
+// @param end = end of the container
+// @param len = number of bytes (= array elements)
 //
 //UINT32 decodeXByte(tokenizer::const_iterator& tok, const tokenizer::const_iterator& end, UINT16 len);
 

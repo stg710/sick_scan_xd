@@ -381,7 +381,7 @@ private:
 	void removeFrameFromReceiveBuffer(UINT32 frameLength);
 
 	// SOPAS / Cola
-	SopasProtocol m_protocol; ///< Used protocol (ColaA oder ColaB)
+	SopasProtocol m_protocol; ///< Used protocol (CoLa-A or CoLa-B)
 	SopasEncoding m_encoding; ///< ByName or ByIndex
 	void colaA_decodeScannerTypeAndVersion(std::string* rxData);
 	void colaB_decodeScannerTypeAndVersion(UINT8* buffer, UINT16 pos);

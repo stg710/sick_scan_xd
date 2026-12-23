@@ -1,5 +1,4 @@
 <?xml version="1.0"?>
-<!-- FOR FUTURE USE. NOT SUPPORTED NOW. DO NOT USE IT. -->
 <launch>
     <arg name="hostname" default="192.168.0.1"/>
     <arg name="cloud_topic" default="cloud"/>

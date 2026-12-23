@@ -12,10 +12,10 @@
      Angle offset -90 degree: (55-90 = -35 deg, 125-90 = +35 deg)
      Angle configuration in ROS coordinates: min_angle = -35 deg, max_angle = +35 deg, delta = 70 deg
      
-     Check IP-address, if you scanner is not found after startup.
+     Check IP-address, if your scanner is not found after startup.
 -->
 
-<!-- You can launch a LMS_4xxx-scanner on a specific ip address (e.g. 192.68.0.71) using the following example call:
+<!-- You can launch a LMS_4xxx-scanner on a specific ip address (e.g. 192.168.0.71) using the following example call:
 
      ros2 launch sick_scan_xd sick_lms_4xxx.launch.py hostname:=192.168.0.71
 
@@ -155,7 +155,7 @@
         -150    -2.617993878
         -145    -2.530727415
         -140    -2.443460953
-        -137.5  -2,3998277
+        -137.5  -2.3998277
         -135    -2.35619449
         -130    -2.268928028
         -125    -2.181661565

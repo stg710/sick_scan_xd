@@ -1,5 +1,4 @@
 <?xml version="1.0"?>
-<!-- FOR FUTURE USE. NOT SUPPORTED NOW. DO NOT USE IT. -->
 <launch>
     <arg name="hostname" default="192.168.0.1"/>
     <arg name="cloud_topic" default="cloud"/>
@@ -8,7 +7,6 @@
     <arg name="nodename" default="sick_lms_1xxx"/>
     <arg name="add_transform_xyz_rpy" default="0,0,0,0,0,0"/>
     <arg name="add_transform_check_dynamic_updates" default="false"/> <!-- Note: dynamical updates of parameter add_transform_xyz_rpy can decrease the performance and is therefor deactivated by default -->
-    <!-- robot_description and robot_state_publisher hier evtl. einbauen  -->
     <arg name="tf_publish_rate" default="10.0" />                     <!-- Rate to publish TF messages in hz, use 0 to deactivate TF messages -->
     <node name="$(arg nodename)" pkg="sick_scan_xd" type="sick_generic_caller" respawn="false" output="screen" required="true">
         <!-- default values: -->

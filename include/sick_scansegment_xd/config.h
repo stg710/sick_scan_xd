@@ -116,12 +116,9 @@ namespace sick_scansegment_xd
         std::string logfolder;                      // = "./logfiles"; // output folder for logfiles, default: "."
         std::string hostname;                       // IP address of multiScan136 to post start and stop commands
         std::string udp_receiver_ip;                // UDP destination IP address (ip address of udp receiver)
-        // int port;                                   // IP port of multiScan136 to post start and stop commands
-        // bool send_udp_start;                        // Send udp start string to multiScan136, default: False (obsolete)
-        // std::string send_udp_start_string;          // udp string to start multiScan136, default: "magicalActivate"
         int udp_timeout_ms;                         // Timeout for udp messages in milliseconds, default: 10*1000
         int udp_timeout_ms_initial;                 // Initial timeout for udp messages after start in milliseconds, default: 60*1000
-        int scandataformat;                         // ScanDataFormat: 1 for msgpack or 2 for compact scandata, default: 1
+        int scandataformat;                         // ScanDataFormat: 1 for msgpack or 2 for compact scandata, default: 2
         int performanceprofilenumber;               // Set performance profile by sending "sWN PerformanceProfileNumber" if performanceprofilenumber >= 0 (picoScan), default: -1
         bool imu_enable;                            // IMU enabled or disabled
         std::string imu_topic;                      // ROS topic for IMU messages
@@ -137,7 +134,7 @@ namespace sick_scansegment_xd
         int user_level = 3;                         // Default User Level (for picoScan, multiScan: 4)
         std::string user_level_password = "F4724744";  // Default password for client authorization
         bool listen_only_mode = false;             // Flag to activate "listen only mode"
-        // MSR100 filter settings
+        // multiScan/picoScan filter settings
         bool host_read_filtersettings;             // True  // Read multiScan136 settings for FREchoFilter, LFPangleRangeFilter and LFPlayerFilter at startup, default: true
         int host_FREchoFilter;                     // 1     // Optionally set FREchoFilter with 0 for FIRST_ECHO (EchoCount=1), 1 for ALL_ECHOS (EchoCount=3), or 2 for LAST_ECHO (EchoCount=1)
         bool host_set_FREchoFilter;                // False // If true, FREchoFilter is set at startup (default: false)

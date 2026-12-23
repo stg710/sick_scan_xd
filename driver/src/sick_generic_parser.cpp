@@ -377,7 +377,7 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
 
   /*!
   \brief flag to mark the device uses the safety scanner password
-  \reutrn Bool true for safety password false for normal password
+  \return Bool true for safety password false for normal password
   \sa getUseSafetyPasWD
   */
   bool ScannerBasicParam::getUseSafetyPasWD()
@@ -479,7 +479,7 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
   }
 
   /*!
-\brief Prama for encoder mode
+\brief Parameter for encoder mode
 \param _EncoderMode: -1 Use for Scanners WO Encoder 00 disabled 01 single increment 02 direction recognition phase 03 direction recognition level
 \sa setEncoderMode
 */
@@ -576,7 +576,7 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
         basicParams[i].setNumberOfMaximumEchos(3);
         basicParams[i].setNumberOfLayers(4);
         basicParams[i].setNumberOfShots(1101);
-        basicParams[i].setAngularDegreeResolution(1.00);  // 0.25° wurde nicht unterstuetzt. (SFA 4)
+        basicParams[i].setAngularDegreeResolution(1.00);  // 0.25° is not supported
         basicParams[i].setElevationDegreeResolution(0.0); // in [degree]
         basicParams[i].setExpectedFrequency(50.0);
         basicParams[i].setUseBinaryProtocol(true);
@@ -762,7 +762,7 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
         basicParams[i].setRectEvalFieldAngleRefPointOffsetRad((float)(-45 * M_PI / 180.0));
         basicParams[i].setUseScancfgList(false);
         basicParams[i].setUseWriteOutputRanges(true); // default: use "sWN LMPoutputRange" if scan configuration not set by ScanCfgList-entry
-        basicParams[i].setWaitForReady(true); // changed from false to true, see comment in sick_lms1xx.launch
+        basicParams[i].setWaitForReady(true);
         basicParams[i].setFREchoFilterAvailable(false);
         basicParams[i].setScandatacfgAzimuthTableSupported(false);
       }
@@ -916,7 +916,7 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
   \param expected_number_of_data: Warning, if the number of found entries does not correspond to this entries
   \param distNum: Number of found DIST-entries
   \param rssiNum: Number of found RSSI-entries
-  \param distVal: parsed istance values
+  \param distVal: parsed distance values
   \param rssiVal: parsed RSSI-values
   \param distMask: Bit-Masking holds the information of found DIST-entries (e.g. DIST1 -> Bit 0, DIST2 -> BIT 1 and so on)
   \return Errorcode
@@ -1002,7 +1002,7 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
       }
       else
       {
-        offset++; // necessary????
+        offset++;
       }
     } while (offset < (int) fields.size());
 
@@ -1118,12 +1118,9 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
         return ExitError;
       }
     }
-    else // fields[15] enthält keine "0"
+    else // fields[15] is not "0"
     {
-
       //other layers are here on alternate values
-      // ROS_WARN("Field 15 of received data is not equal to 0 (%s). Unexpected data, ignoring scan", fields[15]);
-      // return ExitError;
     }
     if (strcmp(fields[20], "DIST1"))
     {
@@ -1190,8 +1187,6 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
     }
     // ----- read fields into msg
     msg.header.frame_id = config.frame_id;
-    // evtl. debug stream benutzen
-    // ROS_DEBUG("publishing with frame_id %s", config.frame_id.c_str());
 
     rosTime start_time = rosTimeNow(); // will be adjusted in the end
 

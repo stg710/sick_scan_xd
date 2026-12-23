@@ -64,7 +64,7 @@ sick_scansegment_xd::CustomPointCloudConfiguration::CustomPointCloudConfiguratio
 				key_value_pairs["fields"] = "x,y,z,i";
 		else if (m_coordinate_notation == 1) // coordinateNotation=1: polar (pointcloud has fields azimuth,elevation,r,i)
 				key_value_pairs["fields"] = "azimuth,elevation,range,i";
-		else if (m_coordinate_notation == 2) // both cartesian and polar (pointcloud has fields x,y,z,azimuth,elevation,r,i)
+		else if (m_coordinate_notation == 2) // coordinateNotation=2: both cartesian and polar (pointcloud has fields x,y,z,azimuth,elevation,r,i)
 				key_value_pairs["fields"] = "x,y,z,azimuth,elevation,range,i";
 		else if (m_coordinate_notation != 3) // coordinateNotation=3: customized pointcloud fields from configuration
 				ROS_ERROR_STREAM("## ERROR CustomPointCloudConfiguration(name=" << cfg_name << ", value=" << cfg_str << "): coordinateNotation has invalid value " << m_coordinate_notation << ", check configuration");
@@ -244,7 +244,6 @@ sick_scansegment_xd::RosMsgpackPublisher::RosMsgpackPublisher(const std::string&
 	m_imu_frame_id = config.publish_imu_frame_id;
 	m_node = config.node;
 	m_laserscan_layer_filter = config.laserscan_layer_filter;
-	// m_segment_count = config.segment_count;
 	m_all_segments_azimuth_min_deg = (float)config.all_segments_min_deg;
   m_all_segments_azimuth_max_deg = (float)config.all_segments_max_deg;
   m_host_FREchoFilter = config.host_FREchoFilter;
@@ -308,10 +307,10 @@ sick_scansegment_xd::RosMsgpackPublisher::RosMsgpackPublisher(const std::string&
 			echos=2: last echo
 			or any other combination of 0,1,2
 
-	Parameter "layers" defines which echos are included in the pointcloud, e.g
-			layers=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15 for all layers
-			layers=0 for the 0 degree layer
-			or any other combination of 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15
+	Parameter "layers" defines which layers are included in the pointcloud, e.g
+			layers=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16 for all layers
+			layers=6 for the 0 degree layer
+			or any other combination of 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
 
 	Parameter "reflectors" filters the points by the reflector bit, i.e.
 			reflectors=0,1 for points with reflector bit set or not set
@@ -902,8 +901,7 @@ void sick_scansegment_xd::RosMsgpackPublisher::convertPointsToLaserscanMsg(uint3
 			{
 				float angle_diff = laser_scan_msg.angle_max - laser_scan_msg.angle_min;
 				/* It can indeed happen that the angle difference of the multiScan165 is slightly greater than 2 * pi.
-				   Therefore, we must not apply the unwrapping at this point. At this location there used to be a wrapping step, 
-				   which was removed in Q4 / 2025.
+				   Therefore, the angles must not be unwrapped here.
 				 */
 				laser_scan_msg.angle_increment = angle_diff / (float)(laser_scan_msg.ranges.size() - 1);
 				laser_scan_msg.range_min -= 1.0e-03f;
@@ -1007,7 +1005,7 @@ void sick_scansegment_xd::RosMsgpackPublisher::HandleMsgPackData(const sick_scan
 		return;
 	}
 
-	// Reorder points in consecutive lidarpoints for echo 0, echo 1 and echo 2 as described in https://github.com/michael1309/sick_lidar3d_pretest/issues/5
+	// Reorder points in consecutive lidarpoints for echo 0, echo 1 and echo 2
 	size_t echo_count = 0;           // number of echos (multiScan136: 1 or 3 echos)
 	size_t point_count_per_echo = 0; // number of points per echo
 	size_t total_point_count = 0;    // total number of points in all echos
@@ -1058,8 +1056,6 @@ void sick_scansegment_xd::RosMsgpackPublisher::HandleMsgPackData(const sick_scan
 	//    i.   Topic for 30 [deg] segments
 	//    ii.  Topic for 360 [deg] full revolutions
 	//    iii. If a topic is empty, nothing is published on that channel.
-	//    iv.  Configuration is done via YAML file.
-	// if(m_publish_topic_all_segments != "")
 	{
 		// ROS_INFO_STREAM("RosMsgpackPublisher::HandleMsgPackData(): check allSegmentsCovered, segment_idx=" << segment_idx);
 		// ROS_DEBUG_STREAM("    RosMsgpackPublisher::HandleMsgPackData(): collected azimuth table = " << printElevationAzimuthTable(m_points_collector.lidar_points));

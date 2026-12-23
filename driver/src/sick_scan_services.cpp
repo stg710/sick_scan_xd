@@ -702,8 +702,8 @@ union FLOAT_BYTE32_UNION
 * Converts a hex string (hex_str: 4 byte hex value as string, little or big endian) to float.
 * Check f.e. by https://www.h-schmidt.net/FloatConverter/IEEE754.html
 * Examples:
-* convertHexStringToFloat("C0490FF9", true) returns -3.14
-* convertHexStringToFloat("3FC90FF9", true) returns +1.57
+* convertHexStringToFloat("C0490FDB", true) returns -3.14159
+* convertHexStringToFloat("3FC90FDB", true) returns +1.5708
 */
 float sick_scan_xd::SickScanServices::convertHexStringToFloat(const std::string& hex_str, bool hexStrIsBigEndian)
 {

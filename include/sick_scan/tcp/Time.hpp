@@ -3,7 +3,7 @@
 //
 // created: June 6, 2011
 //
-// Mit "-lrt" linken!!
+// Link with "-lrt".
 //
 
 #ifndef TIME_HPP
@@ -19,7 +19,7 @@
 #endif
 #include <time.h>
 
-// Eine Zeitspanne, in [s]
+// A time span in [s]
 class TimeDuration
 {
 public:
@@ -40,7 +40,7 @@ inline TimeDuration& TimeDuration::operator=(const double& seconds)
 	return *this;
 }
 
-// Zeitspanne als [ms]
+// Time span in [ms]
 inline UINT32 TimeDuration::total_milliseconds()
 {
 	UINT32 ms = (UINT32)((m_duration * 1000.0) + 0.5);

@@ -1,7 +1,3 @@
-//
-// Created by michael on 10/11/18.
-//
-
 #include "sick_scan/sick_scan_config_internal.h"
 #include <string>
 #include <map>

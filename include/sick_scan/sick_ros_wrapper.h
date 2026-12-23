@@ -469,9 +469,6 @@ public:
 
 #endif //__ROS_VERSION
 
-/*
-** dynamic reconfiguration and diagnostic_updater currently supported on ROS-Linux only, todo...
-*/
 #if __ROS_VERSION == 2 // ROS 2
 #ifdef ROS_DIAGNOSTICS_UPDATER_AVAILABLE
 #include <rclcpp/rclcpp.hpp>
@@ -515,7 +512,7 @@ namespace sick_scan_xd
 #endif
 namespace sick_scan_xd
 {
-    class SickScanConfig { // sick_scan2/include/sick_scan/SickScanConfig.h
+    class SickScanConfig {
     public:
         std::string frame_id = "cloud";
         std::string imu_frame_id = "imu_link";

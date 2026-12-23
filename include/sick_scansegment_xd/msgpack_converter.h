@@ -111,7 +111,7 @@ namespace sick_scansegment_xd
    protected:
 
        /*
-        * @brief Thread callback, runs the converter. Pops msgpack data from the input fifo, converts them und pushes ScanSegmentParserOutput data to the output fifo.
+        * @brief Thread callback, runs the converter. Pops msgpack data from the input fifo, converts them and pushes ScanSegmentParserOutput data to the output fifo.
         */
        bool Run(void);
 

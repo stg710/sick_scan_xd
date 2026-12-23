@@ -202,7 +202,6 @@ namespace sick_scan_xd
     int parseAsciiDatagram(char* datagram, size_t datagram_length, sick_scan_msg::RadarScan *msgPtr, std::vector<SickScanRadarObject> &objectList, std::vector<SickScanRadarRawTarget> &rawTargetList); /* , SickScanConfig &config, */ // sensor_msgs::LaserScan &msg, int &numEchos, int &echoMask);
     void simulateAsciiDatagram(unsigned char * receiveBuffer, int* actual_length);
   private:
-//		SickScanCommon *commonPtr;
     void simulateAsciiDatagramFromFile(unsigned char *receiveBuffer, int *actual_length, std::string filePattern);
     bool emul;
   };

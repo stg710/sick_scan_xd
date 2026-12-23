@@ -82,13 +82,9 @@
 
 #include <algorithm> // for std::min
 
-
-// std::string getVersionInfo();
-
 /*!
-\brief Startup routine - if called with no argmuments we assume debug session.
-       Set scanner name variable by parsing for "__name:=". This will be changed in the future
-       by setting a parameter. Calls mainGenericLaser after parsing.
+\brief Startup routine - if called without arguments, default arguments for a TiM5xx are used.
+       Sets the scanner name by parsing for "__name:=" and calls mainGenericLaser.
 
 \param argc: Number of Arguments
 \param argv: Argument variable
@@ -100,11 +96,9 @@ int main(int argc, char** argv)
 
     DataDumper::instance().writeToFileNameWhenBufferIsFull("/tmp/sickscan_debug.csv");
     char nameId[] = "__name:=";
-    char** argv_tmp; // argv_tmp[0][0] argv_tmp[0] identisch ist zu (*argv_tmp)
+    char** argv_tmp;
     int argc_tmp;
     std::string scannerName = "sick_scan";
-
-    // sick_scan_xd::SickScanImu::imuParserTest();
 
     argc_tmp = argc;
     argv_tmp = argv;
@@ -120,7 +114,6 @@ int main(int argc, char** argv)
         strcpy(nameTagVal, "__name:=sick_tim_5xx");
         strcpy(logTagVal, "__log:=/tmp/tmp.log");
         strcpy(internalDebugTagVal, "__internalDebug:=1");
-        // strcpy(sensorEmulVal, "__emulSensor:=1");
         strcpy(sensorEmulVal, "__emulSensor:=0");
         argc_tmp = 5;
         argv_tmp = (char**)malloc(sizeof(char*) * argc_tmp);

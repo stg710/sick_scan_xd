@@ -6,7 +6,7 @@
 -->
 <!-- start and stop angle is given in [rad] -->
 <!-- 
-Check IP-address, if you scanner is not found after startup.
+Check IP-address, if your scanner is not found after startup.
 -->
 <launch>
     <arg name="hostname" default="192.168.0.1"/>

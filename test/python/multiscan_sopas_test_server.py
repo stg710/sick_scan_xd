@@ -3,10 +3,10 @@
     Note: This is just a simple test server for basic unittests of sick_scansegment_xd cola commands. It does not emulate any device.
 
     Usage:
-    python sopas_test_server.py --tcp_port=<int> --cola_binary=<int>
+    python multiscan_sopas_test_server.py --tcp_port=<int> --cola_binary=<int>
     
     Example:
-    python ../test/python/sopas_test_server.py --tcp_port=2111 --cola_binary=0
+    python ../test/python/multiscan_sopas_test_server.py --tcp_port=2111 --cola_binary=0
 
 """
 

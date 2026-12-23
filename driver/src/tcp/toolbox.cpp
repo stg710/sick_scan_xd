@@ -83,7 +83,7 @@ std::string toHexString(UINT32 val)
 	return s;
 }
 
-// Ergebnis: "xxxx"
+// Result: "xxxx"
 std::string toHexString(UINT16 val)
 {
 	std::string s = toHexStringNibble((UINT8)(val >> 12));
@@ -93,7 +93,7 @@ std::string toHexString(UINT16 val)
 	return s;
 }
 
-// Ergebnis: "xx"
+// Result: "xx"
 std::string toHexString(UINT8 val)
 {
 	std::string s1 = toHexStringNibble((UINT8)(val >> 4));
@@ -104,7 +104,7 @@ std::string toHexString(UINT8 val)
 
 
 //
-// Konvertiert einen String in Kleinbuchstaben
+// Converts a string to lower case
 //
 std::string toLower(const std::string& text)
 {
@@ -116,7 +116,7 @@ std::string toLower(const std::string& text)
 		c = text.at(i);
 		if ((c >= 'A') || (c <= 'Z'))
 		{
-			// Grossbuchstabe umwandeln
+			// Convert the upper case letter
 			c += ('a' - 'A');
 		}
 		low += c;
@@ -127,15 +127,15 @@ std::string toLower(const std::string& text)
 
 
 //
-// Konvertiere eine Angabe in [m] in Fuesse und Inches, als Text.
-// Ausgabeformat ist <<ff' ii">>
+// Converts a length in [m] to feet and inches, as text.
+// The output format is <<ff' ii">>
 //
 std::string convertMeterToFeetAndInch(double m)
 {
 	std::ostringstream os;
 	std::string text;
 
-	// Vorzeichen verarbeiten
+	// Handle the sign
 	if (m < 0.0)
 	{
 		os << "-";
@@ -154,7 +154,6 @@ std::string convertMeterToFeetAndInch(double m)
 	}
 	text = os.str();
 
-	// Ausgabe
 	return text;
 }
 
@@ -176,7 +175,7 @@ UINT16 fromString(const std::string& text)
 }
 
 /**
- * Konvertierung eines Hex-Zeichens -> Zahlenwert.
+ * Converts a hex character to its numeric value.
  */
 int hexCharToValue(char c)
 {
@@ -200,7 +199,7 @@ int hexCharToValue(char c)
 
 
 /**
- * Konvertierung Zahlenwert -> Hex-Zeichen
+ * Converts a value to a hex character
  */
 char convertNibbleToHexChar(int value, bool useLowerCaseLetters)
 {
@@ -214,12 +213,12 @@ char convertNibbleToHexChar(int value, bool useLowerCaseLetters)
 	{
 		if (useLowerCaseLetters == false)
 		{
-			// Grossbuchstaben
+			// Upper case letters
 			c = 'A' + value - 10;
 		}
 		else
 		{
-			// Kleinbuchstaben
+			// Lower case letters
 			c = 'a' + value - 10;
 		}
 	}
@@ -228,9 +227,9 @@ char convertNibbleToHexChar(int value, bool useLowerCaseLetters)
 }
 
 /**
- * Konvertiert einen UINT8-Wert in einen 2-Byte-Hex-Wert, z.B.:
+ * Converts a UINT8 value to a 2-byte hex value, e.g.:
  * b = 0x07, String = "07"
- * Buffer muss mindestens 2 Byte gross sein.
+ * The buffer must have at least 2 bytes.
  */
 void convertUINT8toHexString(UINT8 byte, char* buffer)
 {
@@ -241,9 +240,9 @@ void convertUINT8toHexString(UINT8 byte, char* buffer)
 }
 
 /**
- * Konvertiert drei UINT8-Werte (R, G, B) in einen HEX-String, z.B.:
+ * Converts three UINT8 values (R, G, B) to a hex string, e.g.:
  * R = 0x12, G=0x34, B=0x56 --> String = "123456"
- * Buffer muss mindestens 6 Byte gross sein.
+ * The buffer must have at least 6 bytes.
  */
 void convertRGBtoHexString(UINT8 r, UINT8 g, UINT8 b, char* buffer)
 {
@@ -255,7 +254,7 @@ void convertRGBtoHexString(UINT8 r, UINT8 g, UINT8 b, char* buffer)
 
 
 /**
- * Bringt den Winkel in den Bereich ]PI..-PI]
+ * Normalizes the angle to the range ]PI..-PI]
  */
 double makeAngleValid(double angle)
 {
@@ -303,41 +302,41 @@ std::string toString(size_t value)
 #endif
 
 /*
- * Konvertiere Zahl in formatierten String.
+ * Converts a number to a formatted string.
  * digits_before_decimal_point = 0..20
  * digits_after_decimal_point = 0..20
  *
- * Der Ergebnisstring ist formatiert gem. den Vorgaben, d.h. er hat
- * exakt die Laenge digits_before_decimal_point + digits_after_decimal_point + 1,
- * ausser, die Vorkommazahl passte nicht in die Laengenvorgabe
- * "digits_before_decimal_point", dann ist er entsprechend laenger.
+ * The result has the requested format, i.e. a length of exactly
+ * digits_before_decimal_point + digits_after_decimal_point + 1,
+ * unless the integer part does not fit into
+ * digits_before_decimal_point. In this case the result is longer.
  */
 std::string doubleToString(double val,
 						   std::string::size_type digits_before_decimal_point,
 						   std::string::size_type digits_after_decimal_point)
 {
-	// Konvertierung in String
+	// Convert to a string
 	std::string text = doubleToString(val, digits_after_decimal_point);
 
-	// Laengen festlegen: Zuerst vor dem Dezimalpunkt
+	// Determine the lengths, first the part before the decimal point
 	const std::string::size_type dotPosition = text.find_first_of('.', 0);
 	if (dotPosition != std::string::npos)
 	{
-		// Punkt gefunden
+		// Decimal point found
 		if (dotPosition < digits_before_decimal_point)
 		{
-			// Zu kurz, also vorne auffuellen
+			// Too short, so pad at the front
 			std::string::size_type numExtraSpaces = digits_before_decimal_point - dotPosition;
 			text = std::string(numExtraSpaces, ' ') + text;
 		}
 	}
 
-	// Gesamtlaenge pruefen und ggf. verlaengern. NOTE: This will
+	// Check the total length and extend it if required. NOTE: This will
 	// never happen because the first doubleToString() will always fill
 	// up with zero at the end, doesn't it?
 	if (text.length() < (digits_before_decimal_point + digits_after_decimal_point + 1))
 	{
-		// Spaces hinten anfuegen
+		// Append spaces
 		std::string::size_type numExtraSpaces =
 			(digits_before_decimal_point + digits_after_decimal_point + 1) -  text.length();
 		text += std::string(numExtraSpaces, ' ');
@@ -347,12 +346,12 @@ std::string doubleToString(double val,
 }
 
 /**
- * Konvertiere Double-Zahl in String.
+ * Converts a double to a string.
  */
 std::string doubleToString(double val,
 						   int digits_after_decimal_point)
 {
-	// Konvertierung in String
+	// Convert to a string
 	std::stringstream sstr;
 	sstr << std::fixed << std::setprecision(digits_after_decimal_point) << val;
 
@@ -366,9 +365,9 @@ std::string toString(double val, int digits_after_decimal_point)
 
 
 //
-// Konvertiere einen String in seine Adresse und seinen Port
+// Converts a string to its address and port
 //
-// Beispiel: "192.168.0.1:1234" -> 0x0100A8C0
+// Example: "192.168.0.1:1234" -> 0x0100A8C0
 //
 void stringToIpTarget(std::string ipAdrStr, UINT32& ipAddress, UINT16& port)
 {
@@ -377,14 +376,14 @@ void stringToIpTarget(std::string ipAdrStr, UINT32& ipAddress, UINT16& port)
 	
 	if (ipAdrStr.length() < 3)
 	{
-		// Ungueltig
+		// Invalid address
 		return;
 	}
 	
 	UINT32 adrVal = INADDR_NONE;
 	UINT16 portVal = 0;
 	
-	// Port extrahieren
+	// Extract the port
 	size_t pos = ipAdrStr.find_first_of(':');
 	if ((pos > 0) && (pos < (ipAdrStr.length() - 1)))
 	{
@@ -396,8 +395,7 @@ void stringToIpTarget(std::string ipAdrStr, UINT32& ipAddress, UINT16& port)
 		addrStr = ipAdrStr;
 	}
 
-	// Adresse
-	adrVal = (UINT32)inet_addr(addrStr.c_str());	// 	inet_addr("127.0.0.1");
+	adrVal = (UINT32)inet_addr(addrStr.c_str());
 	ipAddress = adrVal;
 	
 	// Port
@@ -410,7 +408,7 @@ void stringToIpTarget(std::string ipAdrStr, UINT32& ipAddress, UINT16& port)
 
 
 //
-// Konvertiere die IP-Adresse (IPv4) in einen String der Form a.b.c.d:port
+// Converts the IP address (IPv4) to a string like a.b.c.d:port
 //
 std::string ipTargetToString(UINT32 ipAddress, UINT16 port)
 {
@@ -426,8 +424,8 @@ std::string ipTargetToString(UINT32 ipAddress, UINT16 port)
 
 
 //
-// Konvertiere die IP-Adresse (IPv4) in einen String der Form a.b.c.d.
-// OHNE PORT!
+// Converts the IP address (IPv4) to a string like a.b.c.d
+// without the port.
 //
 std::string ipAdrToString(UINT32 ipAddress)
 {

@@ -317,7 +317,6 @@ namespace sick_scansegment_xd
 
             uint32_t timestamp_sec;   // seconds part of timestamp of the first segment (system time)
             uint32_t timestamp_nsec;  // nanoseconds part of timestamp of the first segment (system time)
-            // int32_t segment_count; // number of segments collected
             uint64_t telegram_cnt;     // telegram counter (must be continuously incremented) 
             float min_azimuth;        // min azimuth of all points in radians
             float max_azimuth;        // max azimuth of all points in radians

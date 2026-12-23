@@ -189,11 +189,9 @@ private:
 		AllowedTimeDeviation(SoftwarePLL::MaxAllowedTimeDeviation_); // 1 ms
 		NumberValInFifo_ = 0;
 	}
-	// verhindert, dass ein Objekt von ausserhalb von N erzeugt wird.
-	// protected, wenn man von der Klasse noch erben moechte
-	SoftwarePLL(const SoftwarePLL&); /* verhindert, dass eine weitere Instanz via
-								   Kopier-Konstruktor erstellt werden kann */
-	SoftwarePLL & operator = (const SoftwarePLL &); //Verhindert weitere Instanz durch Kopie
+	// Singleton: no copies
+	SoftwarePLL(const SoftwarePLL&);
+	SoftwarePLL & operator = (const SoftwarePLL &);
 	
 	static std::map<std::string,SoftwarePLL*> _instances; // list of SoftwarePLL instances, mapped by id
 };
