@@ -127,13 +127,14 @@ class NativeRegression(unittest.TestCase):
                 self.assertEqual(api.SickScanApiRelease(lib, handle), 0)
 
 
-def udp_check(launch, *packets, src_ip="127.0.0.1", seconds=20.0, full_duration=False, expect_imu=False):
+def udp_check(launch, *packets, src_ip="127.0.0.1", seconds=20.0, full_duration=False, expect_imu=False, expect_topic=None):
     """Runs scansegment_udp_check.py in a separate process and returns its JSON result."""
     command = [sys.executable, str(ROOT / "test/python/scansegment_udp_check.py"), f"--library={LIBRARY}",
                f"--launch={launch}", f"--src_ip={src_ip}", f"--seconds={seconds}"]
     command += [f"--packets={packet}" for packet in packets]
     command += ["--full_duration"] if full_duration else []
     command += ["--expect_imu"] if expect_imu else []
+    command += [f"--expect_topic={expect_topic}"] if expect_topic else []
     proc = subprocess.run(command, capture_output=True, text=True, errors="replace", timeout=seconds + 60)
     lines = proc.stdout.strip().splitlines()
     if proc.returncode != 0 or not lines or not lines[-1].startswith("{"):
@@ -198,14 +199,16 @@ class ScanSegmentRegression(unittest.TestCase):
         self.assertEqual(result["points"], 16 * 30 * 3, result)
 
     def test_picoscan_compact_recording(self):
-        result = udp_check("sick_picoscan.launch", "zip:picoscan_compact_test01_udp_scandata.json")
+        topic = "/cloud_polar_unstructured_fullframe"
+        result = udp_check("sick_picoscan.launch", "zip:picoscan_compact_test01_udp_scandata.json", expect_topic=topic)
         self.assertGreater(result["clouds"], 0, result)
-        self.assertIn("/cloud_polar_unstructured_fullframe", result["topics"], result)
+        self.assertIn(topic, result["topics"], result)
 
     def test_multiscan_compact_recording_with_imu(self):
-        result = udp_check("sick_multiscan.launch", "zip:20260518_multiscan_01.json", expect_imu=True)
+        topic = "/cloud_polar_unstructured_fullframe"
+        result = udp_check("sick_multiscan.launch", "zip:20260518_multiscan_01.json", expect_imu=True, expect_topic=topic)
         self.assertGreater(result["clouds"], 0, result)
-        self.assertIn("/cloud_polar_unstructured_fullframe", result["topics"], result)
+        self.assertIn(topic, result["topics"], result)
         self.assertGreater(result["imu"], 0, result)
         self.assertTrue(result["imu_finite"], result)
 

@@ -102,9 +102,10 @@ class Receiver:
             self.imu += 1
             self.imu_finite = self.imu_finite and all(value == value and abs(value) != float("inf") for value in values)
 
-    def done(self, expect_imu):
+    def done(self, expect_imu, expect_topic):
         with self.lock:
-            return self.clouds > 0 and (self.imu > 0 or not expect_imu)
+            return (self.clouds > 0 and (self.imu > 0 or not expect_imu)
+                    and (expect_topic in self.topics or not expect_topic))
 
 
 def main():
@@ -115,7 +116,8 @@ def main():
     parser.add_argument("--src_ip", default="127.0.0.1", help="source address of the udp datagrams")
     parser.add_argument("--seconds", type=float, default=20.0, help="maximum time to send")
     parser.add_argument("--full_duration", action="store_true", help="always send for --seconds, e.g. if nothing should be received")
-    parser.add_argument("--expect_imu", action="store_true")
+    parser.add_argument("--expect_imu", action="store_true", help="send until an imu message is received")
+    parser.add_argument("--expect_topic", help="send until a point cloud with this topic is received")
     args = parser.parse_args()
 
     packets = [packet for spec in args.packets for packet in load_packets(spec)]
@@ -143,7 +145,7 @@ def main():
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sender:
             sender.bind((args.src_ip, 0))
             deadline = time.monotonic() + args.seconds
-            while time.monotonic() < deadline and (args.full_duration or not receiver.done(args.expect_imu)):
+            while time.monotonic() < deadline and (args.full_duration or not receiver.done(args.expect_imu, args.expect_topic)):
                 for kind, datagram in packets:
                     sender.sendto(datagram, ("127.0.0.1", ports[kind]))
                     sent += 1
