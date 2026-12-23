@@ -65,6 +65,16 @@ colcon test-result --verbose
 
 Check the scanner startup, point cloud coordinates, timestamps, services, disconnection and shutdown. Record the model and firmware revision. For offline checks see the [emulator instructions](test/scripts/readme.txt) and [Docker tests](test/docker/docker.md).
 
+The pull request also checks formatting, spelling, links, workflows and static analysis. To run these checks locally:
+
+```sh
+npx markdownlint-cli2@0.25.0
+pipx run codespell==2.4.1
+python3 tools/check_links.py
+```
+
+[The handover file](HANDOVER.md#37-lint-checks) lists all commands. If a check reports something that is correct, add an exception with its reason to the configuration file of the tool.
+
 ## Releases
 
 Maintain the [changelog](CHANGELOG.rst). Changes to exported symbols or ROS interfaces require migration notes and a compatibility review before tagging. See the [release process](doc/ros2_release_process.md) and [local Bloom pretest](doc/ros2_release_bloom_pretest_locally.md) for upstream packaging.

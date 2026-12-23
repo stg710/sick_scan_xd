@@ -57,7 +57,7 @@ grype sbom:sick_scan_xd.cdx.json -o json > grype.json
 python3 tools/check_sbom.py grype.json
 ```
 
-The [workflow](workflows/dependency-review.yml) runs on pushes and pull requests.
+The [workflow](workflows/dependency-review.yml) runs on pull requests and on pushes to `develop`.
 Weekly runs require the workflow on the default branch and Actions enabled in
 the fork. Download the `dependency-review` artifact for the raw results.
 

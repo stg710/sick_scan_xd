@@ -18,6 +18,14 @@ Forthcoming
 * ROS 2 on Windows: fix a crash at shutdown with diagnostic_updater builds that export all symbols but construct the updater inline (e.g. Humble from RoboStack). The updater is now destroyed without a virtual call.
 * Build: remove characters from the git commit subject that broke the compiler command line (e.g. ``;``).
 * Tests and CI: ROS 2 smoke tests (LMS1xx replay, multiScan SICK samples and recording with IMU, clean shutdown) on Linux, and a ROS 2 build and test job on Windows for Humble, Jazzy and Lyrical (RoboStack).
+* Validate field configurations, IMU, radar, device state and ASCII scan data telegrams before use. Reject invalid IP addresses and ports.
+* Fix the z component of radar velocities in the API and the column index of partial point clouds. A frequency of 0 gives a scan time of 0.
+* Hide password hashes in the log. Request a UDP receive buffer of 1 MiB for multiScan/picoScan.
+* Remove unused network code (``SopasBase`` and most of ``sick_scan_common_nw``) and the radar file simulation.
+* Build: stack protection and read-only relocations on Linux. The native driver can be built with clang.
+* Tests: run all parsers with malformed telegrams. The test servers listen on 127.0.0.1 by default, see ``--host``.
+* CI: show each check as a job of its own. Check Markdown, spelling, internal links, YAML and workflows. Add clang-tidy, CodeQL and an ARM64 build.
+* Review all comments, translate German ones and remove outdated ones.
 
 3.10.0 (2026-10-20)
 -------------------

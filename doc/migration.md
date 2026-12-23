@@ -39,6 +39,8 @@ The scan data and IMU receivers for multiScan and picoScan now accept UDP datagr
 
 The test players `multiscan_pcap_player.py` and `multiscan_perftest_player.py` now send to 127.0.0.1 by default instead of broadcasting, because broadcast datagrams carry the host's interface address as their source. To send to another host, pass `--dst_ip`, and start the driver there with `udp_accept_any_sender:=True`.
 
+The test servers `sopas_json_test_server.py`, `multiscan_sopas_test_server.py` and `test/emulator/test_server.py` listen on 127.0.0.1 by default. Pass `--host 0.0.0.0` if the driver runs on another computer.
+
 ## Verification
 
 Run the following on Linux from the repository root with Python 3 and NumPy available.
