@@ -202,7 +202,6 @@ bool sick_scan_xd::SickScanMessages::parseLIDoutputstateMsg(const rosTime& timeS
 
         // Debug messages
         std::stringstream state_str;
-        assert(output_msg.output_state.size() == output_msg.output_state.size());
         state_str << number_of_output_states << " output states received" << (timestamp_status?" with":", no") << " timestamp\n";
         for(int state_cnt = 0; state_cnt < output_msg.output_count.size(); state_cnt++)
             state_str << "state[" << state_cnt << "]: " << (uint32_t)output_msg.output_state[state_cnt] << ", count=" << (uint32_t)output_msg.output_count[state_cnt] << "\n";
@@ -219,7 +218,12 @@ bool sick_scan_xd::SickScanMessages::parseLIDoutputstateMsg(const rosTime& timeS
     else // i.e. RMS-2xxx
     {
         int msg_offset = 20;  // Cola-A: 1 byte STX + 19 byte "sSN LIDoutputstate " = 20 byte
-        char* msg_ptr = (char*)(msg_offset < receiveLength ? (receiveBuffer + msg_offset) : 0);
+        if (receiveLength <= msg_offset)
+        {
+            ROS_ERROR_STREAM("## ERROR SickScanMessages::parseLIDoutputstateMsg(): received " << receiveLength << " byte, expected more than " << msg_offset << " byte (" << __FILE__ << ":" << __LINE__ << ")");
+            return false;
+        }
+        char* msg_ptr = (char*)(receiveBuffer + msg_offset);
         // Parse version_number and system_counter
         uint32_t version_number = 0, system_counter = 0;
         msg_ptr = readNextAsciiHexValue(msg_ptr, &version_number);

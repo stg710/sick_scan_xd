@@ -74,8 +74,14 @@ std::string Time::toString() const
 std::string Time::toLongString() const
 {
 	time_t seconds = m_time.tv_sec;
-	struct tm* seconds_tm = localtime(&seconds);
-	char* text = asctime(seconds_tm);
+	struct tm seconds_tm = {};
+#ifdef _MSC_VER
+	localtime_s(&seconds_tm, &seconds);
+#else
+	localtime_r(&seconds, &seconds_tm);
+#endif
+	char text[64] = { 0 };
+	strftime(text, sizeof(text), "%a %b %e %H:%M:%S %Y", &seconds_tm);
 	std::string s = text;
 	
 	// Microseconds

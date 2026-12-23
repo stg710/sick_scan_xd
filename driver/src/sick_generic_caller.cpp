@@ -94,7 +94,9 @@
 int main(int argc, char** argv)
 {
 
-    DataDumper::instance().writeToFileNameWhenBufferIsFull("/tmp/sickscan_debug.csv");
+#ifdef DEBUG_DUMP_ENABLED
+    DataDumper::instance().writeToFileNameWhenBufferIsFull("sickscan_debug.csv");
+#endif
     char nameId[] = "__name:=";
     char** argv_tmp;
     int argc_tmp;

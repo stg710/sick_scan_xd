@@ -56,6 +56,8 @@
  * Utility functions for parsing scanner specific sopas requests and responses
  *
  */
+#include <cmath>
+#include <cstdlib>
 #include <iomanip>
 #include <sick_scan/sick_scan_common.h>
 #include <sick_scan/sick_scan_parse_util.h>
@@ -89,11 +91,24 @@ static SickScanParseUtilUnittest selftester = SickScanParseUtilUnittest();
 // returns the given angle in rad normalized to -PI ... +PI
 double sick_scan_xd::normalizeAngleRad(double angle_rad, double angle_min, double angle_max)
 {
+angle_rad = std::fmod(angle_rad, 2 * M_PI); // nan for infinite angles
 while(angle_rad > angle_max)
     angle_rad -= (2 * M_PI);
 while(angle_rad < angle_min)
     angle_rad += (2 * M_PI);
 return angle_rad;
+}
+
+// Returns a sopas command for log messages. Arguments of commands which contain a password hash are hidden.
+std::string sick_scan_xd::hideSopasPassword(const std::string& sopas_command)
+{
+    for (const std::string method : { "SetAccessMode", "SetPassword", "CheckPassword" })
+    {
+        const size_t pos = sopas_command.find(method);
+        if (pos != std::string::npos)
+            return sopas_command.substr(0, pos + method.size()) + " <hidden>";
+    }
+    return sopas_command;
 }
 
 // Converts a string to a 6D pose x,y,z,roll,pitch,yaw in [m] resp. [rad]
@@ -130,7 +145,7 @@ template<typename T> static bool convertBin(const std::string& sopas_string, siz
         for (int byte_cnt = 0; byte_cnt < sizeof(value); byte_cnt++)
         {
             std::string hex_str = sopas_string.substr(offset + 4 * byte_cnt + 2, 2);
-            unsigned long cur_byte = std::stoul(hex_str, nullptr, 16);
+            unsigned long cur_byte = std::strtoul(hex_str.c_str(), nullptr, 16);
             value = (value << 8) | (cur_byte & 0xFF);
         }
         offset += 4 * sizeof(value);

@@ -902,9 +902,9 @@ namespace sick_scan_xd
               // keyWordList.push_back(OBJLEN_KEYWORD);
               keyWordList.push_back(OBJID_KEYWORD);
               break;
-            default: // unsupported
-            assert(0);
-            break;
+            default:
+              ROS_ERROR_STREAM("## ERROR parseRadarDatagram(): unsupported radar type " << (int)this->radarType);
+              return ExitError;
           }
 
           break;

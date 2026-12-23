@@ -268,6 +268,11 @@ bool LaunchParser::parseFile(std::string launchFileFullName, std::vector<std::st
     {
       node = node->FirstChild("node");
     }
+    if (node == NULL)
+    {
+      ROS_ERROR_STREAM("## ERROR LaunchParser::parseFile(" << launchFileFullName << "): no node found");
+      return(ret);
+    }
 
     // parse all node specific parameters
     std::vector<paramEntryAscii> paramOrgList = getParamList(node);

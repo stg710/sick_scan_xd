@@ -113,21 +113,12 @@ namespace sick_scan_xd
 
   /*!
   \brief Checking angle to be in the interval [-M_PI,M_PI]
-         Of course you can also use fmod, e.g. fmod(angle + M_PI,2*M_PI) - M_PI
   \param angle: Input angle to be checked
   \return normalized angle value (normalized means here the interval -M_PI,M_PI)
   */
   double SickScanImu::simpleFmodTwoPi(double angle)
   {
-    while (angle < M_PI)
-    {
-      angle += 2 * M_PI;
-    }
-    while (angle > M_PI)
-    {
-      angle -= 2 * M_PI;
-    }
-    return (angle);
+    return std::remainder(angle, 2 * M_PI);
   }
 
   bool SickScanImu::isImuAckDatagram(char *datagram, size_t datagram_length)

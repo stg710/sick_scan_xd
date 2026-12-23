@@ -756,12 +756,12 @@ namespace sick_scan_xd
     {
       std::vector<unsigned char> requestBinary;
       convertAscii2BinaryCmd(sopas_ascii_request.c_str(), &requestBinary);
-      ROS_INFO_STREAM("sick_scan_common: sending sopas command \"" << stripControl(requestBinary) << "\"");
+      ROS_INFO_STREAM("sick_scan_common: sending sopas command \"" << hideSopasPassword(stripControl(requestBinary)) << "\"");
       result = sendSOPASCommand((const char*)requestBinary.data(), sopas_reply, requestBinary.size(), wait_for_reply);
     }
     else
     {
-      ROS_INFO_STREAM("sick_scan_common: sending sopas command \"" << sopas_ascii_request << "\"");
+      ROS_INFO_STREAM("sick_scan_common: sending sopas command \"" << hideSopasPassword(sopas_ascii_request) << "\"");
       result = sendSOPASCommand(sopas_ascii_request.c_str(), sopas_reply, sopas_ascii_request.size(), wait_for_reply);
     }
     return result;
@@ -1044,7 +1044,7 @@ namespace sick_scan_xd
     // send sopas cmd
 
     std::string reqStr = replyToString(requestStr);
-    ROS_INFO_STREAM("Sending  : " << stripControl(requestStr));
+    ROS_INFO_STREAM("Sending  : " << hideSopasPassword(stripControl(requestStr)));
     result = sendSOPASCommand(cmdStr.c_str(), reply, cmdLen);
     std::string replyStr = replyToString(*reply);
     std::vector<unsigned char> replyVec;

@@ -1112,7 +1112,7 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
 
     if (basicParams[scannerIdx].getNumberOfLayers() == 1)
     {
-      if (strcmp(fields[15], "0"))
+      if (strcmp(fields[15], "0") != 0)
       {
           ROS_WARN_STREAM("Field 15 of received data is not equal to 0 (" << std::string(fields[15]) << "). Unexpected data, ignoring scan\n");
         return ExitError;
@@ -1122,7 +1122,7 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
     {
       //other layers are here on alternate values
     }
-    if (strcmp(fields[20], "DIST1"))
+    if (strcmp(fields[20], "DIST1") != 0)
     {
       ROS_WARN_STREAM("Field 20 of received data is not equal to DIST1i (" << std::string(fields[20]) << "). Unexpected data, ignoring scan\n");
       return ExitError;
@@ -1173,9 +1173,9 @@ void ScannerBasicParam::setTrackingModeSupported(bool _trackingModeSupported)
         return ExitError;
       }
 
-      if (strcmp(fields[rssi_idx], "RSSI1"))
+      if (strcmp(fields[rssi_idx], "RSSI1") != 0)
       {
-        ROS_WARN_STREAM("Field " << rssi_idx + 1 << " of received data is not equal to RSSI1 (" << fields[rssi_idx + 1] << "). Unexpected data, ignoring scan");
+        ROS_WARN_STREAM("Field " << rssi_idx + 1 << " of received data is not equal to RSSI1 (" << fields[rssi_idx] << "). Unexpected data, ignoring scan");
       }
     }
 

@@ -23,7 +23,6 @@
 
 class SopasEventMessage;
 
-class SopasAnswer;
 
 enum SopasProtocol
 {
@@ -76,39 +75,13 @@ private:
 
   void closeTcpConnection();
 
-  /// Function that will be called on incoming data via tcp.
-  static void readCallbackFunctionS(void *obj, UINT8 *buffer, UINT32 &numOfBytes);
-
-  void readCallbackFunction(UINT8 *buffer, UINT32 &numOfBytes);
-
-  SopasEventMessage findFrameInReceiveBuffer();
-
-  void processFrame(SopasEventMessage &frame);
-
   bool m_beVerbose;
-
-
-  // Response buffer
-  UINT32 m_numberOfBytesInResponseBuffer; ///< Number of bytes in buffer
-  UINT8 m_responseBuffer[1024]; ///< Receive buffer for everything except scan data and eval case data.
-  Mutex m_receiveDataMutex; ///< Access mutex for buffer
-
-  // Receive buffer
-  UINT32 m_numberOfBytesInReceiveBuffer; ///< Number of bytes in buffer
-  UINT8 m_receiveBuffer[25000];
-
 
 
   // TCP
   Tcp m_tcp;
   std::string m_ipAddress;
   UINT16 m_portNumber;
-  SopasProtocol m_protocol;
-
-
-  void copyFrameToResposeBuffer(UINT32 frameLength);
-
-  void removeFrameFromReceiveBuffer(UINT32 frameLength);
 
 protected:
   enum State
@@ -158,58 +131,15 @@ public:
     return m_frameLength;
   }
 
-  /// contains 's' + command string(2 byte) + content(payload length - 3)
-  UINT32 getPayLoadLength() const;
-
-  std::string getCommandString() const;
-
-  /// contains 's' + command string(2 byte) + content(payload length - 3)
-  BYTE *getPayLoad();
-
   BYTE *getRawData();
-
-  /// Returns the index of a variable (answer to read variable by index). In case of error a negative value will be returned
-  INT32 getVariableIndex();
-
-  /// Returns the name of a variable (answer to read variable by name). In case of error an empty value will be returned
-  std::string getVariableName();
 
   bool isValid() const
   { return (m_buffer != NULL); }
 
 private:
-  void detectEncoding();
-
-  void detectMessageType();
-
-private:
   BYTE *m_buffer;
   SopasProtocol m_protocol;
   UINT32 m_frameLength;
-};
-
-/// Class that encapsulates a buffer that was sent as return to a sync call. (variable / method)
-class SopasAnswer
-{
-public:
-  /// Constructor. Copies the content of the answer into the buffer of this object.
-  SopasAnswer(const BYTE *answer, UINT32 answerLength);
-
-  /// Destructor. Frees the memory for the copied buffer.
-  ~SopasAnswer();
-
-  BYTE *getBuffer()
-  { return m_answerBuffer; }
-
-  UINT32 size()
-  { return m_answerLength; }
-
-  bool isValid()
-  { return (m_answerBuffer != NULL); }
-
-private:
-  UINT32 m_answerLength;
-  BYTE *m_answerBuffer;
 };
 
 #endif //SICK_SCAN_SICK_SCAN_COMMON_NW_H

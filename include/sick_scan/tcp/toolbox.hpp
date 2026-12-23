@@ -29,9 +29,6 @@ void convertUINT8toHexString(UINT8 byte, char* buffer);
 // Converts 3 byte values (RGB) to a char string
 void convertRGBtoHexString(UINT8 r, UINT8 g, UINT8 b, char* buffer);
 
-// Normalizes the angle to the range ]PI..-PI]
-double makeAngleValid(double angle);
-
 // Converts an IP address (IPv4) and port to a string
 std::string ipTargetToString(UINT32 ipAddress, UINT16 port);
 // Converts an IP address (IPv4) without port to a string

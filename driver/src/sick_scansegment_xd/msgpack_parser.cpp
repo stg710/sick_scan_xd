@@ -80,18 +80,21 @@
 #include <msgpack11.hpp>
 #include "sick_scan/softwarePLL.h"
 #include "sick_scansegment_xd/config.h"
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 #include "sick_scansegment_xd/msgpack_parser.h"
 
+/** Returns false for angles which can't be measured by the lidar, i.e. nan, inf or more than two revolutions */
+static bool isValidAngle(float angle_rad)
+{
+	return std::isfinite(angle_rad) && std::fabs(angle_rad) <= (float)(4.0 * M_PI);
+}
+
 /** normalizes an angle to [ -PI , +PI ] */
 static float normalizeAngle(float angle_rad)
 {
-	while (angle_rad > (float)(M_PI))
-		angle_rad -= (float)(2.0 * M_PI);
-	while (angle_rad < (float)(-M_PI))
-		angle_rad += (float)(2.0 * M_PI);
-	return angle_rad;
+	return std::remainder(angle_rad, (float)(2.0 * M_PI));
 }
 
  /*
@@ -638,7 +641,8 @@ bool sick_scansegment_xd::MsgPackParser::Parse(std::istream& msgpack_istream, fi
 			// Validate the group before converting: one elevation, at least one azimuth, and per echo as many distance and rssi values as azimuth values
 			iEchoCount = std::max(0, std::min(iEchoCount, std::min((int)distValues.size(), (int)rssiValues.size())));
 			bool group_valid = channelPhi.valid() && channelTheta.valid() && channelPhi.data().size() == 1 && !channelTheta.data().empty()
-				&& std::isfinite(channelPhi.data()[0]);
+				&& isValidAngle(channelPhi.data()[0])
+				&& std::all_of(channelTheta.data().begin(), channelTheta.data().end(), isValidAngle);
 			for (int n = 0; group_valid && n < iEchoCount; n++)
 			{
 				group_valid = distValues[n].valid() && rssiValues[n].valid()

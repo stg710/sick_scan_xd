@@ -36,8 +36,6 @@ public:
    */
   static std::string binDataToAsciiString(const uint8_t* binary_data, int length);
 
-  int testbed();
-
 private:
   const int maxFifoSize = 10000;
   std::vector<double> timeStampVec;

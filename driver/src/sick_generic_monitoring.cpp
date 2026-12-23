@@ -57,6 +57,13 @@
 
 #include <sick_scan/sick_generic_monitoring.h>
 
+#include <chrono>
+#include <thread>
+#ifndef _MSC_VER
+#include <signal.h>
+#include <unistd.h>
+#endif
+
 /** Constructor */
 sick_scan_xd::SickScanMonitor::SickScanMonitor(int read_timeout_millisec)
 {
@@ -215,13 +222,6 @@ void sick_scan_xd::PointCloudMonitor::messageCbPointCloudROS2(const std::shared_
  */
 void sick_scan_xd::PointCloudMonitor::runMonitoringThreadCb(void)
 {
-  // Get process id
-#ifdef _MSC_VER  
-  DWORD pid = GetCurrentProcessId();
-#else  
-  pid_t pid = getpid();
-#endif  
-
   // Subscribe to point cloud topic
   m_last_msg_timestamp_nanosec = rosNanosecTimestampNow();
 #if defined __ROS_VERSION && __ROS_VERSION == 2
@@ -246,14 +246,13 @@ void sick_scan_xd::PointCloudMonitor::runMonitoringThreadCb(void)
     {
       // Kill pid due to timeout
       ROS_ERROR_STREAM("## ERROR PointCloudMonitor: last point cloud message on topic \"" << m_ros_cloud_topic << "\" received " << (1.0e-9 * timestamp_now_nanosec - 1.0e-9 * m_last_msg_timestamp_nanosec) << " seconds ago, " << (1.0e-3 * m_timeout_millisec) << " seconds timeout exceeded.");
-      std::stringstream kill_cmd;
-#ifdef _MSC_VER  
-      kill_cmd << "taskkill /F /PID " << pid;
-#else  
-      kill_cmd << "nohup sleep 1 ; kill -9 " << pid;
-#endif  
-      ROS_ERROR_STREAM("## ERROR PointCloudMonitor: killing process by command \"" << kill_cmd.str() << "\" for restart");
-      int ret = system(kill_cmd.str().c_str());
+      ROS_ERROR_STREAM("## ERROR PointCloudMonitor: killing process for restart");
+      std::this_thread::sleep_for(std::chrono::seconds(1)); // time to write the log messages
+#ifdef _MSC_VER
+      TerminateProcess(GetCurrentProcess(), 1);
+#else
+      kill(getpid(), SIGKILL);
+#endif
     }
     else
     {

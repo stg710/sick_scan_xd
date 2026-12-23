@@ -438,15 +438,15 @@ namespace sick_scan_xd
     // ROS
     rosPublisher<ros_sensor_msgs::LaserScan> pub_;
     rosPublisher<ros_std_msgs::String> datagram_pub_;
-    bool publish_datagram_;
+    bool publish_datagram_ = false;
 
     rosPublisher<sick_scan_msg::LFErecMsg> lferec_pub_;
-    bool publish_lferec_;
+    bool publish_lferec_ = false;
     rosPublisher<sick_scan_msg::LIDinputstateMsg> lidinputstate_pub_;
     rosPublisher<sick_scan_msg::LIDoutputstateMsg> lidoutputstate_pub_;
-    bool publish_lidinputstate_;
-    bool publish_lidoutputstate_;
-    SickScanMarker* cloud_marker_;
+    bool publish_lidinputstate_ = false;
+    bool publish_lidoutputstate_ = false;
+    SickScanMarker* cloud_marker_ = 0;
     SickScanImu* scan_imu_ = 0; // IMU datagram parser of this instance, created on first use
 
     // Diagnostics
@@ -459,7 +459,7 @@ namespace sick_scan_xd
 #else
     uint8_t* diagnosticPub_ = 0; // always 0
 #endif
-    double expectedFrequency_;
+    double expectedFrequency_ = 0;
     std::string deviceIdentStr; // device id from sopas response to "sRN DeviceIdent"
 
     // Parser
@@ -472,7 +472,7 @@ namespace sick_scan_xd
     std::vector<std::string> sopasCmdErrMsg;
     std::vector<int> sopasCmdChain;
 
-    int outputChannelFlagId;
+    int outputChannelFlagId = 0;
 
     bool checkForProtocolChangeAndMaybeReconnect(bool &useBinaryCmdNow);
 
@@ -486,18 +486,18 @@ namespace sick_scan_xd
 
     int readParseSafetyFields(bool useBinaryCmd);
 
-    int readTimeOutInMs;
+    int readTimeOutInMs = 5000;
 
     std::mutex sopasSendMutex; // mutex to lock sendSopasAndCheckAnswer
 
   private:
-    bool sensorIsRadar;
+    bool sensorIsRadar = false;
 
 
     double m_min_intensity; // Set range of LaserScan messages to infinity, if intensity < min_intensity (default: 0)
 
-    int m_read_timeout_millisec_default;
-    int m_read_timeout_millisec_startup;
+    int m_read_timeout_millisec_default = 5000;
+    int m_read_timeout_millisec_startup = 120000;
 
     sick_scan_xd::SickCloudTransform m_add_transform_xyz_rpy;
 

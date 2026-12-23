@@ -70,7 +70,8 @@ bool Tcp::write(UINT8* buffer, UINT32 numberOfBytes)
 	bytesSent = ::send(*socketPtr, (const char*)buffer, numberOfBytes, 0);
 #else
 	INT32* socketPtr = &m_connectionSocket;
-	bytesSent = ::send(*socketPtr, buffer, numberOfBytes, 0);
+	// MSG_NOSIGNAL: report a connection closed by the scanner as error instead of terminating the process by SIGPIPE
+	bytesSent = ::send(*socketPtr, buffer, numberOfBytes, MSG_NOSIGNAL);
 #endif	
 	// Send data to the socket
 	if (bytesSent != (INT32)numberOfBytes)

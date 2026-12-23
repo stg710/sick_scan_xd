@@ -254,32 +254,11 @@ void convertRGBtoHexString(UINT8 r, UINT8 g, UINT8 b, char* buffer)
 
 
 /**
- * Normalizes the angle to the range ]PI..-PI]
- */
-double makeAngleValid(double angle)
-{
-	const double twoPi = (2.0 * PI);
-	
-	while (angle >= PI)
-	{
-		angle -= twoPi;
-	}
-	while (angle < -PI)
-	{
-		angle += twoPi;
-	}
-	
-	return angle;
-}
-
-/**
  *
  */
 std::string toString(INT32 value)
 {
-	char c[16];
-	sprintf(c, "%i", value);
-	return (std::string(c));
+	return std::to_string(value);
 }
 
 /**
@@ -287,17 +266,13 @@ std::string toString(INT32 value)
  */
 std::string toString(UINT32 value)
 {
-	char c[16];
-	sprintf(c, "%i", value);
-	return (std::string(c));
+	return std::to_string(value);
 }
 
 #if INTPTR_MAX != INT32_MAX
 std::string toString(size_t value)
 {
-	char c[16];
-	sprintf(c, "%zu", value);
-	return (std::string(c));
+	return std::to_string(value);
 }
 #endif
 

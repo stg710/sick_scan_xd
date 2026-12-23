@@ -557,8 +557,13 @@ namespace sick_scan_xd
 
   int SickScanCommonTcp::init_device()
   {
-    int portInt;
-    sscanf(port_.c_str(), "%d", &portInt);
+    int portInt = 0;
+    char trailing = 0;
+    if (sscanf(port_.c_str(), "%5d%c", &portInt, &trailing) != 1 || portInt < 1 || portInt > 65535)
+    {
+      ROS_ERROR_STREAM("## ERROR SickScanCommonTcp::init_device(): invalid tcp port \"" << port_ << "\", expected 1 to 65535");
+      return ExitError;
+    }
     m_nw.init(hostname_, portInt, disconnectFunctionS, (void *) this);
     m_nw.setReadCallbackFunction(readCallbackFunctionS, (void *) this);
     if (this->getEmulSensor())

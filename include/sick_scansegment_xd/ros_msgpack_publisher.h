@@ -218,11 +218,10 @@ namespace sick_scansegment_xd
                     if (num_points > 0)
                     {
                         lidar_points[echoIdx].insert(lidar_points[echoIdx].end(), points[echoIdx].begin(), points[echoIdx].end());
-                        assert(lidar_points.size() > echoIdx && lidar_points[echoIdx].size() > 0);
                         if (lidar_timestamp_start_microsec == 0) // first time initialization of lidar start timestamp
-                            lidar_timestamp_start_microsec = lidar_points[0].front().lidar_timestamp_microsec;
+                            lidar_timestamp_start_microsec = lidar_points[echoIdx].front().lidar_timestamp_microsec;
                         if (lidar_timestamp_stop_microsec == 0) // first time initialization of lidar stop timestamp
-                            lidar_timestamp_stop_microsec = lidar_points[0].front().lidar_timestamp_microsec;
+                            lidar_timestamp_stop_microsec = lidar_points[echoIdx].front().lidar_timestamp_microsec;
                         lidar_timestamp_start_microsec = std::min<uint64_t>(lidar_points[echoIdx].front().lidar_timestamp_microsec, lidar_timestamp_start_microsec); // update lidar start timestamp
                         lidar_timestamp_stop_microsec = std::max<uint64_t>(lidar_points[echoIdx].back().lidar_timestamp_microsec, lidar_timestamp_stop_microsec); // update lidar stop timestamp
                         for (int n = 0; n < num_points; n++)

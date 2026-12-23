@@ -165,23 +165,23 @@ namespace sick_scan_xd
 
 
     // Response buffer
-    UINT32 m_numberOfBytesInResponseBuffer; ///< Number of bytes in buffer
+    UINT32 m_numberOfBytesInResponseBuffer = 0; ///< Number of bytes in buffer
     UINT8 m_responseBuffer[1024]; ///< Receive buffer for everything except scan data and eval case data.
     Mutex m_receiveDataMutex; ///< Access mutex for buffer
 
     // Receive buffer
-    UINT32 m_numberOfBytesInReceiveBuffer; ///< Number of bytes in buffer
+    UINT32 m_numberOfBytesInReceiveBuffer = 0; ///< Number of bytes in buffer
     UINT8 m_receiveBuffer[480000]; ///< Low-Level receive buffer for all data
 
-    bool m_beVerbose;
-    bool m_emulSensor;
-    bool m_listenOnlyMode; // listen only mode - disable tcp connection
-    size_t bytes_transfered_;
+    bool m_beVerbose = false;
+    bool m_emulSensor = false;
+    bool m_listenOnlyMode = false; // listen only mode - disable tcp connection
+    size_t bytes_transfered_ = 0;
 
     std::string hostname_;
     std::string port_;
     int timelimit_;
-    int m_replyMode;
+    int m_replyMode = 0;
   };
 
 

@@ -63,6 +63,7 @@
 
 #include "sick_scan/sick_scan_services.h"
 #include "sick_scan/sick_generic_laser.h"
+#include "sick_scan/sick_scan_parse_util.h"
 #include "sick_scansegment_xd/udp_poster.h"
 #include "sick_scan_common.h"
 
@@ -94,7 +95,7 @@ sick_scan_xd::SickScanServices::SickScanServices(rosNodePtr nh, sick_scan_xd::Si
         m_user_level = SickScanCommon::CLIENT_USER_LEVEL;
         m_user_level_password = SickScanCommon::CLIENT_USER_PASSWORD_HASH;
 
-        if (lidar_param->getUseSafetyPasWD()) // TIM_7xxS - 1 layer Safety Lidars
+        if (lidar_param && lidar_param->getUseSafetyPasWD()) // TIM_7xxS - 1 layer Safety Lidars
             m_user_level_password = SickScanCommon::CLIENT_USER_PASSWORD_SAFETY_HASH; // use a specific password for safety lidars
 
 
@@ -102,7 +103,7 @@ sick_scan_xd::SickScanServices::SickScanServices(rosNodePtr nh, sick_scan_xd::Si
         // For segment based lidars and LRS_4xxx use user_level 4 (service) and the default
         // service password hash
 
-        if (SickScanCommon::useUserLevelService(lidar_param->getScannerName()))
+        if (lidar_param && SickScanCommon::useUserLevelService(lidar_param->getScannerName()))
         {
           m_user_level = SickScanCommon::SERVICE_USER_LEVEL; // user level "service"
           m_user_level_password = SickScanCommon::SERVICE_USER_PASSWORD_HASH; // Default password hash for service
@@ -200,13 +201,13 @@ sick_scan_xd::SickScanServices::SickScanServices(rosNodePtr nh, sick_scan_xd::Si
           printServiceCreated(srv_server_SickScanExit, m_srv_server_SickScanExit);
         }
 #if __ROS_VERSION > 0
-        if(lidar_param->getUseEvalFields() == USE_EVAL_FIELD_TIM7XX_LOGIC)
+        if(lidar_param && lidar_param->getUseEvalFields() == USE_EVAL_FIELD_TIM7XX_LOGIC)
         {
           auto srv_server_FieldSetRead = ROS_CREATE_SRV_SERVER(nh, sick_scan_srv::FieldSetReadSrv, "FieldSetRead", &serviceCbFieldSetReadROS, this);
           m_srv_server_FieldSetRead = rosServiceServer<sick_scan_srv::FieldSetReadSrv>(srv_server_FieldSetRead);
           printServiceCreated(srv_server_FieldSetRead, m_srv_server_FieldSetRead);
         }
-        if(lidar_param->getUseEvalFields() == USE_EVAL_FIELD_TIM7XX_LOGIC)
+        if(lidar_param && lidar_param->getUseEvalFields() == USE_EVAL_FIELD_TIM7XX_LOGIC)
         {
           auto srv_server_FieldSetWrite = ROS_CREATE_SRV_SERVER(nh, sick_scan_srv::FieldSetWriteSrv, "FieldSetWrite", &serviceCbFieldSetWriteROS, this);
           m_srv_server_FieldSetWrite = rosServiceServer<sick_scan_srv::FieldSetWriteSrv>(srv_server_FieldSetWrite);
@@ -231,7 +232,7 @@ bool sick_scan_xd::SickScanServices::sendSopasAndCheckAnswer(const std::string& 
 {
   if(m_common_tcp)
   {
-    ROS_INFO_STREAM("SickScanServices: Sending request \"" << sopasCmd << "\"");
+    ROS_INFO_STREAM("SickScanServices: Sending request \"" << hideSopasPassword(sopasCmd) << "\"");
     std::string sopasRequest = std::string("\x02") + sopasCmd + "\x03";
     int result = -1;
     if (m_cola_binary)
@@ -246,12 +247,12 @@ bool sick_scan_xd::SickScanServices::sendSopasAndCheckAnswer(const std::string& 
     }
     if (result != 0)
     {
-      ROS_ERROR_STREAM("## ERROR SickScanServices::sendSopasAndCheckAnswer: error sending sopas command \"" << sopasCmd << "\"");
+      ROS_ERROR_STREAM("## ERROR SickScanServices::sendSopasAndCheckAnswer: error sending sopas command \"" << hideSopasPassword(sopasCmd) << "\"");
     }
     else
     {
       sopasReplyString = m_common_tcp->sopasReplyToString(sopasReplyBin);
-      ROS_INFO_STREAM("SickScanServices: Request \"" << sopasCmd << "\" successfully sent, received reply \"" << sopasReplyString << "\"");
+      ROS_INFO_STREAM("SickScanServices: Request \"" << hideSopasPassword(sopasCmd) << "\" successfully sent, received reply \"" << sopasReplyString << "\"");
       return true;
     }
   }
@@ -276,11 +277,11 @@ bool sick_scan_xd::SickScanServices::serviceCbColaMsg(sick_scan_srv::ColaMsgSrv:
 
   if(!sendSopasAndCheckAnswer(sopasCmd, sopasReplyBin, sopasReplyString))
   {
-    ROS_ERROR_STREAM("## ERROR SickScanServices::sendSopasAndCheckAnswer failed on sending command\"" << sopasCmd << "\"");
+    ROS_ERROR_STREAM("## ERROR SickScanServices::sendSopasAndCheckAnswer failed on sending command\"" << hideSopasPassword(sopasCmd) << "\"");
     return false;
   }
 
-  ROS_INFO_STREAM("SickScanServices: request: \"" << sopasCmd << "\"");
+  ROS_INFO_STREAM("SickScanServices: request: \"" << hideSopasPassword(sopasCmd) << "\"");
   ROS_INFO_STREAM("SickScanServices: response: \"" << sopasReplyString << "\"");
 
   service_response.response = sopasReplyString;
@@ -338,17 +339,17 @@ bool sick_scan_xd::SickScanServices::serviceCbGetContaminationData(sick_scan_srv
 
   std::string response_str((char*)sopasReplyBin.data(), sopasReplyBin.size());
   std::size_t state_pos = response_str.find("ContaminationData");
-  int result_idx = 18;
+  std::size_t result_idx = state_pos + 18;
   int num_channels = 12; // One entry (byte) for each of 12 channels. Order of 12 channels: (1/2/3/4/5/6/7/8/9/10/11/12). Status 0 = CM NONE, 1 = CM WARN, 2 = CM ERROR.
-  if (state_pos != std::string::npos && state_pos + result_idx < sopasReplyBin.size())
+  if (state_pos != std::string::npos && result_idx < sopasReplyBin.size())
   {
-    for(int channel_cnt = 0; channel_cnt < num_channels && state_pos + result_idx < sopasReplyBin.size(); channel_cnt++)
+    for(int channel_cnt = 0; channel_cnt < num_channels && result_idx < sopasReplyBin.size(); channel_cnt++)
     {
-      uint8_t result_byte = sopasReplyBin[state_pos + result_idx];
+      uint8_t result_byte = sopasReplyBin[result_idx];
       result_byte = ((result_byte >= '0') ? (result_byte - '0') : (result_byte)); // convert to bin in case of ascii
       service_response.data.push_back(result_byte);
       result_idx++;
-      if (result_idx < sopasReplyBin.size() && sopasReplyBin[state_pos + result_idx] == ' ') // jump over ascii separator
+      if (result_idx < sopasReplyBin.size() && sopasReplyBin[result_idx] == ' ') // jump over ascii separator
         result_idx++;
     }
   }
@@ -384,18 +385,18 @@ bool sick_scan_xd::SickScanServices::serviceCbGetContaminationResult(sick_scan_s
 
   std::string response_str((char*)sopasReplyBin.data(), sopasReplyBin.size());
   std::size_t state_pos = response_str.find("ContaminationResult");
-  int result_idx = 20;
-  if (state_pos != std::string::npos && state_pos + result_idx < sopasReplyBin.size())
+  std::size_t result_idx = state_pos + 20;
+  if (state_pos != std::string::npos && result_idx < sopasReplyBin.size())
   {
-    uint8_t result_byte = sopasReplyBin[state_pos + result_idx];
+    uint8_t result_byte = sopasReplyBin[result_idx];
     result_byte = ((result_byte >= '0') ? (result_byte - '0') : (result_byte)); // convert to bin in case of ascii
     service_response.warning = result_byte;
     result_idx++;
-    if (result_idx < sopasReplyBin.size() && sopasReplyBin[state_pos + result_idx] == ' ') // jump over ascii separator
+    if (result_idx < sopasReplyBin.size() && sopasReplyBin[result_idx] == ' ') // jump over ascii separator
       result_idx++;
     if (result_idx < sopasReplyBin.size())
     {
-      result_byte = sopasReplyBin[state_pos + result_idx];
+      result_byte = sopasReplyBin[result_idx];
       result_byte = ((result_byte >= '0') ? (result_byte - '0') : (result_byte)); // convert to bin in case of ascii
       service_response.error = result_byte;
     }
@@ -708,6 +709,12 @@ union FLOAT_BYTE32_UNION
 float sick_scan_xd::SickScanServices::convertHexStringToFloat(const std::string& hex_str, bool hexStrIsBigEndian)
 {
   FLOAT_BYTE32_UNION hex_buffer;
+  hex_buffer.u32_bytes = 0;
+  if(hex_str.size() != 8)
+  {
+    ROS_ERROR_STREAM("## ERROR SickScanServices::convertHexStringToFloat(): \"" << hex_str << "\" is not a 4 byte hex value");
+    return 0;
+  }
   if(hexStrIsBigEndian)
   {
     for(int m = 3, n = 1; n < hex_str.size(); n+=2, m--)
@@ -760,6 +767,11 @@ std::string sick_scan_xd::SickScanServices::convertFloatToHexString(float value,
 float sick_scan_xd::SickScanServices::convertHexStringToAngleDeg(const std::string& hex_str, bool hexStrIsBigEndian)
 {
   char hex_str_8byte[9] = "00000000";
+  if(hex_str.size() > 8)
+  {
+    ROS_ERROR_STREAM("## ERROR SickScanServices::convertHexStringToAngleDeg(): \"" << hex_str << "\" is not a 4 byte hex value");
+    return 0;
+  }
   for(int m=7,n=(int)hex_str.size()-1; n >= 0; m--,n--)
     hex_str_8byte[m] = hex_str[n]; // fill with leading '0'
   FLOAT_BYTE32_UNION hex_buffer;
