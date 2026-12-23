@@ -6,8 +6,21 @@
   name="sick_scan">
 
   <xacro:include filename="$(find sick_scan_xd)/urdf/sick_scan.urdf.xacro" />
+  <xacro:include filename="$(find sick_scan_xd)/urdf/sick_mrs1xxx.urdf.xacro" />
+
+  <link name="base_link" />
 
   <xacro:sick_tim_5xx name="laser" ros_topic="scan" />
-  <xacro:sick_tim_1xxx name="laser" ros_topic="scan" />
-</robot>
+  <joint name="laser_mount_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="laser_mount_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
 
+  <xacro:sick_mrs_1xxx name="laser2" ros_topic="scan2" />
+  <joint name="laser2_mount_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="laser2_mount_link" />
+    <origin xyz="0 0 0.2" rpy="0 0 0" />
+  </joint>
+</robot>
