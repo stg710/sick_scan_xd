@@ -26,8 +26,10 @@ jobs:
           persist-credentials: false
       - name: Install dependencies
         # rosdep would need internet access. All dependencies are ROS packages, so apt is sufficient.
+        # The upgrade keeps the ROS packages of the image and the installed ones at the same release.
         run: &dependencies |
           apt-get update
+          apt-get upgrade -y
           grep -oP '<\w*depend>\K[^<]+' src/sick_scan_xd/package.xml | sort -u | sed "s/_/-/g; s/^/ros-$ROS_DISTRO-/" | xargs apt-get install -y
       - name: Compile
         run: |
